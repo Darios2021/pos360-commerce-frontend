@@ -278,6 +278,9 @@
         </div>
       </div>
     </div>
+
+    <!-- Modo navidad: nieve en la franja y guirnalda de luces (1/12 al 6/1) -->
+    <ShopNavidad v-if="navidad" />
   </header>
 
   <!-- ✅ WhatsApp flotante ÚNICO (OCULTO EN CLIPS) -->
@@ -304,6 +307,8 @@ import { useShopAuthStore } from "@/modules/shop/service/shopAuth.store";
 import ShopSearchBox from "@/modules/shop/components/ShopSearchBox.vue";
 import ShopCatalogMenu from "@/modules/shop/components/ShopCatalogMenu.vue";
 import NotificationBell from "@/modules/shop/components/NotificationBell.vue";
+import ShopNavidad from "@/modules/shop/components/ShopNavidad.vue";
+import { navidadActiva } from "@/modules/shop/utils/navidad";
 import { getShopBranding } from "@/modules/shop/service/shop.public.api";
 
 const route = useRoute();
@@ -399,7 +404,11 @@ async function doLogout() {
   }
 }
 
+// Se resuelve al montar (solo en el navegador): el prerender no la hornea.
+const navidad = ref(false);
+
 onMounted(async () => {
+  navidad.value = navidadActiva();
   try {
     const b = await getShopBranding();
     if (b && typeof b === "object") {
