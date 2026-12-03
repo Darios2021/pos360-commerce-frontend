@@ -1,14 +1,24 @@
 <!-- src/modules/shop/components/ShopNavidad.vue
      Decoración de navidad del header de la tienda:
      - nieve que cae dentro de la franja del header, por detrás del logo y el buscador;
+     - Papá Noel en trineo cruzando la franja cada 40 s (ShopTrineoNavidad);
      - guirnalda de luces colgando del borde inferior del header.
      Se monta como último hijo de <header class="ml-header"> (sticky, z-index 60), así
      que viaja con el header y queda por debajo de diálogos, menús y el carrito.
      No recibe clics. Sin movimiento si el sistema pide reducir animaciones.
      Cuándo se muestra: utils/navidad.js. -->
 <template>
-  <div class="xm" aria-hidden="true">
-    <canvas ref="lienzo" class="xm-nieve" />
+  <div class="xm-raiz" aria-hidden="true">
+  <!-- Por delante del contenido del header: el trineo (no recibe clics) -->
+  <div class="xm-frente">
+    <ShopTrineoNavidad />
+  </div>
+
+  <div class="xm">
+    <!-- Franja recortada al header: la nieve no desborda la página -->
+    <div class="xm-cielo">
+      <canvas ref="lienzo" class="xm-nieve" />
+    </div>
 
     <svg
       class="xm-guirnalda"
@@ -36,10 +46,12 @@
       </g>
     </svg>
   </div>
+  </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import ShopTrineoNavidad from "@/modules/shop/components/ShopTrineoNavidad.vue";
 
 const ALTO = 26;       // alto de la guirnalda, cuelga por debajo del header
 const PASO = 46;       // distancia entre focos
@@ -182,6 +194,26 @@ onBeforeUnmount(() => {
   inset: 0;
   z-index: -1;
   pointer-events: none;
+}
+
+/* Sin caja propia: no crea contexto de apilado, así .xm y .xm-frente
+   se ordenan dentro del header. */
+.xm-raiz {
+  display: contents;
+}
+
+.xm-frente {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.xm-cielo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 
 .xm-nieve {

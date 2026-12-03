@@ -1,7 +1,7 @@
 <!-- ✅ COPY-PASTE FINAL COMPLETO -->
 <!-- src/modules/shop/components/ShopHeader.vue -->
 <template>
-  <header class="ml-header">
+  <header class="ml-header" :class="{ 'ml-header--navidad': navidad }">
     <!-- ================= ROW 1 (TOP): brand + search ================= -->
     <div class="ml-row ml-row-top">
       <div class="ml-container ml-top-grid" :class="{ 'is-mobile': isMobile }">
@@ -15,6 +15,7 @@
               class="ml-logo-wide-img"
             />
             <span v-else class="ml-brand-fallback-text">{{ branding.name || "San Juan Tecnología" }}</span>
+            <ShopGorroNavidad v-if="navidad" />
 
             <!-- 🇦🇷 Decoración estacional configurable desde admin/branding -->
             <span v-if="holidayOverlayUrl" class="ar-hat" aria-hidden="true">
@@ -39,6 +40,7 @@
           <!-- ✅ Mobile: mantiene icono -->
           <div v-else class="ml-logo-icon" aria-hidden="true">
             <img :src="logoMobileUrl" :alt="branding.name" class="ml-logo-icon-img" />
+            <ShopGorroNavidad v-if="navidad" movil />
 
             <!-- 🇦🇷 Decoración estacional mobile -->
             <span v-if="holidayOverlayUrl" class="ar-hat ar-hat--mobile" aria-hidden="true">
@@ -308,6 +310,7 @@ import ShopSearchBox from "@/modules/shop/components/ShopSearchBox.vue";
 import ShopCatalogMenu from "@/modules/shop/components/ShopCatalogMenu.vue";
 import NotificationBell from "@/modules/shop/components/NotificationBell.vue";
 import ShopNavidad from "@/modules/shop/components/ShopNavidad.vue";
+import ShopGorroNavidad from "@/modules/shop/components/ShopGorroNavidad.vue";
 import { navidadActiva } from "@/modules/shop/utils/navidad";
 import { getShopBranding } from "@/modules/shop/service/shop.public.api";
 
@@ -443,6 +446,11 @@ watch(
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   letter-spacing: 0.005em;
+}
+
+/* Modo navidad: rojo navideño en lugar del primary de la marca, solo en el header. */
+.ml-header.ml-header--navidad {
+  background: #b3141c !important;
 }
 
 .ml-header,
