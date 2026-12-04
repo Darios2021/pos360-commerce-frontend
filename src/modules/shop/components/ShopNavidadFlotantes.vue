@@ -1,6 +1,6 @@
 <!-- src/modules/shop/components/ShopNavidadFlotantes.vue
      Modo navidad: decoración flotante en los márgenes de la tienda.
-     - Esferas doradas, plateadas con franja roja y estrellas doradas colgando a los costados, saliendo de atrás del header
+     - Colgantes dorados 3D (esferas, gota y estrellas) a los costados, saliendo de atrás del header
        (z-index 50, el header es 60) y balanceándose.
      - Papá Noel saludando, flotando en el margen izquierdo, por encima de la
        burbuja del chat.
@@ -15,10 +15,6 @@
         <radialGradient id="xmf-oro" cx=".35" cy=".3" r=".8">
           <stop offset="0" stop-color="#fff4b8" /><stop offset=".35" stop-color="#f2b705" />
           <stop offset=".8" stop-color="#a06c00" /><stop offset="1" stop-color="#5e3d00" />
-        </radialGradient>
-        <radialGradient id="xmf-plata" cx=".35" cy=".3" r=".8">
-          <stop offset="0" stop-color="#ffffff" /><stop offset=".4" stop-color="#d7dde5" />
-          <stop offset=".85" stop-color="#7d8896" /><stop offset="1" stop-color="#4a5360" />
         </radialGradient>
         <linearGradient id="xmf-tapa" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stop-color="#8a6a1c" /><stop offset=".45" stop-color="#ffe9a0" />
@@ -65,15 +61,29 @@
               </g>
             </template>
 
-            <!-- esferas: dorada o plateada con franja roja con purpurina -->
+            <!-- gota dorada facetada -->
+            <template v-else-if="a.tipo === 'gota'">
+              <rect x="31" y="20" width="18" height="10" rx="2" fill="url(#xmf-tapa)" />
+              <circle cx="40" cy="17" r="3.5" fill="none" stroke="url(#xmf-tapa)" stroke-width="1.6" />
+              <path d="M40 30 C 62 40 66 62 40 96 C 14 62 18 40 40 30 Z" fill="url(#xmf-oro)" />
+              <path d="M40 30 C 30 44 30 70 40 96 C 50 70 50 44 40 30 Z" fill="#fff6c8" opacity=".28" />
+              <path d="M40 30 C 62 40 66 62 40 96 C 50 70 52 46 40 30 Z" fill="#6e4a00" opacity=".28" />
+              <path d="M22 50 Q 40 58 58 50 M20 64 Q 40 74 60 64 M26 80 Q 40 88 54 80" stroke="#fff6c8" stroke-width="1.1" opacity=".55" fill="none" />
+              <ellipse cx="31" cy="50" rx="4.5" ry="9" fill="#fff" opacity=".6" filter="url(#xmf-dif)" />
+              <circle cx="31" cy="46" r="1.8" fill="#fff" />
+            </template>
+
+            <!-- esferas doradas: lisa, con purpurina o con franja roja -->
             <template v-else>
               <rect x="31" y="20" width="18" height="10" rx="2" fill="url(#xmf-tapa)" />
               <path d="M33 23 H47 M33 26 H47" stroke="#6e5212" stroke-width=".7" opacity=".6" />
               <circle cx="40" cy="17" r="3.5" fill="none" stroke="url(#xmf-tapa)" stroke-width="1.6" />
-              <circle cx="40" cy="58" r="30" :fill="a.tipo === 'plata' ? 'url(#xmf-plata)' : 'url(#xmf-oro)'" />
-              <g v-if="a.tipo === 'plata'" clip-path="url(#xmf-clip)">
-                <rect x="8" y="52" width="64" height="12" fill="#e3101c" opacity=".9" />
-                <rect x="8" y="52" width="64" height="12" fill="#fff" filter="url(#xmf-glitter)" />
+              <circle cx="40" cy="58" r="30" fill="url(#xmf-oro)" />
+              <circle v-if="a.tipo === 'purpurina'" cx="40" cy="58" r="30" fill="#fffbe6" filter="url(#xmf-glitter)" opacity=".95" />
+              <g v-if="a.tipo === 'franja'" clip-path="url(#xmf-clip)">
+                <rect x="8" y="52" width="64" height="12" fill="#c8101c" />
+                <rect x="8" y="52" width="64" height="12" fill="#fff" filter="url(#xmf-glitter)" opacity=".8" />
+                <path d="M8 52 H72 M8 64 H72" stroke="#fff1a8" stroke-width="1.4" />
               </g>
               <ellipse cx="30" cy="44" rx="9" ry="6" fill="#fff" opacity=".6" filter="url(#xmf-dif)" transform="rotate(-30 30 44)" />
               <circle cx="28" cy="42" r="2.4" fill="#fff" opacity=".9" />
@@ -231,18 +241,19 @@
 <script setup>
 // largo: cuánto cuelga el hilo desde el borde superior de la ventana (el header
 // mide ~122 px, así que todo lo que cuelga menos queda tapado por él).
-// Elegidos por el usuario: esfera plateada con franja roja con purpurina,
-// estrella dorada 3D y esfera dorada. escala: tamaño sobre el dibujo de 80 px.
+// Todo dorado en 3D (pedido del usuario): estrella, esfera lisa, esfera con
+// purpurina, gota facetada y esfera con franja roja.
+// escala: tamaño sobre el dibujo de 80 px.
 const adornos = {
   izq: [
-    { x: 14, largo: 175, tipo: "plata", escala: 0.5, vaiven: 4.2, desfase: 0 },
+    { x: 14, largo: 175, tipo: "purpurina", escala: 0.5, vaiven: 4.2, desfase: 0 },
     { x: 54, largo: 250, tipo: "estrella", escala: 0.55, vaiven: 5.1, desfase: -1.3 },
-    { x: 94, largo: 195, tipo: "oro", escala: 0.46, vaiven: 4.6, desfase: -2.1 },
+    { x: 94, largo: 195, tipo: "gota", escala: 0.5, vaiven: 4.6, desfase: -2.1 },
   ],
   der: [
-    { x: 8, largo: 210, tipo: "oro", escala: 0.48, vaiven: 4.8, desfase: -0.7 },
+    { x: 8, largo: 210, tipo: "franja", escala: 0.5, vaiven: 4.8, desfase: -0.7 },
     { x: 50, largo: 160, tipo: "estrella", escala: 0.5, vaiven: 4.0, desfase: -1.8 },
-    { x: 92, largo: 270, tipo: "plata", escala: 0.54, vaiven: 5.4, desfase: -0.4 },
+    { x: 92, largo: 270, tipo: "oro", escala: 0.54, vaiven: 5.4, desfase: -0.4 },
   ],
 };
 </script>
