@@ -285,14 +285,14 @@ watch(
 
 .sb-input :deep(input::placeholder),
 .sb-input :deep(.v-field__input::placeholder) {
-  color: rgba(0, 0, 0, 0.45) !important;
+  color: var(--a11y-gris, #5f6368) !important;
   opacity: 1 !important;
 }
 
 .sb-input :deep(.v-icon),
 .sb-input :deep(.v-field__prepend-inner .v-icon),
 .sb-input :deep(.v-field__append-inner .v-icon) {
-  color: rgba(0, 0, 0, 0.45) !important;
+  color: var(--a11y-gris, #5f6368) !important;
 }
 
 /* DROPDOWN */
@@ -326,16 +326,16 @@ watch(
   align-items: center;
   gap: 7px;
   padding: 12px 16px;
-  font-size: 13px;
-  color: rgba(0, 0, 0, 0.45) !important;
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368) !important;
 }
 .sb-status-icon { opacity: 0.6; }
 
 /* Empty */
 .sb-empty {
   padding: 14px 16px;
-  font-size: 13px;
-  color: rgba(0, 0, 0, 0.45) !important;
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368) !important;
 }
 
 /* Row base */
@@ -345,6 +345,7 @@ watch(
   align-items: center;
   gap: 10px;
   padding: 9px 16px;
+  min-height: var(--a11y-toque, 44px);
   border: 0;
   background: transparent;
   cursor: pointer;
@@ -380,7 +381,7 @@ watch(
 /* Text */
 .sb-row-text {
   flex: 1;
-  font-size: 13.5px;
+  font-size: var(--a11y-fs-body, 15px);
   line-height: 1.25;
   color: #222 !important;
   overflow: hidden;
@@ -398,8 +399,8 @@ watch(
   color: #3483fa !important;
 }
 .sb-row-hint {
-  font-size: 12px;
-  color: rgba(0, 0, 0, 0.4) !important;
+  font-size: var(--a11y-fs-min, 13px);
+  color: var(--a11y-gris, #5f6368) !important;
   font-weight: 400;
 }
 
@@ -422,22 +423,22 @@ watch(
     gap: 9px;
   }
   .sb-row-text {
-    font-size: 13px;
+    font-size: var(--a11y-fs-body, 15px);
   }
 
   /* Placeholder más chico y siempre en minúscula en mobile */
   .sb-input :deep(input::placeholder),
   .sb-input :deep(.v-field__input::placeholder) {
-    font-size: 12px !important;
+    font-size: var(--a11y-fs-sec, 14px) !important;
     text-transform: lowercase !important;
     letter-spacing: 0.1px;
-    opacity: 0.55 !important;
+    opacity: 1 !important;
   }
   /* Lo que escribe el usuario también queda en minúscula visualmente
      (no afecta la query, sólo el render del campo) */
   .sb-input :deep(input),
   .sb-input :deep(.v-field__input) {
-    font-size: 13px !important;
+    font-size: var(--a11y-fs-body, 15px) !important;
     text-transform: lowercase;
   }
 }

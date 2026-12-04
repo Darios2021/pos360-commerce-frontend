@@ -304,10 +304,10 @@ onMounted(async () => {
 
 .brand-desc {
   margin: 16px 0 14px;
-  font-size: 13px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 400;
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.92);
   max-width: 360px;
 }
 
@@ -317,20 +317,24 @@ onMounted(async () => {
   margin: 0 0 16px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 0;
 }
 
 .brand-contact li {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.78);
+  min-height: 32px;
+  font-size: var(--a11y-fs-sec, 14px);
+  color: rgba(255, 255, 255, 0.92);
   font-weight: 400;
 }
 
 .brand-contact-link {
   color: inherit;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--a11y-toque, 44px);
   text-decoration: none;
   transition: color 0.16s ease;
 }
@@ -351,10 +355,11 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
+  padding: 8px 16px;
+  min-height: var(--a11y-cta-h, 44px);
   border-radius: 999px;
   text-decoration: none;
-  font-size: 12.5px;
+  font-size: var(--a11y-fs-cta, 15px);
   font-weight: 500;
   letter-spacing: 0.01em;
   color: rgba(255, 255, 255, 0.95);
@@ -385,11 +390,12 @@ onMounted(async () => {
 }
 
 .footer-kicker {
-  font-size: 11px;
+  font-size: var(--a11y-fs-min, 13px);
   font-weight: 540;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(116, 172, 223, 0.85);
+  /* Celeste claro: el rgba(116,172,223) daba 2,1:1 sobre el azul */
+  color: #d6e8fb;
   margin-bottom: 18px;
   position: relative;
   padding-bottom: 12px;
@@ -412,17 +418,21 @@ onMounted(async () => {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0;
 }
 
+/* Cada link mide 44 px de alto (zona táctil); el gap pasa a 0 para no estirar la columna */
 .footer-link {
-  display: inline-block;
-  font-size: 13.5px;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--a11y-toque, 44px);
+  min-width: var(--a11y-toque, 44px);
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(255, 255, 255, 0.92);
   text-decoration: none;
   transition: color 0.16s ease, transform 0.16s ease;
-  padding: 1px 0;
+  padding: 0;
 }
 
 .footer-link:hover {
@@ -468,12 +478,12 @@ onMounted(async () => {
 
 .branch-name {
   font-weight: 500;
-  font-size: 13.5px;
+  font-size: var(--a11y-fs-body, 15px);
   letter-spacing: 0.005em;
 }
 
 .branch-arrow {
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.8);
   transition: transform 0.18s ease, color 0.18s ease;
 }
 
@@ -486,8 +496,8 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--a11y-fs-sec, 14px);
+  color: rgba(255, 255, 255, 0.88);
   font-weight: 400;
 }
 
@@ -513,22 +523,27 @@ onMounted(async () => {
 }
 
 .footer-copy {
-  font-size: 12px;
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.85);
   letter-spacing: 0.005em;
 }
 
 .footer-bottom-links {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
 }
 
 .footer-mini-link {
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--a11y-toque, 44px);
+  min-width: var(--a11y-toque, 44px);
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.88);
   text-decoration: none;
   transition: color 0.16s ease;
 }
@@ -540,8 +555,8 @@ onMounted(async () => {
 }
 
 .footer-bottom-sep {
-  color: rgba(255, 255, 255, 0.28);
-  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: var(--a11y-fs-sec, 14px);
 }
 
 .footer-top {
@@ -552,9 +567,10 @@ onMounted(async () => {
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.04);
   border-radius: 999px;
-  padding: 6px 12px;
-  color: rgba(255, 255, 255, 0.86);
-  font-size: 12px;
+  padding: 6px 14px;
+  min-height: var(--a11y-cta-h, 44px);
+  color: #fff;
+  font-size: var(--a11y-fs-cta, 15px);
   font-weight: 460;
   letter-spacing: 0.005em;
   cursor: pointer;

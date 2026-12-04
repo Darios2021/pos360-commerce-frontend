@@ -463,7 +463,8 @@ watch(
 }
 
 .ml-row-bottom {
-  padding: 6px 0 10px;
+  /* Los items ya miden 44 px de alto: menos padding para no engordar la franja */
+  padding: 2px 0 6px;
   border-top: 1px solid rgba(255,255,255,0.10);
 }
 
@@ -590,8 +591,8 @@ watch(
 }
 
 .ml-search :deep(.v-field__input) {
-  min-height: 40px;
-  font-size: 14px;
+  min-height: var(--a11y-toque, 44px);
+  font-size: var(--a11y-fs-body, 15px);
 }
 
 /* =========================
@@ -609,6 +610,10 @@ watch(
   background: transparent;
   padding: 0;
   cursor: pointer;
+  /* Zona táctil de 44 px sin agrandar el ícono */
+  min-width: var(--a11y-toque, 44px);
+  min-height: var(--a11y-toque, 44px);
+  justify-content: center;
 }
 
 .ml-icon-white {
@@ -636,9 +641,10 @@ watch(
   gap: 8px;
   background: transparent;
   border: 0;
-  color: rgba(255,255,255,0.92);
+  color: #fff;
   cursor: pointer;
   padding: 4px 6px;
+  min-height: var(--a11y-toque, 44px);
   border-radius: 8px;
 }
 
@@ -653,15 +659,15 @@ watch(
 }
 
 .ml-loc-top {
-  font-size: 10.5px;
+  font-size: var(--a11y-fs-min, 13px);
   font-weight: 400;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  opacity: 0.7;
+  color: rgba(255,255,255,0.9);
 }
 
 .ml-loc-bottom {
-  font-size: 13px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 400;
   letter-spacing: 0;
 }
@@ -678,11 +684,14 @@ watch(
 }
 
 .ml-nav-soft {
-  font-size: 13px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 400;
   padding: 4px 6px;
+  min-height: var(--a11y-toque, 44px);
+  display: inline-flex;
+  align-items: center;
   border-radius: 8px;
-  color: rgba(255,255,255,0.86);
+  color: #fff;
   text-decoration: none;
   white-space: nowrap;
   letter-spacing: 0.005em;
@@ -707,14 +716,15 @@ watch(
 }
 
 .ml-top-link {
-  font-size: 13px;
+  font-size: var(--a11y-fs-cta, 15px);
   font-weight: 400;
-  padding: 5px 12px;
+  padding: 5px 14px;
+  min-height: var(--a11y-toque, 44px);
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: rgba(255,255,255,0.92);
+  color: #fff;
   text-decoration: none;
   letter-spacing: 0.005em;
 }
@@ -727,6 +737,9 @@ watch(
 .ml-top-icon {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: var(--a11y-toque, 44px);
+  min-height: var(--a11y-toque, 44px);
   color: #fff !important;
   text-decoration: none;
 }
@@ -741,6 +754,9 @@ watch(
   align-items: center;
   gap: 8px;
   padding: 4px 8px;
+  min-height: var(--a11y-toque, 44px);
+  min-width: var(--a11y-toque, 44px);
+  justify-content: center;
   border-radius: 999px;
   border: 1px solid rgba(255,255,255,0.16);
   background: rgba(0,0,0,0.08);
@@ -773,7 +789,7 @@ watch(
   align-items: center;
   justify-content: center;
   font-weight: 400;
-  font-size: 12px;
+  font-size: var(--a11y-fs-min, 13px);
 
   background: rgba(255,255,255,0.18);
   border: 1px solid rgba(255,255,255,0.28);
@@ -790,7 +806,7 @@ watch(
 }
 
 .ml-account-name {
-  font-size: 13px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 400;
   white-space: nowrap;
   letter-spacing: 0.005em;
@@ -843,7 +859,7 @@ watch(
 }
 .ml-account-head__text { min-width: 0; line-height: 1.2; flex: 1; }
 .ml-account-head__name {
-  font-size: 14.5px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 500;
   letter-spacing: -0.005em;
   color: rgb(var(--v-theme-on-surface));
@@ -853,8 +869,8 @@ watch(
 }
 .ml-account-head__email {
   margin-top: 3px;
-  font-size: 12px;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  font-size: var(--a11y-fs-sec, 14px);
+  color: rgba(var(--v-theme-on-surface), 0.72);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -869,7 +885,7 @@ watch(
   border-radius: 9px;
   background: rgba(245, 158, 11, 0.10);
   color: #b45309;
-  font-size: 12px;
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 460;
   width: calc(100% - 20px);
   box-sizing: border-box;
@@ -903,13 +919,13 @@ watch(
   font-size: 20px !important;
 }
 .ml-account-list :deep(.v-list-item-title) {
-  font-size: 14px !important;
+  font-size: var(--a11y-fs-body, 15px) !important;
   font-weight: 460 !important;
   letter-spacing: 0 !important;
 }
 .ml-account-list :deep(.v-list-item-subtitle) {
-  font-size: 11.5px !important;
-  opacity: 0.6 !important;
+  font-size: var(--a11y-fs-min, 13px) !important;
+  opacity: 0.75 !important;
   margin-top: 1px !important;
 }
 /* Último item (Cerrar sesión) — color de error sutil */
@@ -1039,8 +1055,8 @@ watch(
     box-shadow: 0 1px 4px rgba(0,0,0,0.10);
   }
   .ml-search :deep(.v-field__input) {
-    min-height: 36px;
-    font-size: 13px;
+    min-height: var(--a11y-toque, 44px);
+    font-size: var(--a11y-fs-body, 15px);
     padding-top: 6px;
     padding-bottom: 6px;
   }
@@ -1059,6 +1075,13 @@ watch(
   .ml-logo-icon {
     width: 42px;
     height: 42px;
+  }
+
+  /* El link del logo llega a 44 px de zona táctil */
+  .ml-brand {
+    min-width: var(--a11y-toque, 44px);
+    min-height: var(--a11y-toque, 44px);
+    justify-content: center;
   }
 
   /* Botones de cuenta/carrito más compactos */

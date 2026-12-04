@@ -141,7 +141,7 @@
           <div class="scm-drawer-title">Categorías</div>
         </div>
 
-        <v-btn icon variant="text" @click="mobileCats = false">
+        <v-btn icon variant="text" aria-label="Cerrar categorías" @click="mobileCats = false">
           <v-icon>mdi-close</v-icon>
         </v-btn>
       </div>
@@ -507,10 +507,11 @@ onMounted(async () => {
   align-items: center;
   gap: 7px;
   padding: 7px 10px;
+  min-height: var(--a11y-toque, 44px);
   border-radius: 12px;
-  color: rgba(255, 255, 255, 0.9);
+  color: #fff;
   font-weight: 460;
-  font-size: 13px;
+  font-size: var(--a11y-fs-body, 15px);
   letter-spacing: 0.01em;
   transition:
     opacity 0.18s ease,
@@ -532,7 +533,7 @@ onMounted(async () => {
 }
 
 .scm-trigger-ico {
-  color: rgba(255, 255, 255, 0.76);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 /* card */
@@ -569,11 +570,11 @@ onMounted(async () => {
 }
 
 .scm-left-kicker {
-  font-size: 11px;
+  font-size: var(--a11y-fs-min, 13px);
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(17, 24, 39, 0.42);
+  color: var(--a11y-gris, #5f6368);
   margin-bottom: 4px;
 }
 
@@ -635,7 +636,7 @@ onMounted(async () => {
 
 .scm-left-text {
   font-weight: 460;
-  font-size: 14px;
+  font-size: var(--a11y-fs-body, 15px);
   color: rgba(17, 24, 39, 0.86);
   text-align: left;
   line-height: 1.2;
@@ -661,8 +662,8 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   background: rgba(15, 23, 42, 0.06);
-  color: rgba(15, 23, 42, 0.65);
-  font-size: 11px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-min, 13px);
   font-weight: 400;
 }
 
@@ -695,11 +696,11 @@ onMounted(async () => {
 }
 
 .scm-right-kicker {
-  font-size: 11px;
+  font-size: var(--a11y-fs-min, 13px);
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(17, 24, 39, 0.42);
+  color: var(--a11y-gris, #5f6368);
   margin-bottom: 5px;
 }
 
@@ -721,7 +722,9 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 9px 12px;
+  padding: 9px 14px;
+  min-height: var(--a11y-cta-h, 44px);
+  font-size: var(--a11y-fs-cta, 15px);
   border-radius: 12px;
   white-space: nowrap;
   transition:
@@ -763,9 +766,9 @@ onMounted(async () => {
 }
 
 .scm-group-title {
-  font-weight: 400;
-  font-size: 14px;
-  color: rgba(17, 24, 39, 0.78);
+  font-weight: 500;
+  font-size: var(--a11y-fs-body, 15px);
+  color: rgba(17, 24, 39, 0.86);
   margin-bottom: 12px;
   letter-spacing: 0.01em;
 }
@@ -773,7 +776,7 @@ onMounted(async () => {
 .scm-group-items {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 2px;
 }
 
 .scm-sub {
@@ -782,12 +785,13 @@ onMounted(async () => {
   cursor: pointer;
   text-align: left;
   padding: 4px 0;
+  min-height: var(--a11y-toque, 44px);
   display: flex;
   align-items: center;
   gap: 10px;
-  color: rgba(17, 24, 39, 0.62);
+  color: rgba(17, 24, 39, 0.8);
   font-weight: 420;
-  font-size: 13.5px;
+  font-size: var(--a11y-fs-body, 15px);
   line-height: 1.22;
   transition: color 0.16s ease, transform 0.16s ease;
 }
@@ -818,8 +822,8 @@ onMounted(async () => {
   background: rgba(248, 250, 252, 0.7);
   padding: 14px 16px;
   border-radius: 16px;
-  color: rgba(17, 24, 39, 0.58);
-  font-size: 14px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 450;
 }
 
@@ -840,11 +844,11 @@ onMounted(async () => {
 }
 
 .scm-drawer-kicker {
-  font-size: 11px;
+  font-size: var(--a11y-fs-min, 13px);
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(17, 24, 39, 0.42);
+  color: var(--a11y-gris, #5f6368);
   margin-bottom: 4px;
 }
 
@@ -897,7 +901,7 @@ onMounted(async () => {
 
 .scm-acc-title {
   font-weight: 460;
-  font-size: 14px;
+  font-size: var(--a11y-fs-body, 15px);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -912,8 +916,8 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   background: rgba(15, 23, 42, 0.06);
-  color: rgba(15, 23, 42, 0.66);
-  font-size: 11px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-min, 13px);
   font-weight: 400;
   flex-shrink: 0;
 }
@@ -922,7 +926,7 @@ onMounted(async () => {
   padding: 10px 4px 4px 10px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
 }
 
 .scm-acc-child {
@@ -930,13 +934,14 @@ onMounted(async () => {
   border: 0;
   background: transparent;
   padding: 7px 8px;
+  min-height: var(--a11y-toque, 44px);
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 10px;
-  color: rgba(17, 24, 39, 0.7);
+  color: rgba(17, 24, 39, 0.82);
   font-weight: 420;
-  font-size: 13.5px;
+  font-size: var(--a11y-fs-body, 15px);
   line-height: 1.2;
   border-radius: 10px;
   transition:
@@ -957,10 +962,11 @@ onMounted(async () => {
   border: 1px solid rgba(21, 101, 192, 0.14);
   background: rgba(21, 101, 192, 0.05);
   padding: 11px 12px;
+  min-height: var(--a11y-cta-h, 44px);
   border-radius: 14px;
   cursor: pointer;
   font-weight: 400;
-  font-size: 13px;
+  font-size: var(--a11y-fs-cta, 15px);
   color: rgba(21, 101, 192, 0.95);
   transition:
     background 0.16s ease,
@@ -974,8 +980,40 @@ onMounted(async () => {
 
 .scm-acc-empty {
   padding: 10px 6px;
-  color: rgba(17, 24, 39, 0.52);
-  font-size: 12px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-sec, 14px);
+}
+
+/* Cajón de categorías (tablet): se dibuja DENTRO de .ml-header, y shop.css
+   pinta de blanco con !important todo lo que hay ahí. Sin esto el texto y los
+   íconos del cajón quedaban blanco sobre blanco. */
+.scm-drawer-head .v-icon,
+.scm-drawer-title,
+.scm-acc-parent,
+.scm-acc-title,
+.scm-acc-parent > .v-icon,
+.scm-acc-child,
+.scm-acc-child > span:not(.scm-thumb) {
+  color: rgba(17, 24, 39, 0.86) !important;
+}
+
+.scm-drawer-kicker,
+.scm-acc-badge,
+.scm-acc-empty {
+  color: var(--a11y-gris, #5f6368) !important;
+}
+
+.scm-drawer .scm-thumb .v-icon {
+  color: rgba(21, 101, 192, 0.95) !important;
+}
+
+.scm-acc-all {
+  color: rgba(21, 101, 192, 0.95) !important;
+}
+
+.scm-acc-child:hover,
+.scm-acc-child:hover > span:not(.scm-thumb) {
+  color: rgba(21, 101, 192, 0.95) !important;
 }
 
 /* responsive */
