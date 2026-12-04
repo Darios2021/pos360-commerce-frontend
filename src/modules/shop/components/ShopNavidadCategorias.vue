@@ -219,42 +219,4 @@ ul { list-style: none; margin: 0; padding: 0; }
   .xsb-copos { animation: none; }
   .xsb-gr, .xsb-fila { transition: none; }
 }
-
-/* ==========================================================
-   Más bajo (pedido del usuario: "debe ser un cuadrado"): los 4 sectores en
-   una sola fila, cada uno cuadrado. 2 x 2 en pantallas medianas y uno
-   debajo del otro en el teléfono (ahí sin forzar el cuadrado).
-   ========================================================== */
-.xsb { padding: 22px 24px; }
-.xsb-cab { margin-bottom: 16px; }
-.xsb-titulo { font-size: 30px; }
-.xsb-cuerpo { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.xsb-col { display: contents; }
-.xsb-sector { aspect-ratio: 1; min-height: 0; padding: 14px; gap: 10px; }
-.xsb-scab { gap: 8px; }
-.xsb-ico { width: 36px; height: 36px; }
-.xsb-snom { font-size: 18px; line-height: 1.15; }
-.xsb-ver { min-height: 40px; padding: 0 10px; font-size: 14px; }
-.xsb-grandes { gap: 10px; min-height: 0; }
-.xsb-gr { padding: 8px; min-height: 0; }
-.xsb-foto { aspect-ratio: 1; margin-bottom: 6px; }
-.xsb-gr .xsb-pnom { -webkit-line-clamp: 2; font-size: 13px; }
-.xsb-gr .xsb-antes { display: none; }
-.xsb-filas { gap: 8px; flex: 1; min-height: 0; justify-content: space-between; }
-.xsb-filas li { flex: 1; min-height: 0; }
-.xsb-fila { height: 100%; min-height: 0; padding: 6px 10px; gap: 10px; }
-.xsb-mini { flex-basis: 60px; height: 60px; }
-.xsb-fila .xsb-pnom { -webkit-line-clamp: 1; font-size: 13px; }
-.xsb-fila .xsb-antes { display: none; }
-.xsb-flecha { display: none; }
-.xsb-precio { font-size: 17px; }
-
-@media (max-width: 1199px) {
-  .xsb-cuerpo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 700px) {
-  .xsb-cuerpo { grid-template-columns: 1fr; }
-  .xsb-sector { aspect-ratio: auto; }
-  .xsb-fila { min-height: 72px; }
-}
 </style>
