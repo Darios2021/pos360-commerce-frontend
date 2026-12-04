@@ -202,7 +202,7 @@
             <div v-if="resultadosProducto.length" class="bp-res">
               <button
                 v-for="p in resultadosProducto"
-                :key="p.id"
+                :key="p.product_id ?? p.id"
                 type="button"
                 class="bp-res__it"
                 @click="elegirProducto(p)"
@@ -579,8 +579,11 @@ async function guardarSlide() {
 
   const l = { ...form.link };
   if (l.type === "category") {
-    const cat = categorias.value.find((c) => c.id === l.category_id);
-    const sub = categorias.value.find((c) => c.id === l.subcategory_id);
+    // Padres e hijas vienen de tablas distintas y los ids se repiten: se busca cada una en su nivel.
+    const cat = categorias.value.find((c) => !c.parent_id && c.id === l.category_id);
+    const sub = l.subcategory_id
+      ? categorias.value.find((c) => c.parent_id === l.category_id && c.id === l.subcategory_id)
+      : null;
     l.label = [cat?.name, sub?.name].filter(Boolean).join(" / ") || l.label;
   }
 
@@ -657,7 +660,8 @@ async function buscarProducto() {
 }
 
 function elegirProducto(p) {
-  form.link = { ...form.link, product_id: Number(p.id), label: String(p.name || "") };
+  // /public/suggestions devuelve product_id (no id)
+  form.link = { ...form.link, product_id: Number(p.product_id ?? p.id), label: String(p.name || "") };
   resultadosProducto.value = [];
   busquedaProducto.value = "";
 }

@@ -519,25 +519,49 @@ watch(
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 14px;
+  bottom: 0;
   display: flex;
   justify-content: center;
-  gap: 7px;
+  gap: 0;
   z-index: 6;
+  /* El contenedor no tapa clics al slide; solo los botones */
+  pointer-events: none;
 }
 
+/* Botón de 44x44 (zona táctil) con el punto visible dibujado en ::before */
 .ml-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
+  position: relative;
+  width: var(--a11y-toque, 44px);
+  height: var(--a11y-toque, 44px);
+  padding: 0;
   border: 0;
+  border-radius: 999px;
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.45);
+  background: transparent;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
 }
 
-.ml-dot.active {
-  width: 20px;
-  background: rgba(255, 255, 255, 0.95);
+.ml-dot::before {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
+  transition: width 0.18s ease, background 0.18s ease;
+}
+
+.ml-dot.active::before {
+  width: 22px;
+  background: #fff;
+}
+
+.ml-dot:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -6px;
 }
 
 /* =========================
