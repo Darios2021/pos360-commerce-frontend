@@ -1,7 +1,7 @@
 <!-- src/modules/shop/components/ShopNavidad.vue
      Decoración de navidad del header de la tienda: tres estrellas fugaces
      (ShopEstrellaFugaz) cruzan el banner principal (.ml-hero) y cada una estalla
-     en un fuego artificial liviano, crema o dorado claro, que se abre durante unos
+     en un fuego artificial blanco, fino y abierto, que se abre durante unos
      30 s; los fuegos se dibujan en un lienzo, por debajo del borde del header.
      Ahí también se asoma Papá Noel (ShopNoelAsoma).
      Se monta como último hijo de <header class="ml-header"> (sticky, z-index 60).
@@ -122,13 +122,14 @@ function medir() {
    estela (larga al principio, corta al final), cae un poco con el tiempo,
    titila al final (chisporroteo) y se apaga. Un núcleo claro chico se abre y
    se apaga en el primer segundo. Mezcla aditiva ("lighter"): las luces se suman. */
-// Solo claros, el color de la estrella fugaz (pedido del usuario: nada de rojo).
+// Blancos (pedido del usuario: más blancas, nada de rojo), con apenas un tono
+// cálido para que combinen con la estrella fugaz.
 const PALETAS = [
-  { borde: "#ffe9a8", luz: "#fffdf2" }, // crema
-  { borde: "#ffd76a", luz: "#fff6d0" }, // dorado claro
+  { borde: "#ffffff", luz: "#ffffff" }, // blanco
+  { borde: "#fff6dc", luz: "#ffffff" }, // blanco cálido
 ];
-const POR_FUEGO = 26; // chispas de la esfera: liviano, no cargado
-const NUCLEO = 6; // chispas claras del centro
+const POR_FUEGO = 42; // chispas de la esfera: punto medio entre cargado y vacío
+const NUCLEO = 10; // chispas claras del centro
 const DURA = 30; // s que tarda en abrirse del todo y apagarse
 let chispas = [];
 let fuegos = 0;
@@ -184,7 +185,7 @@ function dibujar(dt) {
     if (c.chispea && k > 0.55) a *= Math.random() < 0.4 ? 0.2 : 1; // chisporroteo
     const [x, y] = posicion(c, c.edad);
     const [x0, y0] = posicion(c, Math.max(0, c.edad - c.dura * 0.03)); // estela
-    ctx.globalAlpha = a * 0.3;
+    ctx.globalAlpha = a * 0.45;
     ctx.strokeStyle = c.color;
     ctx.lineWidth = c.grosor;
     ctx.beginPath();
@@ -192,15 +193,15 @@ function dibujar(dt) {
     ctx.lineTo(x, y);
     ctx.stroke();
     // cabeza: halo de color y punto claro
-    ctx.globalAlpha = a * 0.25;
+    ctx.globalAlpha = a * 0.22;
     ctx.fillStyle = c.color;
     ctx.beginPath();
     ctx.arc(x, y, c.grosor * 1.6, 0, Math.PI * 2);
     ctx.fill();
-    ctx.globalAlpha = a * 0.9;
+    ctx.globalAlpha = a;
     ctx.fillStyle = c.luz;
     ctx.beginPath();
-    ctx.arc(x, y, c.grosor * 0.7, 0, Math.PI * 2);
+    ctx.arc(x, y, c.grosor * 0.75, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -215,13 +216,16 @@ function explosion({ x, y }) {
   const cx = x - r.left;
   const cy = y - r.top;
   const escala = Math.min(1, Math.max(0.5, ancho / 1200)); // más chico en el teléfono
-  const radio = (170 + Math.random() * 50) * escala;
+  const radio = (270 + Math.random() * 60) * escala; // abiertas: chispas más separadas
+  // Tras el tercer estallido de la primera vuelta (y Papá Noel ya arriba), los
+  // colgantes de los márgenes (ShopNavidadFlotantes) caen.
+  if (fuegos === 2) setTimeout(() => window.dispatchEvent(new CustomEvent("xm-estallido")), 1100);
   const pal = PALETAS[fuegos++ % PALETAS.length];
   for (let i = 0; i < POR_FUEGO; i++) {
-    chispas.push(chispa(cx, cy, radio, DURA, 40 * escala, pal.borde, pal.luz, 1.1));
+    chispas.push(chispa(cx, cy, radio, DURA, 40 * escala, pal.borde, pal.luz, 0.95));
   }
   for (let i = 0; i < NUCLEO; i++) {
-    chispas.push(chispa(cx, cy, radio * 0.3, 1.2, 0, "#fff6d0", "#ffffff", 1));
+    chispas.push(chispa(cx, cy, radio * 0.25, 1.2, 0, "#ffffff", "#ffffff", 0.9));
   }
   arrancar();
 }

@@ -50,10 +50,11 @@ import { onBeforeUnmount } from "vue";
 const emit = defineEmits(["explota"]);
 
 // fx: dónde estalla, en % del ancho; fy: px bajo el header; d: salida en s.
+// Salen cada 1,2 s para que cada estallido se vea solo: 3,0 / 4,2 / 5,4 s.
 const estrellas = [
   { fx: "16%", fy: 120, d: 0.5 },
-  { fx: "47%", fy: 36, d: 1.1 },
-  { fx: "82%", fy: 150, d: 1.7 },
+  { fx: "47%", fy: 36, d: 1.7 },
+  { fx: "82%", fy: 150, d: 2.9 },
 ];
 const COLA = 10;
 const CRUCE_MS = 2500; // 7,8 % del ciclo de 32 s

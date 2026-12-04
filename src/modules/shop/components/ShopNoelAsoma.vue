@@ -1,13 +1,13 @@
 <!-- src/modules/shop/components/ShopNoelAsoma.vue
-     Modo navidad: Papá Noel se asoma por la esquina inferior derecha del banner,
-     saluda unos segundos y se vuelve a esconder. Aparece a los 4,6 s, justo
-     después del estallido de la tercera estrella fugaz (ShopEstrellaFugaz), y se repite
-     cada 20 s. Es el dibujo que antes flotaba en el margen izquierdo, con ids
+     Modo navidad: Papá Noel aparece en la esquina inferior derecha del banner,
+     saluda unos segundos y se vuelve a esconder. Entra al final de la
+     secuencia (8,3 s: estrellas fugaces, fuegos y caída de los colgantes),
+     se muestra entero, se balancea con saltitos y saluda; se repite cada 32 s. Es el dibujo que antes flotaba en el margen izquierdo, con ids
      propios (prefijo xma).
      Lo monta ShopNavidad dentro de su zona recortada: no recibe clics. -->
 <template>
   <div class="xma" aria-hidden="true">
-    <svg viewBox="0 0 170 210" focusable="false">
+    <svg class="xma-baila" viewBox="0 0 170 210" focusable="false">
   <defs>
     <linearGradient id="xmaRojo" x1="0.1" y1="0" x2="0.9" y2="1">
       <stop offset="0" stop-color="#ff4a3d"/><stop offset=".4" stop-color="#ec0f1c"/>
@@ -149,46 +149,67 @@
 </template>
 
 <style scoped>
+/* Entra al final de la secuencia (8,3 s, cuando ya cayeron los colgantes),
+   se muestra entero, se balancea dando saltitos y saluda. Ciclo de 32 s, el
+   mismo de las estrellas fugaces. */
 .xma {
   position: absolute;
   right: 6%;
-  bottom: 0;
-  width: 118px;
+  bottom: 6px;
+  width: 140px;
   pointer-events: none;
-  transform: translateY(105%);
-  animation: xma-asoma 20s ease-in-out infinite;
-  animation-delay: 4.6s;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+  transform: translateY(110%);
+  animation: xma-asoma 32s ease-in-out infinite;
+  animation-delay: 8.3s;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
 }
 
 .xma svg {
   display: block;
   width: 100%;
   height: auto;
+  overflow: visible;
 }
 
-/* Aparece a los 4,6 s, después del último estallido: sube en 0,8 s, saluda unos 6 s y baja. */
+/* Salto de entrada con rebote, unos 7 s a la vista y baja. */
 @keyframes xma-asoma {
-  0%   { transform: translateY(105%); }
-  4%   { transform: translateY(14%) rotate(-4deg); }
-  7%   { transform: translateY(16%) rotate(-2deg); }
-  35%  { transform: translateY(14%) rotate(-4deg); }
-  40%  { transform: translateY(105%); }
-  100% { transform: translateY(105%); }
+  0%    { transform: translateY(110%); }
+  2%    { transform: translateY(-12%) rotate(-5deg); }
+  2.9%  { transform: translateY(3%) rotate(3deg); }
+  3.6%  { transform: translateY(-3%) rotate(-1deg); }
+  4.2%  { transform: translateY(0) rotate(0); }
+  23%   { transform: translateY(0) rotate(0); }
+  24%   { transform: translateY(-6%) rotate(3deg); }
+  26.5% { transform: translateY(110%) rotate(0); }
+  100%  { transform: translateY(110%); }
+}
+
+/* Se balancea de lado a lado dando saltitos. */
+.xma-baila {
+  transform-origin: 50% 100%;
+  animation: xma-baila 1.1s ease-in-out infinite;
+}
+
+@keyframes xma-baila {
+  0%   { transform: rotate(-4deg) translateY(0); }
+  25%  { transform: rotate(0deg) translateY(-7px); }
+  50%  { transform: rotate(4deg) translateY(0); }
+  75%  { transform: rotate(0deg) translateY(-7px); }
+  100% { transform: rotate(-4deg) translateY(0); }
 }
 
 .xma-saludo {
   transform-origin: 116px 124px;
-  animation: xma-saluda 0.9s ease-in-out infinite alternate;
+  animation: xma-saluda 0.45s ease-in-out infinite alternate;
 }
 
 @keyframes xma-saluda {
-  0%   { transform: rotate(-8deg); }
-  100% { transform: rotate(10deg); }
+  0%   { transform: rotate(-14deg); }
+  100% { transform: rotate(14deg); }
 }
 
 @media (max-width: 600px) {
-  .xma { width: 78px; right: 4%; }
+  .xma { width: 90px; right: 4%; bottom: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
