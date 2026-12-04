@@ -1,11 +1,27 @@
 <!-- ✅ COPY-PASTE FINAL COMPLETO -->
 <!-- src/modules/shop/components/HeroSlider.vue -->
 <template>
-  <section class="ml-hero">
+  <section
+    class="ml-hero"
+    aria-roledescription="carrusel"
+    aria-label="Promociones destacadas"
+    @mouseenter="pausar(true)"
+    @mouseleave="pausar(false)"
+    @focusin="pausar(true)"
+    @focusout="pausar(false)"
+  >
     <div class="ml-hero-inner">
       <v-window v-model="idx" class="ml-window" :show-arrows="false" :touch="true">
         <v-window-item v-for="(s, i) in slidesSafe" :key="i">
-          <div class="ml-slide" :style="slideRatioStyle(i, s)" @click="emitClick(s)">
+          <div
+            class="ml-slide"
+            :style="slideRatioStyle(i, s)"
+            role="link"
+            :tabindex="idx === i ? 0 : -1"
+            :aria-label="s.title || `Promoción ${i + 1} de ${slidesSafe.length}`"
+            @click="emitClick(s)"
+            @keydown.enter.prevent="emitClick(s)"
+          >
             <img class="ml-bg" :src="getSlideImage(s)" :alt="s.title || 'slide'" loading="eager" />
 
             <!-- ✅ overlay por slide -->
@@ -42,7 +58,7 @@
         class="ml-mlarrow left"
         type="button"
         aria-label="Anterior"
-        @click.stop="prev"
+        @click.stop="manual(prev)"
       >
         <v-icon size="28">mdi-chevron-left</v-icon>
       </button>
@@ -52,7 +68,7 @@
         class="ml-mlarrow right"
         type="button"
         aria-label="Siguiente"
-        @click.stop="next"
+        @click.stop="manual(next)"
       >
         <v-icon size="28">mdi-chevron-right</v-icon>
       </button>
@@ -64,8 +80,9 @@
           :key="i"
           class="ml-dot"
           :class="{ active: idx === i }"
-          @click="idx = i"
-          aria-label="slide"
+          :aria-label="`Ver promoción ${i + 1} de ${slidesSafe.length}`"
+          :aria-current="idx === i ? 'true' : undefined"
+          @click="manual(() => (idx = i))"
         />
       </div>
     </div>
@@ -311,12 +328,35 @@ function prev() {
   idx.value = (idx.value - 1 + slidesSafe.value.length) % slidesSafe.value.length;
 }
 
-/* autoplay */
+/* autoplay
+   Escala de PSJ: se frena mientras el puntero o el foco están en el banner y
+   para del todo cuando la persona toca una flecha o un punto (eligió qué ver).
+   Con "reducir movimiento" no pasa solo. */
 let t = null;
+let pausado = false;
+let detenido = false;
+const quieto =
+  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+function pausar(si) {
+  pausado = si;
+  if (si) stopAuto();
+  else startAuto();
+}
+
+function manual(accion) {
+  detenido = true;
+  stopAuto();
+  accion();
+}
+
 function startAuto() {
   stopAuto();
+  if (pausado || detenido || quieto) return;
   if (!props.autoplay || slidesSafe.value.length <= 1) return;
-  t = window.setInterval(() => next(), Math.max(2500, Number(props.interval) || 6500));
+  t = window.setInterval(() => {
+    if (!pausado && !detenido) next();
+  }, Math.max(2500, Number(props.interval) || 6500));
 }
 function stopAuto() {
   if (t) {
@@ -477,6 +517,7 @@ watch(
 }
 
 .ml-hero-inner:hover .ml-mlarrow,
+.ml-hero-inner:focus-within .ml-mlarrow,
 .ml-window:hover .ml-mlarrow {
   opacity: 1;
   visibility: visible;
@@ -488,10 +529,12 @@ watch(
     visibility 0ms;
 }
 .ml-hero-inner:hover .ml-mlarrow.left,
+.ml-hero-inner:focus-within .ml-mlarrow.left,
 .ml-window:hover .ml-mlarrow.left {
   transform: translateY(-50%) translateX(0);
 }
 .ml-hero-inner:hover .ml-mlarrow.right,
+.ml-hero-inner:focus-within .ml-mlarrow.right,
 .ml-window:hover .ml-mlarrow.right {
   transform: translateY(-50%) translateX(0);
 }
@@ -583,6 +626,51 @@ watch(
 @media (max-width: 600px) {
   .ml-mlarrow {
     display: none;
+  }
+}
+
+/* Foco visible (escala de PSJ): blanco sobre el banner. */
+.ml-slide:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -6px;
+}
+.ml-mlarrow:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Escala de PSJ en los controles del banner (pedido del usuario): flechas de
+   64 px con ícono de 34, puntos más grandes y zona de toque de 48 px. */
+.ml-mlarrow {
+  width: 64px;
+  height: 64px;
+}
+.ml-mlarrow :deep(.v-icon) {
+  font-size: 34px !important;
+  width: 34px;
+  height: 34px;
+}
+.ml-dot {
+  width: 48px;
+  height: 48px;
+}
+.ml-dot::before {
+  width: 12px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25);
+}
+.ml-dot.active::before {
+  width: 36px;
+  background: #fff;
+}
+@media (max-width: 600px) {
+  .ml-mlarrow {
+    width: 48px;
+    height: 48px;
+  }
+  .ml-mlarrow :deep(.v-icon) {
+    font-size: 28px !important;
   }
 }
 </style>

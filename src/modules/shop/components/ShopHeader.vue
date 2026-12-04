@@ -1133,4 +1133,60 @@ watch(
     font-size: 20px;
   }
 }
+
+/* =========================================================
+   Escala de PSJ en el header (pedido del usuario, 2026-12-03):
+   texto de 17-18 px, controles de 48 px o más y buscador de 56 px.
+   Va al final para ganarle a las medidas de arriba.
+   ========================================================= */
+@media (min-width: 761px) {
+  .ml-row-bottom .ml-container {
+    min-height: 62px;
+  }
+  .ml-nav :is(a, button),
+  .ml-nav-soft,
+  .ml-top-link-btn {
+    font-size: 18px !important;
+    font-weight: 600 !important;
+    min-height: 48px;
+    letter-spacing: 0;
+  }
+  .ml-nav :deep(.v-icon),
+  .ml-top-link-btn :deep(.v-icon),
+  .ml-bottom-actions :deep(.v-icon) {
+    font-size: 24px !important;
+    width: 24px;
+    height: 24px;
+  }
+  .ml-bottom-actions a,
+  .ml-account-btn {
+    min-width: 48px;
+    min-height: 48px;
+  }
+  .ml-loc-top {
+    font-size: 14px !important;
+  }
+  .ml-loc-bottom {
+    font-size: 17px !important;
+    font-weight: 600 !important;
+  }
+  .ml-loc :deep(.v-icon) {
+    font-size: 22px !important;
+  }
+  .ml-search :deep(input) {
+    font-size: 18px !important;
+    min-height: 56px;
+  }
+  .ml-search :deep(.v-icon) {
+    font-size: 24px !important;
+  }
+}
+
+/* Teléfono: texto del buscador de 17 px (iOS además no hace zoom). */
+@media (max-width: 760px) {
+  .ml-search :deep(input) {
+    font-size: 17px !important;
+    min-height: 48px;
+  }
+}
 </style>
