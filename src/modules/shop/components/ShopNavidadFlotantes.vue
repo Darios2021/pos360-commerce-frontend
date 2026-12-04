@@ -7,7 +7,7 @@
      Esperan escondidos detrás del header y caen después de los fuegos
      artificiales (evento "xm-estallido" de ShopNavidad).
      Fijo a la ventana (se queda al bajar y se tambalea con el scroll), no recibe clics y no toca el diseño de la página. Solo en
-     pantallas con margen libre a los costados (>= 1380 px); en el teléfono no se
+     pantallas con margen libre a los costados (>= 1380 px; de 1280 a 1379, uno por lado); en el teléfono no se
      muestra. Lo monta ShopLayout; cuándo se muestra: utils/navidad.js. -->
 <template>
   <div ref="raiz" class="xmf" :class="{ 'xmf--caidos': caidos }" aria-hidden="true">
@@ -199,6 +199,29 @@ onBeforeUnmount(() => {
 @media (min-width: 1380px) {
   .xmf {
     display: block;
+  }
+}
+
+/* Pantallas de 1280 a 1379 px (pedido del usuario: en su pantalla no se
+   veían): queda un colgante por lado, el de más afuera, un poco más chico y
+   pegado al borde, para no tapar el contenido. */
+@media (min-width: 1280px) and (max-width: 1379px) {
+  .xmf {
+    display: block;
+  }
+  .xmf-lado--izq {
+    left: 0;
+    transform: scale(0.8);
+    transform-origin: 0 0;
+  }
+  .xmf-lado--der {
+    right: 0;
+    transform: scale(0.8);
+    transform-origin: 100% 0;
+  }
+  .xmf-lado--izq .xmf-adorno:not(:first-of-type),
+  .xmf-lado--der .xmf-adorno:not(:last-of-type) {
+    display: none;
   }
 }
 
