@@ -37,7 +37,7 @@
         class="ml-fav"
         :class="{ on: fav }"
         type="button"
-        aria-label="Favorito"
+        :aria-label="fav ? 'Quitar de favoritos' : 'Agregar a favoritos'"
         @click.stop.prevent="toggleFav"
       >
         <v-icon size="18">{{ fav ? "mdi-heart" : "mdi-heart-outline" }}</v-icon>
@@ -52,7 +52,7 @@
 
       <div v-if="showOldPrice" class="ml-old">$ {{ fmtMoney(oldPrice) }}</div>
 
-      <div class="ml-title" :title="p?.name || ''">{{ p?.name || "—" }}</div>
+      <div class="ml-title" :title="p?.name || ''">{{ p?.name || "Sin nombre" }}</div>
       <div class="ml-meta" :title="metaText">{{ metaText }}</div>
     </div>
   </v-card>
@@ -251,8 +251,8 @@ function toggleFav() {
   height: 100%;
   display: grid;
   place-items: center;
-  font-size: 12px;
-  opacity: 0.55;
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368);
 }
 
 /* ===== Flechas (como te gustan) ===== */
@@ -319,10 +319,10 @@ function toggleFav() {
 /* ❤️ favorito: aparece hover desktop, azul cuando está on */
 .ml-fav {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 34px;
-  height: 34px;
+  top: 6px;
+  right: 6px;
+  width: var(--a11y-toque, 44px);
+  height: var(--a11y-toque, 44px);
   border-radius: 999px;
   border: 1px solid rgba(0, 0, 0, 0.08);
   background: rgba(255, 255, 255, 0.96);
@@ -363,7 +363,9 @@ function toggleFav() {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  min-width: 0;
 }
 .ml-price {
   font-size: 20px;
@@ -371,23 +373,23 @@ function toggleFav() {
   color: #111;
 }
 .ml-off {
-  font-size: 11px;
-  font-weight: 500;
-  color: #00a650;
+  font-size: var(--a11y-fs-sec, 14px);
+  font-weight: 600;
+  color: var(--a11y-verde, #00803c);
   white-space: nowrap;
 }
 .ml-old {
   margin-top: -2px;
-  font-size: 12px;
-  opacity: 0.6;
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368);
   text-decoration: line-through;
 }
 .ml-title {
   margin-top: 4px;
   font-weight: 500;
-  font-size: 13px;
+  font-size: var(--a11y-fs-body, 15px);
   text-transform: uppercase;
-  line-height: 1.15;
+  line-height: 1.25;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -395,8 +397,8 @@ function toggleFav() {
   color: #111;
 }
 .ml-meta {
-  font-size: 11px;
-  opacity: 0.65;
+  font-size: var(--a11y-fs-min, 13px);
+  color: var(--a11y-gris, #5f6368);
   text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;

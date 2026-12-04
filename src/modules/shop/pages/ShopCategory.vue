@@ -477,8 +477,8 @@ watch(
 }
 .cat-count{
   margin-top:4px;
-  font-size:12px;
-  opacity:.7;
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368);
 }
 
 .product-grid{
@@ -510,5 +510,10 @@ watch(
   justify-content:center;
   gap:12px;
 }
-.pager-text{ font-size:13px; opacity:.85; }
+.pager{ align-items:center; }
+.pager :deep(.v-btn){
+  min-height: var(--a11y-cta-h, 44px);
+  font-size: var(--a11y-fs-cta, 15px);
+}
+.pager-text{ font-size: var(--a11y-fs-sec, 14px); color: var(--a11y-gris, #5f6368); }
 </style>

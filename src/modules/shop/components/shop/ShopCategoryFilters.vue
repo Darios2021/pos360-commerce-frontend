@@ -28,7 +28,7 @@
             @click="emit('selectSub', String(s?.id))"
             :title="s?.name || ''"
           >
-            <span class="mlf-name">{{ s?.name || "—" }}</span>
+            <span class="mlf-name">{{ s?.name || "Sin nombre" }}</span>
           </button>
         </div>
       </section>
@@ -48,7 +48,7 @@
             @click="toggleBrand(b?.key)"
             :title="b?.label || ''"
           >
-            <span class="mlf-row-name">{{ b?.label || "—" }}</span>
+            <span class="mlf-row-name">{{ b?.label || "Sin marca" }}</span>
             <span class="mlf-row-count">{{ typeof b?.count === "number" ? b.count : "" }}</span>
           </button>
         </div>
@@ -90,7 +90,7 @@
             @click="setModel(String(m?.key))"
             :title="m?.label || ''"
           >
-            <span class="mlf-row-name">{{ m?.label || m?.key || "—" }}</span>
+            <span class="mlf-row-name">{{ m?.label || m?.key || "Sin modelo" }}</span>
             <span class="mlf-row-count">{{ typeof m?.count === "number" ? m.count : "" }}</span>
           </button>
         </div>
@@ -115,20 +115,22 @@
             class="mlf-mm"
             inputmode="numeric"
             placeholder="Mínimo"
+            aria-label="Capacidad mínima"
             :value="String(volumeMinLocal ?? '')"
             :disabled="loading"
             @input="volumeMinLocal = $event.target.value"
           />
-          <span class="mlf-sep">–</span>
+          <span class="mlf-sep">a</span>
           <input
             class="mlf-mm"
             inputmode="numeric"
             placeholder="Máximo"
+            aria-label="Capacidad máxima"
             :value="String(volumeMaxLocal ?? '')"
             :disabled="loading"
             @input="volumeMaxLocal = $event.target.value"
           />
-          <button class="mlf-go" type="button" :disabled="loading" @click="applyVolume" aria-label="Aplicar">
+          <button class="mlf-go" type="button" :disabled="loading" @click="applyVolume" aria-label="Aplicar capacidad">
             <span class="mlf-go-ico">›</span>
           </button>
         </div>
@@ -265,32 +267,36 @@ function applyVolume() {
 .mlf-sec + .mlf-sec{ margin-top:16px; }
 
 .mlf-title{
-  font-weight: 500;font-size:14px;color:#111;margin-bottom:10px;
+  font-weight: 600;font-size: var(--a11y-fs-body, 15px);color:#111;margin-bottom:10px;
 }
 .mlf-list{ display:grid; gap:6px; }
 
 .mlf-item{
   border:0;background:transparent;text-align:left;
+  min-height: var(--a11y-toque, 44px);
   padding:9px 10px;border-radius:10px;cursor:pointer;
-  font-size:13px;color:#222;
+  font-size: var(--a11y-fs-body, 15px);color:#1a1a1a;
 }
-.mlf-item:hover{ background:rgba(0,0,0,.04); }
-.mlf-item.on{ background:rgba(0,0,0,.06); font-weight: 500; }
+.mlf-item:hover{ background:#f5f5f5; }
+.mlf-item.on{ background:#efefef; font-weight: 600; }
 .mlf-name{ overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
 
 .mlf-row{
   border:0;background:transparent;width:100%;
+  min-height: var(--a11y-toque, 44px);
   padding:8px 10px;border-radius:10px;cursor:pointer;
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  font-size:13px;color:#222;
+  font-size: var(--a11y-fs-body, 15px);color:#1a1a1a;
 }
-.mlf-row:hover{ background:rgba(0,0,0,.04); }
-.mlf-row.on{ background:rgba(0,0,0,.06); font-weight: 500; }
+.mlf-row:hover{ background:#f5f5f5; }
+.mlf-row.on{ background:#efefef; font-weight: 600; }
 .mlf-row-name{ overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
-.mlf-row-count{ opacity:.7; flex:0 0 auto; }
+.mlf-row-count{ color: var(--a11y-gris, #5f6368); font-size: var(--a11y-fs-sec, 14px); flex:0 0 auto; }
 
 .mlf-more{
-  margin-top:10px;border:0;background:transparent;color:#3483fa;
+  margin-top:6px;border:0;background:transparent;color:rgb(var(--v-theme-primary));
+  font-size: var(--a11y-fs-sec, 14px);
+  min-height: var(--a11y-toque, 44px);
   font-weight: 500;cursor:pointer;padding:2px 2px;text-align:left;
 }
 
@@ -298,21 +304,24 @@ function applyVolume() {
   display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;align-items:center;
 }
 .mlf-mm{
-  width:100%;border:1px solid rgba(0,0,0,.18);background:#fff;border-radius:10px;
-  padding:10px 12px;font-size:13px;outline:none;
+  width:100%;border:1px solid #8a8f96;background:#fff;border-radius:10px;
+  min-height: var(--a11y-toque, 44px);
+  padding:10px 12px;font-size: var(--a11y-fs-body, 15px);outline:none;min-width:0;
 }
-.mlf-sep{ opacity:.6; font-weight: 500; }
+.mlf-mm:focus{ border-color: rgb(var(--v-theme-primary)); }
+.mlf-sep{ color: var(--a11y-gris, #5f6368); font-size: var(--a11y-fs-sec, 14px); }
 .mlf-go{
-  width:34px;height:34px;border-radius:999px;border:1px solid rgba(0,0,0,.18);
+  width: var(--a11y-toque, 44px);height: var(--a11y-toque, 44px);border-radius:999px;border:1px solid #8a8f96;
   background:#fff;cursor:pointer;display:grid;place-items:center;
 }
 .mlf-go-ico{ font-size:20px;line-height:1;margin-top:-1px; }
 
-.mlf-muted{ margin-top:8px;font-size:11px;opacity:.55; }
+.mlf-muted{ margin-top:8px;font-size: var(--a11y-fs-min, 13px);color: var(--a11y-gris, #5f6368); }
 
 .mlf-bottom{ margin-top:16px; }
 .mlf-reset{
   width:100%;border:0;background:transparent;padding:10px 0;cursor:pointer;
+  min-height: var(--a11y-toque, 44px);font-size: var(--a11y-fs-sec, 14px);
   font-weight: 500;letter-spacing:.4px;color:#111;text-transform:uppercase;
 }
 </style>

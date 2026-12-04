@@ -486,15 +486,15 @@ onBeforeUnmount(() => {
 }
 .bp-single-alert-title {
   font-weight: 540;
-  font-size: 13.5px;
+  font-size: var(--a11y-fs-body, 15px);
   letter-spacing: -0.005em;
   color: rgba(17, 24, 39, 0.92);
 }
 .bp-single-alert-sub {
   margin-top: 3px;
-  font-size: 12.5px;
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
-  color: rgba(17, 24, 39, 0.65);
+  color: var(--a11y-gris, #5f6368);
   line-height: 1.4;
 }
 
@@ -528,23 +528,23 @@ onBeforeUnmount(() => {
   gap: 12px;
   padding: 20px;
   text-align: left;
-  color: rgba(17, 24, 39, 0.7);
+  color: var(--a11y-gris, #5f6368);
 }
 .bp-map-loading {
   flex-direction: row;
-  font-size: 13px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 460;
 }
 .bp-map-empty-title {
   font-weight: 540;
-  font-size: 14px;
+  font-size: var(--a11y-fs-body, 15px);
   color: rgba(17, 24, 39, 0.92);
   letter-spacing: -0.005em;
 }
 .bp-map-empty-sub {
-  font-size: 12.5px;
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
-  color: rgba(17, 24, 39, 0.6);
+  color: var(--a11y-gris, #5f6368);
   margin-top: 3px;
   max-width: 320px;
   line-height: 1.4;
@@ -563,7 +563,7 @@ onBeforeUnmount(() => {
   background: rgba(17, 24, 39, 0.86);
   color: #fff;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 460;
   letter-spacing: 0.01em;
   pointer-events: none;
@@ -665,13 +665,13 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
-  color: rgba(17, 24, 39, 0.55);
+  color: var(--a11y-gris, #5f6368);
   margin-top: 2px;
 }
 .bp-hours .v-icon {
-  color: rgba(17, 24, 39, 0.4);
+  color: var(--a11y-gris, #5f6368);
   flex: 0 0 auto;
 }
 
@@ -707,13 +707,14 @@ onBeforeUnmount(() => {
   background: transparent;
   border: 0;
   padding: 4px 0;
+  min-height: var(--a11y-toque, 44px);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 12px;
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 460;
-  color: rgba(17, 24, 39, 0.6);
+  color: var(--a11y-gris, #5f6368);
   letter-spacing: 0.005em;
   transition: color 0.18s ease;
 }
@@ -734,13 +735,13 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: flex-start;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
-  color: rgba(17, 24, 39, 0.65);
+  color: var(--a11y-gris, #5f6368);
   line-height: 1.35;
 }
 .bp-line .v-icon {
-  color: rgba(17, 24, 39, 0.4);
+  color: var(--a11y-gris, #5f6368);
   flex: 0 0 auto;
   margin-top: 1px;
 }
@@ -761,8 +762,9 @@ onBeforeUnmount(() => {
 .bp-extlink {
   display: inline-flex;
   align-items: center;
+  min-height: var(--a11y-toque, 44px);
   gap: 3px;
-  font-size: 12px;
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 460;
   color: rgb(var(--v-theme-primary));
   text-decoration: none;
@@ -787,7 +789,7 @@ onBeforeUnmount(() => {
     grid-template-columns: 1fr;
   }
   .bp-map-hint {
-    font-size: 11px;
+    font-size: var(--a11y-fs-min, 13px);
     padding: 5px 10px;
     bottom: 10px;
   }
@@ -828,15 +830,15 @@ onBeforeUnmount(() => {
 }
 .bp-popup-name {
   font-weight: 500;
-  font-size: 14.5px;
+  font-size: var(--a11y-fs-body, 15px);
   color: rgba(17, 24, 39, 0.94);
   letter-spacing: -0.005em;
   line-height: 1.25;
   margin-bottom: 6px;
 }
 .bp-popup-addr {
-  font-size: 12.5px;
-  color: rgba(17, 24, 39, 0.6);
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368);
   font-weight: 400;
   line-height: 1.5;
 }
@@ -856,7 +858,7 @@ onBeforeUnmount(() => {
   border-radius: 6px;
   background: rgb(21, 101, 192);
   color: #fff;
-  font-size: 13px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 500;
   letter-spacing: 0.005em;
   width: 100%;

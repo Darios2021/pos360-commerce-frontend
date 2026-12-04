@@ -394,15 +394,15 @@
                   <dl class="cs-kv">
                     <div class="cs-kv-row">
                       <dt>Nombre</dt>
-                      <dd>{{ buyer?.name || "—" }}</dd>
+                      <dd>{{ buyer?.name || "Sin dato" }}</dd>
                     </div>
                     <div class="cs-kv-row">
                       <dt>Email</dt>
-                      <dd>{{ buyer?.email || "—" }}</dd>
+                      <dd>{{ buyer?.email || "Sin dato" }}</dd>
                     </div>
                     <div class="cs-kv-row">
                       <dt>Teléfono</dt>
-                      <dd>{{ buyer?.phone || "—" }}</dd>
+                      <dd>{{ buyer?.phone || "Sin dato" }}</dd>
                     </div>
                     <div v-if="buyer?.doc_number" class="cs-kv-row">
                       <dt>DNI / CUIT</dt>
@@ -428,7 +428,7 @@
                     </div>
                     <div class="cs-kv-row">
                       <dt>Sucursal</dt>
-                      <dd>{{ selectedBranchName || pickupBranchName || "—" }}</dd>
+                      <dd>{{ selectedBranchName || pickupBranchName || "Sin dato" }}</dd>
                     </div>
                     <div class="cs-kv-row">
                       <dt>Costo</dt>
@@ -444,13 +444,13 @@
                     <div class="cs-kv-row">
                       <dt>Domicilio</dt>
                       <dd>
-                        {{ delivery?.address1 || "—" }}<br>
-                        {{ delivery?.city || "—" }}, {{ delivery?.province || "—" }} · CP {{ delivery?.zip || "—" }}
+                        {{ delivery?.address1 || "Sin dato" }}<br>
+                        {{ delivery?.city || "Sin dato" }}, {{ delivery?.province || "Sin dato" }} · CP {{ delivery?.zip || "Sin dato" }}
                       </dd>
                     </div>
                     <div class="cs-kv-row">
                       <dt>Contacto</dt>
-                      <dd>{{ delivery?.contact_name || buyer?.name || "—" }} · {{ delivery?.ship_phone || buyer?.phone || "—" }}</dd>
+                      <dd>{{ delivery?.contact_name || buyer?.name || "Sin dato" }} · {{ delivery?.ship_phone || buyer?.phone || "Sin dato" }}</dd>
                     </div>
                     <div v-if="shippingQuote?.status === 'ok'" class="cs-kv-row">
                       <dt>Estimado</dt>
@@ -852,7 +852,7 @@ const paymentMethodFallback = computed(() => {
   if (m === "MERCADO_PAGO") return "Mercado Pago";
   if (m === "CASH") return "Efectivo";
   if (m === "AGREE") return "A coordinar";
-  return "—";
+  return "Sin elegir";
 });
 
 function fmtMoney(v) {
@@ -861,6 +861,15 @@ function fmtMoney(v) {
 </script>
 
 <style scoped>
+/* Accesibilidad: números del paso y avisos tonales con contraste */
+.cs-card :deep(.v-stepper-item__avatar.v-avatar) {
+  font-size: var(--a11y-fs-sec, 14px);
+  width: 28px !important;
+  height: 28px !important;
+}
+.cs-card :deep(.v-alert.text-warning) {
+  color: #8a4b00 !important;
+}
 /* =========================
    INTER + base
 ========================= */
@@ -886,11 +895,11 @@ function fmtMoney(v) {
 }
 
 .cs-kicker {
-  font-size: 11px;
+  font-size: var(--a11y-fs-min, 13px);
   font-weight: 460;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(17, 24, 39, 0.5);
+  color: var(--a11y-gris, #5f6368);
   margin-bottom: 6px;
 }
 
@@ -903,13 +912,13 @@ function fmtMoney(v) {
 }
 .cs-sub {
   margin-top: 4px;
-  color: rgba(17, 24, 39, 0.6);
-  font-size: 13.5px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
 }
 .cs-muted {
-  color: rgba(17, 24, 39, 0.55);
-  font-size: 12.5px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-sec, 14px);
 }
 
 /* =========================
@@ -968,38 +977,38 @@ function fmtMoney(v) {
 }
 .cs-mode-ico--pickup {
   background: rgba(0, 153, 102, 0.10);
-  color: #009966;
+  color: var(--a11y-verde, #00803c);
 }
 .cs-mode-ico--delivery {
   background: rgba(21, 101, 192, 0.10);
   color: rgb(var(--v-theme-primary));
 }
 .cs-mode-badge {
-  font-size: 10px;
+  font-size: var(--a11y-fs-min, 13px);
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   padding: 3px 7px;
   border-radius: 999px;
-  background: rgba(0, 153, 102, 0.12);
-  color: #009966;
+  background: #e0ede7;
+  color: #00692f;
   white-space: nowrap;
 }
 .cs-mode-badge--alt {
-  background: rgba(21, 101, 192, 0.10);
+  background: #e8f0f9;
   color: rgb(var(--v-theme-primary));
 }
 .cs-mode-title {
   font-weight: 520;
-  font-size: 14px;
+  font-size: var(--a11y-fs-body, 15px);
   color: rgba(17, 24, 39, 0.9);
   letter-spacing: -0.005em;
   line-height: 1.2;
 }
 .cs-mode-sub {
-  font-size: 12px;
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
-  color: rgba(17, 24, 39, 0.6);
+  color: var(--a11y-gris, #5f6368);
   line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -1013,7 +1022,7 @@ function fmtMoney(v) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 460;
   color: rgb(var(--v-theme-primary));
 }
@@ -1041,22 +1050,22 @@ function fmtMoney(v) {
   letter-spacing: -0.005em;
 }
 .cs-box-sub {
-  color: rgba(17, 24, 39, 0.55);
-  font-size: 12.5px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-sec, 14px);
   margin-top: 3px;
   font-weight: 400;
 }
 .cs-hint {
   margin-top: 10px;
-  color: rgba(17, 24, 39, 0.6);
-  font-size: 12.5px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 .cs-hint--ok {
-  color: #009966;
+  color: var(--a11y-verde, #00803c);
   font-weight: 460;
 }
 
@@ -1079,7 +1088,7 @@ function fmtMoney(v) {
    .v-field, así que cambiando el color general cambian las 4 piezas
    del outline sin romper sus border-widths individuales. */
 .cs-input :deep(.v-field--variant-outlined) {
-  color: rgba(17, 24, 39, 0.55);
+  color: var(--a11y-gris, #5f6368);
 }
 .cs-input :deep(.v-field--variant-outlined:hover) {
   color: rgba(17, 24, 39, 0.78);
@@ -1090,11 +1099,24 @@ function fmtMoney(v) {
 
 /* Label más visible (prop independiente del color del field) */
 .cs-input :deep(.v-field__label) {
-  color: rgba(17, 24, 39, 0.62);
+  color: var(--a11y-gris, #5f6368);
   font-weight: 460;
 }
 .cs-input :deep(.v-field--focused .v-field__label),
 .cs-input :deep(.v-field--active .v-field__label) {
+  color: rgb(var(--v-theme-primary));
+}
+/* Etiqueta de Vuetify (clase real .v-field-label): opaca y, cuando flota,
+   no baja de 13px */
+.cs-input :deep(.v-field-label) {
+  color: var(--a11y-gris, #5f6368);
+  opacity: 1;
+}
+.cs-input :deep(.v-field-label--floating) {
+  font-size: var(--a11y-fs-min, 13px);
+  --v-field-label-scale: var(--a11y-fs-min, 13px);
+}
+.cs-input :deep(.v-field--focused .v-field-label) {
   color: rgb(var(--v-theme-primary));
 }
 
@@ -1103,12 +1125,12 @@ function fmtMoney(v) {
   color: rgba(0, 153, 102, 0.7);
 }
 .cs-input.is-valid :deep(.v-field--variant-outlined.v-field--focused) {
-  color: #009966;
+  color: var(--a11y-verde, #00803c);
 }
 
 /* Iconos un toque más oscuros para que se vean */
 .cs-input :deep(.v-field__prepend-inner .v-icon) {
-  color: rgba(17, 24, 39, 0.55) !important;
+  color: var(--a11y-gris, #5f6368) !important;
   opacity: 1;
 }
 .cs-input :deep(.v-field--focused .v-field__prepend-inner .v-icon) {
@@ -1126,28 +1148,30 @@ function fmtMoney(v) {
 }
 .cs-quote-title {
   font-weight: 520;
-  font-size: 14px;
+  font-size: var(--a11y-fs-body, 15px);
 }
 .cs-quote-eta {
-  font-size: 12.5px;
-  color: rgba(17, 24, 39, 0.6);
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368);
   font-weight: 400;
   margin-top: 1px;
 }
 .cs-quote-btn {
   border-radius: 10px;
   text-transform: none;
-  font-weight: 460;
+  font-weight: 500;
   letter-spacing: 0.005em;
+  min-height: var(--a11y-cta-h, 44px);
+  font-size: var(--a11y-fs-cta, 15px);
 }
 
 .cs-alert-title {
   font-weight: 500;
   margin-bottom: 4px;
-  font-size: 13.5px;
+  font-size: var(--a11y-fs-body, 15px);
 }
 .cs-alert-list {
-  font-size: 13px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 400;
 }
 
@@ -1170,7 +1194,7 @@ function fmtMoney(v) {
   padding: 0 22px !important;
   min-width: 170px;
   min-height: 44px;
-  font-size: 14px !important;
+  font-size: var(--a11y-fs-body, 15px) !important;
   box-shadow: none !important;
 }
 .cs-cta :deep(.v-btn__overlay) { opacity: 0; }
@@ -1181,14 +1205,14 @@ function fmtMoney(v) {
 
 .cs-cta--back {
   font-weight: 460;
-  background: rgba(21, 101, 192, 0.08) !important;
+  background: #e8f0f8 !important;
 }
 .cs-cta--back :deep(.v-btn__content),
 .cs-cta--back :deep(.v-icon) {
   color: rgb(var(--v-theme-primary)) !important;
 }
 .cs-cta--back:hover {
-  background: rgba(21, 101, 192, 0.14) !important;
+  background: #dbe6f2 !important;
 }
 
 /* =========================
@@ -1274,8 +1298,8 @@ function fmtMoney(v) {
   text-transform: none;
 }
 .cs-section-meta {
-  font-size: 12.5px;
-  color: rgba(17, 24, 39, 0.55);
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368);
   font-weight: 400;
 }
 .cs-edit-link {
@@ -1283,7 +1307,7 @@ function fmtMoney(v) {
   background: transparent;
   border: 0;
   cursor: pointer;
-  font-size: 12.5px;
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 460;
   color: rgb(var(--v-theme-primary));
   padding: 2px 6px;
@@ -1309,25 +1333,25 @@ function fmtMoney(v) {
   display: contents;
 }
 .cs-kv dt {
-  font-size: 13px;
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
-  color: rgba(17, 24, 39, 0.55);
+  color: var(--a11y-gris, #5f6368);
   letter-spacing: 0;
 }
 .cs-kv dd {
   margin: 0;
-  font-size: 13.5px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 460;
   color: rgba(17, 24, 39, 0.92);
   line-height: 1.4;
   word-break: break-word;
 }
 .cs-kv .cs-ok {
-  color: #00a650;
+  color: var(--a11y-verde, #00803c);
   font-weight: 500;
 }
 .cs-kv .cs-muted {
-  color: rgba(17, 24, 39, 0.55);
+  color: var(--a11y-gris, #5f6368);
   font-weight: 400;
 }
 
@@ -1378,7 +1402,7 @@ function fmtMoney(v) {
 }
 .cs-line-title {
   font-weight: 500;
-  font-size: 13.5px;
+  font-size: var(--a11y-fs-body, 15px);
   line-height: 1.3;
   color: rgba(17, 24, 39, 0.94);
   overflow: hidden;
@@ -1388,8 +1412,8 @@ function fmtMoney(v) {
   -webkit-box-orient: vertical;
 }
 .cs-line-sub {
-  color: rgba(17, 24, 39, 0.55);
-  font-size: 12.5px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-sec, 14px);
   margin-top: 2px;
   font-weight: 400;
 }
@@ -1397,7 +1421,7 @@ function fmtMoney(v) {
   text-align: right;
   flex: 0 0 auto;
   font-weight: 540;
-  font-size: 14px;
+  font-size: var(--a11y-fs-body, 15px);
   color: rgba(17, 24, 39, 0.94);
   white-space: nowrap;
   letter-spacing: -0.005em;
@@ -1410,9 +1434,9 @@ function fmtMoney(v) {
   gap: 4px;
 }
 .cs-info-line {
-  font-size: 13.5px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 400;
-  color: rgba(17, 24, 39, 0.7);
+  color: var(--a11y-gris, #5f6368);
   line-height: 1.4;
   display: flex;
   align-items: center;
@@ -1420,31 +1444,31 @@ function fmtMoney(v) {
   flex-wrap: wrap;
 }
 .cs-info-line--strong {
-  font-size: 14px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 540;
   color: rgba(17, 24, 39, 0.94);
   letter-spacing: -0.005em;
 }
 .cs-info-line--ok {
-  color: #009966;
+  color: var(--a11y-verde, #00803c);
   font-weight: 460;
-  font-size: 12.5px;
+  font-size: var(--a11y-fs-sec, 14px);
   margin-top: 2px;
 }
 .cs-info-line--muted {
-  color: rgba(17, 24, 39, 0.55);
-  font-size: 12.5px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-sec, 14px);
 }
 .cs-info-line strong {
   font-weight: 540;
   color: rgba(17, 24, 39, 0.92);
 }
 .cs-info-ico {
-  color: rgba(17, 24, 39, 0.55);
+  color: var(--a11y-gris, #5f6368);
   flex: 0 0 auto;
 }
 .cs-info-line--ok .v-icon {
-  color: #009966;
+  color: var(--a11y-verde, #00803c);
 }
 
 /* Totales — bloque resumen final, más respiración + total destacado */
@@ -1463,17 +1487,17 @@ function fmtMoney(v) {
   gap: 12px;
 }
 .cs-total-label {
-  font-size: 13.5px;
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
-  color: rgba(17, 24, 39, 0.6);
+  color: var(--a11y-gris, #5f6368);
 }
 .cs-total-value {
-  font-size: 14px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 460;
   color: rgba(17, 24, 39, 0.92);
 }
 .cs-total-free {
-  color: #00a650;
+  color: var(--a11y-verde, #00803c);
   font-weight: 500;
 }
 .cs-grand {
@@ -1517,14 +1541,14 @@ function fmtMoney(v) {
     height: 16px !important;
   }
   .cs-mode-badge {
-    font-size: 9.5px;
+    font-size: var(--a11y-fs-min, 13px);
     padding: 2px 6px;
   }
   .cs-mode-title {
-    font-size: 13.5px;
+    font-size: var(--a11y-fs-body, 15px);
   }
   .cs-mode-sub {
-    font-size: 11.5px;
+    font-size: var(--a11y-fs-sec, 14px);
     -webkit-line-clamp: 2;
   }
   /* "Seleccionado" se sobreentiende por el borde — esconder en mobile
@@ -1561,13 +1585,13 @@ function fmtMoney(v) {
     font-size: 19px;
   }
   .cs-sub {
-    font-size: 13px;
+    font-size: var(--a11y-fs-sec, 14px);
   }
 
   /* títulos de los steps (Envío / Pago / Revisión): más compactos
      y permitimos wrap para que no se solapen */
   :deep(.v-stepper-item__title) {
-    font-size: 12px !important;
+    font-size: var(--a11y-fs-sec, 14px) !important;
     white-space: normal !important;
     text-align: center;
     line-height: 1.15;
@@ -1613,8 +1637,8 @@ function fmtMoney(v) {
     padding: 8px 10px;
   }
   .cs-mode-sub {
-    /* en pantallas muy chicas el subtitle se hace ruido — 1 línea */
-    -webkit-line-clamp: 1;
+    /* a 420px o menos el subtítulo va en dos renglones: cortarlo en uno dejaba la frase a medias */
+    -webkit-line-clamp: 2;
   }
   /* esconder la badge en pantallas muy chicas: el ícono y título alcanzan */
   .cs-mode-badge {

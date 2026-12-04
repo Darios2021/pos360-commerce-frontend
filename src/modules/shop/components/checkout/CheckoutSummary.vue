@@ -105,11 +105,11 @@ const modeSub = computed(() =>
 }
 
 .cs-summary-kicker {
-  font-size: 11px;
+  font-size: var(--a11y-fs-min, 13px);
   font-weight: 460;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(17, 24, 39, 0.5);
+  color: var(--a11y-gris, #5f6368);
   margin-bottom: 4px;
 }
 
@@ -127,7 +127,7 @@ const modeSub = computed(() =>
   gap: 10px;
   padding: 10px 12px;
   margin-top: 12px;
-  background: rgba(17, 24, 39, 0.03);
+  background: #f6f7f8;
   border-radius: 10px;
 }
 .cs-summary-mode-ico {
@@ -140,7 +140,7 @@ const modeSub = computed(() =>
 }
 .cs-summary-mode-ico.is-pickup {
   background: rgba(0, 153, 102, 0.12);
-  color: #009966;
+  color: var(--a11y-verde, #00803c);
 }
 .cs-summary-mode-ico.is-delivery {
   background: rgba(21, 101, 192, 0.10);
@@ -151,14 +151,14 @@ const modeSub = computed(() =>
 }
 .cs-summary-mode-label {
   font-weight: 500;
-  font-size: 13px;
+  font-size: var(--a11y-fs-sec, 14px);
   color: rgba(17, 24, 39, 0.92);
   letter-spacing: -0.005em;
   line-height: 1.2;
 }
 .cs-summary-mode-sub {
-  font-size: 11.5px;
-  color: rgba(17, 24, 39, 0.55);
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368);
   font-weight: 400;
   margin-top: 1px;
 }
@@ -173,7 +173,7 @@ const modeSub = computed(() =>
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 13.5px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 400;
   color: rgba(17, 24, 39, 0.86);
   margin-bottom: 8px;
@@ -182,11 +182,11 @@ const modeSub = computed(() =>
   margin-bottom: 0;
 }
 .cs-summary-row--muted {
-  color: rgba(17, 24, 39, 0.6);
-  font-size: 12.5px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-sec, 14px);
 }
 .cs-summary-row-free {
-  color: #009966;
+  color: var(--a11y-verde, #00803c);
   font-weight: 460;
 }
 
@@ -209,8 +209,9 @@ const modeSub = computed(() =>
 .cs-summary-back {
   display: inline-flex;
   align-items: center;
+  min-height: var(--a11y-toque, 44px);
   gap: 4px;
-  font-size: 13px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 460;
   color: rgb(var(--v-theme-primary));
   text-decoration: none;

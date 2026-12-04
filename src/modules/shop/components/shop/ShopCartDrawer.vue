@@ -10,7 +10,7 @@
     <!-- Header -->
     <div class="cd-head">
       <div class="cd-title">Mi carrito</div>
-      <v-btn icon variant="text" size="small" @click="cart.closeDrawer()" aria-label="Cerrar">
+      <v-btn icon variant="text" @click="cart.closeDrawer()" aria-label="Cerrar carrito">
         <v-icon>mdi-close</v-icon>
       </v-btn>
     </div>
@@ -26,7 +26,6 @@
         <v-btn
           color="primary"
           variant="tonal"
-          size="small"
           :elevation="0"
           class="cd-btn cd-btn--sm cd-btn--cart mt-4"
           @click="cart.closeDrawer()"
@@ -74,6 +73,7 @@
                   <button
                     type="button"
                     class="cd-link"
+                    :aria-label="`Eliminar ${it.name || 'producto'} del carrito`"
                     @click="cart.remove(it.product_id)"
                   >
                     Eliminar
@@ -180,12 +180,12 @@ function goCheckout() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 16px;
+  padding: 8px 8px 8px 16px;
 }
 
 .cd-title {
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 18px;
+  font-weight: 600;
   color: rgba(17, 24, 39, 0.94);
 }
 
@@ -210,17 +210,17 @@ function goCheckout() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--a11y-gris, #5f6368);
 }
 .cd-empty-title {
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 17px;
+  font-weight: 600;
   color: rgba(17, 24, 39, 0.92);
   margin-top: 10px;
 }
 .cd-empty-sub {
-  font-size: 13px;
-  color: rgba(0, 0, 0, 0.55);
+  font-size: var(--a11y-fs-body, 15px);
+  color: var(--a11y-gris, #5f6368);
   margin-top: 4px;
 }
 
@@ -264,8 +264,8 @@ function goCheckout() {
 }
 
 .cd-name {
-  font-weight: 460;
-  font-size: 13px;
+  font-weight: 500;
+  font-size: var(--a11y-fs-body, 15px);
   line-height: 1.35;
   color: rgba(17, 24, 39, 0.92);
   display: -webkit-box;
@@ -278,31 +278,32 @@ function goCheckout() {
 .cd-qtyrow {
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
 }
 
 /* Qty box rectangular tipo ML */
 .cd-qtybox {
   display: grid;
-  grid-template-columns: 28px 36px 28px;
-  border: 1px solid rgba(0, 0, 0, 0.10);
+  grid-template-columns: var(--a11y-toque, 44px) 40px var(--a11y-toque, 44px);
+  border: 1px solid #b8bcc2;
   border-radius: 6px;
   overflow: hidden;
   background: #fff;
-  height: 30px;
 }
 .cd-qtybtn {
   border: 0;
-  background: rgba(0, 0, 0, 0.03);
-  font-size: 16px;
+  background: #f5f5f5;
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
   padding: 0;
-  color: rgba(17, 24, 39, 0.7);
+  height: var(--a11y-toque, 44px);
+  color: #1a1a1a;
   transition: background 0.14s;
 }
 .cd-qtybtn:hover:not(:disabled) {
-  background: rgba(0, 0, 0, 0.06);
+  background: #ebebeb;
 }
 .cd-qtybtn:disabled {
   opacity: 0.4;
@@ -311,9 +312,9 @@ function goCheckout() {
 .cd-qty {
   display: grid;
   place-items: center;
-  font-size: 13px;
-  font-weight: 500;
-  color: rgba(17, 24, 39, 0.92);
+  font-size: var(--a11y-fs-body, 15px);
+  font-weight: 600;
+  color: #111;
 }
 
 .cd-link {
@@ -321,17 +322,18 @@ function goCheckout() {
   border: 0;
   padding: 0;
   color: rgb(var(--v-theme-primary));
-  font-size: 12.5px;
+  font-size: var(--a11y-fs-sec, 14px);
+  min-height: var(--a11y-toque, 44px);
   cursor: pointer;
-  font-weight: 460;
+  font-weight: 500;
 }
 .cd-link:hover {
   text-decoration: underline;
 }
 
 .cd-price {
-  font-weight: 500;
-  font-size: 14px;
+  font-weight: 600;
+  font-size: var(--a11y-fs-body, 15px);
   color: rgba(17, 24, 39, 0.94);
   white-space: nowrap;
   align-self: flex-start;
@@ -350,20 +352,20 @@ function goCheckout() {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 13.5px;
+  font-size: var(--a11y-fs-body, 15px);
 }
 
 .cd-muted {
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--a11y-gris, #5f6368);
 }
 
 .cd-total-row {
   margin-top: 6px;
   padding-top: 10px;
   border-top: 1px solid rgba(0, 0, 0, 0.06);
-  font-weight: 500;
-  font-size: 15px;
-  color: rgba(17, 24, 39, 0.94);
+  font-weight: 600;
+  font-size: 16px;
+  color: #111;
 }
 .cd-total-amount {
   font-size: 18px;
@@ -384,16 +386,16 @@ function goCheckout() {
   font-weight: 460;
   letter-spacing: 0.005em;
   text-transform: none;
-  font-size: 14px;
-  min-height: 44px;
+  font-size: var(--a11y-fs-cta, 15px);
+  min-height: var(--a11y-cta-h, 44px);
   box-shadow: none !important;
 }
 
 /* ✅ Variante compacta — empty state, secondary inline */
 .cd-btn--sm {
-  min-height: 36px !important;
-  height: 36px !important;
-  font-size: 13px !important;
+  min-height: var(--a11y-cta-h, 44px) !important;
+  height: var(--a11y-cta-h, 44px) !important;
+  font-size: var(--a11y-fs-cta, 15px) !important;
   padding: 0 16px !important;
 }
 
@@ -407,19 +409,19 @@ function goCheckout() {
 }
 
 .cd-btn--cart {
-  background: rgba(21, 101, 192, 0.08) !important;
+  background: #e8f0f8 !important;
   color: rgb(var(--v-theme-primary)) !important;
 }
 .cd-btn--cart :deep(.v-btn__overlay) { opacity: 0; }
 .cd-btn--cart:hover {
-  background: rgba(21, 101, 192, 0.14) !important;
+  background: #dbe6f2 !important;
 }
 
 .cd-hint {
   margin-top: 10px;
   text-align: center;
-  font-size: 12px;
-  color: rgba(0, 0, 0, 0.55);
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368);
   line-height: 1.4;
 }
 </style>

@@ -13,7 +13,7 @@
           @click="$emit('update:selectedCatId', null)"
         >
           {{ catLabel }}
-          <span class="mlf-chip-x">×</span>
+          <span class="mlf-chip-x" aria-hidden="true">×</span>
         </button>
         <button
           v-for="b in selectedBrands"
@@ -23,7 +23,7 @@
           @click="removeBrand(b)"
         >
           {{ b }}
-          <span class="mlf-chip-x">×</span>
+          <span class="mlf-chip-x" aria-hidden="true">×</span>
         </button>
         <button
           v-if="priceMin !== null || priceMax !== null"
@@ -32,7 +32,7 @@
           @click="$emit('update:price', { min: null, max: null })"
         >
           {{ priceLabel }}
-          <span class="mlf-chip-x">×</span>
+          <span class="mlf-chip-x" aria-hidden="true">×</span>
         </button>
       </div>
       <button class="mlf-clear-all" type="button" @click="$emit('clearAll')">
@@ -156,11 +156,12 @@
               class="mlf-price-input"
               inputmode="numeric"
               placeholder="Mín"
+              aria-label="Precio mínimo"
               :disabled="loading"
               @keydown.enter="applyPrice"
             />
           </div>
-          <span class="mlf-price-dash">—</span>
+          <span class="mlf-price-dash">a</span>
           <div class="mlf-price-field">
             <span class="mlf-price-prefix">$</span>
             <input
@@ -168,11 +169,12 @@
               class="mlf-price-input"
               inputmode="numeric"
               placeholder="Máx"
+              aria-label="Precio máximo"
               :disabled="loading"
               @keydown.enter="applyPrice"
             />
           </div>
-          <button class="mlf-price-apply" type="button" :disabled="loading" @click="applyPrice">
+          <button class="mlf-price-apply" type="button" aria-label="Aplicar rango de precio" :disabled="loading" @click="applyPrice">
             <svg viewBox="0 0 8 14" fill="none" width="8" height="14">
               <path d="M1 1l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -334,11 +336,11 @@ function applyPreset(r) {
   margin-bottom: 8px;
 }
 .mlf-active-title {
-  font-size: 11px;
-  font-weight: 400;
+  font-size: var(--a11y-fs-min, 13px);
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  color: #999;
+  color: var(--a11y-gris, #5f6368);
   margin-bottom: 8px;
 }
 .mlf-active-chips {
@@ -351,25 +353,27 @@ function applyPreset(r) {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  border: 1px solid #3483fa;
+  border: 1px solid rgb(var(--v-theme-primary));
   border-radius: 999px;
-  background: rgba(52, 131, 250, 0.08);
-  color: #3483fa;
-  font-size: 12px;
-  font-weight: 400;
-  padding: 4px 10px 4px 12px;
+  background: rgba(var(--v-theme-primary), 0.08);
+  color: rgb(var(--v-theme-primary));
+  font-size: var(--a11y-fs-sec, 14px);
+  font-weight: 500;
+  min-height: 36px;
+  padding: 4px 12px 4px 14px;
   cursor: pointer;
   transition: background 0.12s;
 }
-.mlf-chip:hover { background: rgba(52, 131, 250, 0.16); }
-.mlf-chip-x { font-size: 15px; line-height: 1; margin-top: -1px; }
+.mlf-chip:hover { background: rgba(var(--v-theme-primary), 0.16); }
+.mlf-chip-x { font-size: 18px; line-height: 1; margin-top: -1px; }
 .mlf-clear-all {
   border: 0;
   background: transparent;
-  color: #3483fa;
-  font-size: 12px;
-  font-weight: 400;
+  color: rgb(var(--v-theme-primary));
+  font-size: var(--a11y-fs-sec, 14px);
+  font-weight: 500;
   cursor: pointer;
+  min-height: var(--a11y-toque, 44px);
   padding: 0;
   text-decoration: underline;
 }
@@ -391,19 +395,20 @@ function applyPreset(r) {
   margin-bottom: 12px;
 }
 .mlf-sec-title {
-  font-size: 14px;
-  font-weight: 400;
-  color: #333;
+  font-size: var(--a11y-fs-body, 15px);
+  font-weight: 600;
+  color: #1a1a1a;
   letter-spacing: -0.1px;
 }
 .mlf-sec-clear {
   border: 0;
   background: transparent;
-  color: #3483fa;
-  font-size: 12px;
-  font-weight: 400;
+  color: rgb(var(--v-theme-primary));
+  font-size: var(--a11y-fs-sec, 14px);
+  font-weight: 500;
   cursor: pointer;
-  padding: 0;
+  min-height: var(--a11y-toque, 44px);
+  padding: 0 4px;
 }
 .mlf-sec-clear:hover { text-decoration: underline; }
 
@@ -423,42 +428,43 @@ function applyPreset(r) {
   gap: 8px;
   border: 0;
   background: transparent;
+  min-height: var(--a11y-toque, 44px);
   padding: 7px 6px;
   border-radius: 6px;
   cursor: pointer;
   text-align: left;
   transition: background 0.1s;
-  color: #333;
+  color: #1a1a1a;
 }
 .mlf-cat-item:hover { background: #f5f5f5; }
-.mlf-cat-item.active { color: #3483fa; }
+.mlf-cat-item.active { color: rgb(var(--v-theme-primary)); }
 .mlf-cat-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  border: 2px solid #ccc;
+  border: 2px solid #8a8f96;
   flex: 0 0 auto;
   transition: border-color 0.12s, background 0.12s;
 }
 .mlf-cat-dot.show {
-  border-color: #3483fa;
-  background: #3483fa;
+  border-color: rgb(var(--v-theme-primary));
+  background: rgb(var(--v-theme-primary));
 }
 .mlf-cat-name {
   flex: 1;
-  font-size: 13px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 400;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.mlf-cat-item.active .mlf-cat-name { font-weight: 400; }
+.mlf-cat-item.active .mlf-cat-name { font-weight: 600; }
 .mlf-cat-count {
-  font-size: 12px;
-  color: #999;
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368);
   flex: 0 0 auto;
 }
-.mlf-cat-item.active .mlf-cat-count { color: #3483fa; }
+.mlf-cat-item.active .mlf-cat-count { color: rgb(var(--v-theme-primary)); }
 
 /* ── Marcas ────────────────────────────────────────────────────────── */
 .mlf-brand-list {
@@ -476,22 +482,23 @@ function applyPreset(r) {
   gap: 9px;
   border: 0;
   background: transparent;
+  min-height: var(--a11y-toque, 44px);
   padding: 6px 6px;
   border-radius: 6px;
   cursor: pointer;
   text-align: left;
   transition: background 0.1s;
-  color: #333;
+  color: #1a1a1a;
 }
 .mlf-brand-item:hover { background: #f5f5f5; }
-.mlf-brand-item.active { color: #3483fa; }
+.mlf-brand-item.active { color: rgb(var(--v-theme-primary)); }
 
 /* Checkbox custom ── */
 .mlf-cb {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 3px;
-  border: 1.5px solid #c0c0c0;
+  border: 1.5px solid #8a8f96;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -500,35 +507,36 @@ function applyPreset(r) {
   background: #fff;
 }
 .mlf-cb.checked {
-  border-color: #3483fa;
-  background: #3483fa;
+  border-color: rgb(var(--v-theme-primary));
+  background: rgb(var(--v-theme-primary));
 }
 .mlf-cb svg { display: block; }
 
 .mlf-brand-name {
   flex: 1;
-  font-size: 13px;
+  font-size: var(--a11y-fs-body, 15px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.mlf-brand-item.active .mlf-brand-name { font-weight: 400; }
+.mlf-brand-item.active .mlf-brand-name { font-weight: 600; }
 .mlf-brand-count {
-  font-size: 12px;
-  color: #999;
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368);
   flex: 0 0 auto;
 }
-.mlf-brand-item.active .mlf-brand-count { color: #3483fa; }
+.mlf-brand-item.active .mlf-brand-count { color: rgb(var(--v-theme-primary)); }
 
 /* ── Más link ──────────────────────────────────────────────────────── */
 .mlf-more-link {
   margin-top: 8px;
   border: 0;
   background: transparent;
-  color: #3483fa;
-  font-size: 13px;
-  font-weight: 400;
+  color: rgb(var(--v-theme-primary));
+  font-size: var(--a11y-fs-sec, 14px);
+  font-weight: 500;
   cursor: pointer;
+  min-height: var(--a11y-toque, 44px);
   padding: 4px 6px;
   display: block;
 }
@@ -550,35 +558,36 @@ function applyPreset(r) {
   gap: 8px;
   border: 0;
   background: transparent;
+  min-height: var(--a11y-toque, 44px);
   padding: 7px 6px;
   border-radius: 6px;
   cursor: pointer;
-  font-size: 13px;
-  color: #333;
+  font-size: var(--a11y-fs-body, 15px);
+  color: #1a1a1a;
   text-align: left;
   transition: background 0.1s;
 }
 .mlf-price-range-btn:hover { background: #f5f5f5; }
-.mlf-price-range-btn.active { color: #3483fa; font-weight: 400; }
+.mlf-price-range-btn.active { color: rgb(var(--v-theme-primary)); font-weight: 600; }
 .mlf-price-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  border: 2px solid #ccc;
+  border: 2px solid #8a8f96;
   flex: 0 0 auto;
   transition: border-color 0.12s, background 0.12s;
 }
 .mlf-price-dot.show {
-  border-color: #3483fa;
-  background: #3483fa;
+  border-color: rgb(var(--v-theme-primary));
+  background: rgb(var(--v-theme-primary));
 }
 
 .mlf-price-custom-label {
-  font-size: 11px;
-  font-weight: 400;
+  font-size: var(--a11y-fs-min, 13px);
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: #aaa;
+  color: var(--a11y-gris, #5f6368);
   margin-bottom: 8px;
 }
 .mlf-price-row {
@@ -590,38 +599,39 @@ function applyPreset(r) {
   flex: 1;
   display: flex;
   align-items: center;
-  border: 1px solid #ddd;
+  border: 1px solid #8a8f96;
   border-radius: 6px;
   overflow: hidden;
-  background: #fafafa;
+  background: #fff;
   transition: border-color 0.15s;
 }
-.mlf-price-field:focus-within { border-color: #3483fa; background: #fff; }
+.mlf-price-field:focus-within { border-color: rgb(var(--v-theme-primary)); background: #fff; }
 .mlf-price-prefix {
   padding: 0 6px;
-  font-size: 13px;
-  color: #999;
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368);
   font-weight: 400;
-  border-right: 1px solid #eee;
-  line-height: 34px;
+  border-right: 1px solid #ddd;
+  line-height: 42px;
 }
 .mlf-price-input {
   flex: 1;
   border: 0;
   outline: none;
+  min-height: var(--a11y-toque, 44px);
   padding: 8px 8px;
-  font-size: 13px;
+  font-size: var(--a11y-fs-body, 15px);
   background: transparent;
-  color: #333;
+  color: #1a1a1a;
   width: 0;
   min-width: 0;
 }
-.mlf-price-dash { color: #bbb; font-size: 16px; font-weight: 400; flex: 0 0 auto; }
+.mlf-price-dash { color: var(--a11y-gris, #5f6368); font-size: 16px; font-weight: 400; flex: 0 0 auto; }
 .mlf-price-apply {
-  width: 34px;
-  height: 34px;
+  width: var(--a11y-toque, 44px);
+  height: var(--a11y-toque, 44px);
   border-radius: 6px;
-  border: 1px solid #ddd;
+  border: 1px solid #8a8f96;
   background: #f5f5f5;
   cursor: pointer;
   display: flex;
@@ -631,7 +641,7 @@ function applyPreset(r) {
   flex: 0 0 auto;
   transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
-.mlf-price-apply:hover { background: #3483fa; border-color: #3483fa; color: #fff; }
+.mlf-price-apply:hover { background: rgb(var(--v-theme-primary)); border-color: rgb(var(--v-theme-primary)); color: #fff; }
 
 /* ── Footer ────────────────────────────────────────────────────────── */
 .mlf-footer {
@@ -641,12 +651,13 @@ function applyPreset(r) {
 .mlf-footer-btn {
   border: 0;
   background: transparent;
-  color: #666;
-  font-size: 12.5px;
-  font-weight: 400;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-sec, 14px);
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.4px;
   cursor: pointer;
+  min-height: var(--a11y-toque, 44px);
   padding: 10px 0;
   width: 100%;
   transition: color 0.12s;

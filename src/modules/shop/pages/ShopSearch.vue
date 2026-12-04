@@ -72,7 +72,6 @@
               closable
               color="primary"
               variant="tonal"
-              size="small"
               @click:close="onCat(null)"
             >
               {{ catNameSelected }}
@@ -83,7 +82,6 @@
               closable
               color="primary"
               variant="tonal"
-              size="small"
               @click:close="removeBrand(b)"
             >
               {{ b }}
@@ -93,13 +91,14 @@
               closable
               color="primary"
               variant="tonal"
-              size="small"
               @click:close="onPrice({ min: null, max: null })"
             >
               Precio:
-              {{ priceMin !== null ? `$${Number(priceMin).toLocaleString("es-AR")}` : "—" }}
-              <template v-if="priceMin !== null && priceMax !== null"> – </template>
-              {{ priceMax !== null ? `$${Number(priceMax).toLocaleString("es-AR")}` : "" }}
+              <template v-if="priceMin !== null && priceMax !== null">
+                ${{ Number(priceMin).toLocaleString("es-AR") }} a ${{ Number(priceMax).toLocaleString("es-AR") }}
+              </template>
+              <template v-else-if="priceMin !== null">desde ${{ Number(priceMin).toLocaleString("es-AR") }}</template>
+              <template v-else>hasta ${{ Number(priceMax).toLocaleString("es-AR") }}</template>
             </v-chip>
             <button class="srp-clear-all" type="button" @click="clearAllFilters">
               Limpiar todo
@@ -180,7 +179,7 @@
     <v-dialog v-model="filterOpen" fullscreen transition="dialog-bottom-transition" scrollable>
       <v-card>
         <v-toolbar color="surface" density="comfortable" border="b">
-          <v-btn icon @click="filterOpen = false">
+          <v-btn icon aria-label="Cerrar filtros" @click="filterOpen = false">
             <v-icon>mdi-close</v-icon>
           </v-btn>
           <v-toolbar-title class="font-weight-bold text-body-1">Filtros</v-toolbar-title>
@@ -546,18 +545,24 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--a11y-fs-sec, 14px);
   margin-bottom: 14px;
   flex-wrap: wrap;
 }
 .srp-bc-link {
-  color: #3483fa;
+  color: rgb(var(--v-theme-primary));
   text-decoration: none;
-  font-weight: 400;
+  font-weight: 500;
+  /* zona de toque de 44px sin agrandar el texto */
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--a11y-toque, 44px);
+  padding: 0 4px;
+  margin-left: -4px;
 }
 .srp-bc-link:hover { text-decoration: underline; }
-.srp-bc-sep { opacity: 0.45; }
-.srp-bc-cur { opacity: 0.7; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srp-bc-sep { color: var(--a11y-gris, #5f6368); }
+.srp-bc-cur { color: var(--a11y-gris, #5f6368); max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ── MOBILE BAR ── */
 .srp-mobile-bar {
@@ -574,20 +579,23 @@ onMounted(() => {
   border: 1.5px solid rgba(0, 0, 0, 0.18);
   border-radius: 999px;
   padding: 8px 18px;
-  font-size: 13px;
-  font-weight: 400;
+  min-height: var(--a11y-cta-h, 44px);
+  font-size: var(--a11y-fs-cta, 15px);
+  font-weight: 500;
+  color: #1a1a1a;
   background: #fff;
   cursor: pointer;
   box-shadow: 0 1px 3px rgba(0,0,0,.06);
 }
 .srp-filter-badge {
-  background: #3483fa;
+  background: rgb(var(--v-theme-primary));
   color: #fff;
-  font-size: 10px;
-  font-weight: 500;
+  font-size: var(--a11y-fs-min, 13px);
+  font-weight: 600;
   border-radius: 999px;
-  width: 18px;
-  height: 18px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
   display: grid;
   place-items: center;
   margin-left: 2px;
@@ -601,6 +609,7 @@ onMounted(() => {
   gap: 16px;
   align-items: start;
 }
+.srp-main { min-width: 0; }
 .srp-side {
   position: sticky;
   top: 14px;
@@ -620,7 +629,7 @@ onMounted(() => {
   font-size: 17px;
   font-weight: 400;
   line-height: 1.35;
-  color: #444;
+  color: #333;
 }
 .srp-count { font-weight: 500; color: #111; }
 .srp-term { font-style: normal; font-weight: 400; color: #111; }
@@ -635,10 +644,10 @@ onMounted(() => {
   border-radius: 6px;
   padding: 8px 12px;
   margin-bottom: 12px;
-  font-size: 13px;
+  font-size: var(--a11y-fs-sec, 14px);
   color: #5d4037;
 }
-.srp-relaxed-icon { color: #f9a825; flex-shrink: 0; }
+.srp-relaxed-icon { color: #b45309; flex-shrink: 0; }
 
 /* ── CHIPS ── */
 .srp-chips {
@@ -648,14 +657,16 @@ onMounted(() => {
   gap: 8px;
   margin-bottom: 14px;
 }
+.srp-chips :deep(.v-chip) { font-size: var(--a11y-fs-sec, 14px); }
 .srp-clear-all {
   border: 0;
   background: transparent;
-  color: #3483fa;
-  font-size: 12px;
-  font-weight: 400;
+  color: rgb(var(--v-theme-primary));
+  font-size: var(--a11y-fs-sec, 14px);
+  font-weight: 500;
   cursor: pointer;
-  padding: 0 4px;
+  min-height: var(--a11y-toque, 44px);
+  padding: 0 8px;
   text-decoration: underline;
 }
 
@@ -685,13 +696,13 @@ onMounted(() => {
   margin-bottom: 8px;
 }
 .srp-empty-sub {
-  font-size: 14px;
-  color: #666;
+  font-size: var(--a11y-fs-body, 15px);
+  color: var(--a11y-gris, #5f6368);
   margin-bottom: 12px;
 }
 .srp-empty-tips {
-  font-size: 13px;
-  color: #888;
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368);
   text-align: left;
   background: rgba(0, 0, 0, 0.03);
   border-radius: 12px;
@@ -710,9 +721,13 @@ onMounted(() => {
   align-items: center;
   gap: 16px;
 }
+.srp-pager :deep(.v-btn) {
+  min-height: var(--a11y-cta-h, 44px);
+  font-size: var(--a11y-fs-cta, 15px);
+}
 .srp-pager-info {
-  font-size: 13px;
-  color: #555;
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368);
   min-width: 80px;
   text-align: center;
 }
@@ -732,5 +747,7 @@ onMounted(() => {
 @media (max-width: 480px) {
   .srp-wrap { padding: 10px 10px 48px; }
   .srp-grid { gap: 8px; }
+  .srp-pager { gap: 8px; }
+  .srp-pager-info { min-width: 44px; }
 }
 </style>

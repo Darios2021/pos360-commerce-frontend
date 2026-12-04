@@ -60,6 +60,7 @@
                 <div class="d-flex align-center ga-2">
                   <v-checkbox
                     v-model="selectAll"
+                    aria-label="Seleccionar todos los productos"
                     hide-details
                     density="compact"
                     class="ml-check"
@@ -68,7 +69,7 @@
                   <div class="ml-muted">Todos los productos</div>
                 </div>
 
-                <div class="ml-muted text-caption">
+                <div class="ml-muted ml-count">
                   {{ items.length }} producto{{ items.length === 1 ? "" : "s" }}
                 </div>
               </div>
@@ -79,6 +80,7 @@
                   <!-- select -->
                   <v-checkbox
                     v-model="selectedMap[itKey(it)]"
+                    :aria-label="`Seleccionar ${it.name || 'producto'}`"
                     hide-details
                     density="compact"
                     class="ml-check"
@@ -106,7 +108,12 @@
                     </div>
 
                     <div class="ml-actions-inline">
-                      <button class="ml-link-btn" type="button" @click="removeItem(it)">
+                      <button
+                        class="ml-link-btn"
+                        type="button"
+                        :aria-label="`Eliminar ${it.name || 'producto'} del carrito`"
+                        @click="removeItem(it)"
+                      >
                         Eliminar
                       </button>
                     </div>
@@ -406,8 +413,8 @@ function goCheckout() {
   letter-spacing: -0.01em;
 }
 .ml-empty-sub {
-  font-size: 14px;
-  color: rgba(0, 0, 0, 0.6);
+  font-size: var(--a11y-fs-body, 15px);
+  color: var(--a11y-gris, #5f6368);
   line-height: 1.5;
   max-width: 440px;
   margin: 4px 0 16px;
@@ -419,19 +426,22 @@ function goCheckout() {
 }
 
 .ml-muted {
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--a11y-gris, #5f6368);
+}
+.ml-count {
+  font-size: var(--a11y-fs-sec, 14px);
 }
 
 .ml-title {
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 17px;
+  font-weight: 600;
   margin-bottom: 12px;
 }
 
 .ml-row {
   display: flex;
   justify-content: space-between;
-  font-size: 14px;
+  font-size: var(--a11y-fs-body, 15px);
 }
 
 /* ✅ Hairline tenue para separar apartados dentro del mismo bloque */
@@ -457,16 +467,16 @@ function goCheckout() {
   font-weight: 460;
   letter-spacing: 0.005em;
   text-transform: none;
-  font-size: 14px;
-  min-height: 44px;
+  font-size: var(--a11y-fs-cta, 15px);
+  min-height: var(--a11y-cta-h, 44px);
   box-shadow: none !important;
 }
 
 /* ✅ Variante compacta — para empty states, secondary actions, chips */
 .ml-btn--sm {
-  min-height: 36px !important;
-  height: 36px !important;
-  font-size: 13px !important;
+  min-height: var(--a11y-cta-h, 44px) !important;
+  height: var(--a11y-cta-h, 44px) !important;
+  font-size: var(--a11y-fs-cta, 15px) !important;
   padding: 0 16px !important;
   border-radius: 6px;
 }
@@ -481,12 +491,12 @@ function goCheckout() {
 }
 
 .ml-btn-cart {
-  background: rgba(21, 101, 192, 0.08) !important;
+  background: #e8f0f8 !important;
   color: rgb(var(--v-theme-primary)) !important;
 }
 .ml-btn-cart :deep(.v-btn__overlay) { opacity: 0; }
 .ml-btn-cart:hover {
-  background: rgba(21, 101, 192, 0.14) !important;
+  background: #dbe6f2 !important;
 }
 
 .ml-item-row {
@@ -508,26 +518,29 @@ function goCheckout() {
 }
 
 .ml-name {
-  font-size: 14px;
-  font-weight: 400;
+  font-size: var(--a11y-fs-body, 15px);
+  font-weight: 500;
   color: #111;
-  line-height: 1.2;
-  white-space: nowrap;
+  line-height: 1.3;
+  /* dos renglones en vez de cortar con "..." en un renglón */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .ml-meta {
   margin-top: 4px;
-  font-size: 12.5px;
-  color: #737373;
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .ml-actions-inline {
-  margin-top: 8px;
+  margin-top: 2px;
 }
 
 .ml-link-btn {
@@ -535,7 +548,9 @@ function goCheckout() {
   border: 0;
   padding: 0;
   color: rgb(var(--v-theme-primary));
-  font-size: 13px;
+  font-size: var(--a11y-fs-sec, 14px);
+  font-weight: 500;
+  min-height: var(--a11y-toque, 44px);
   cursor: pointer;
 }
 .ml-link-btn:hover {
@@ -544,7 +559,7 @@ function goCheckout() {
 
 .ml-warn {
   margin-top: 6px;
-  font-size: 12.5px;
+  font-size: var(--a11y-fs-sec, 14px);
   color: #b45309;
 }
 
@@ -557,8 +572,8 @@ function goCheckout() {
 
 .ml-qtybox {
   display: grid;
-  grid-template-columns: 34px 44px 34px;
-  border: 1px solid #e6e6e6;
+  grid-template-columns: 44px 48px 44px;
+  border: 1px solid #b8bcc2;
   border-radius: 8px;
   overflow: hidden;
   background: #fff;
@@ -567,10 +582,11 @@ function goCheckout() {
 .ml-qtybtn {
   border: 0;
   background: #f5f5f5;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1;
+  color: #1a1a1a;
   cursor: pointer;
-  height: 34px;
+  height: var(--a11y-toque, 44px);
 }
 .ml-qtybtn:disabled {
   opacity: 0.4;
@@ -580,26 +596,26 @@ function goCheckout() {
 .ml-qtyval {
   display: grid;
   place-items: center;
-  height: 34px;
-  font-weight: 400;
-  font-size: 13px;
+  height: var(--a11y-toque, 44px);
+  font-weight: 600;
+  font-size: var(--a11y-fs-body, 15px);
 }
 
 .ml-stock {
-  font-size: 12px;
-  color: #737373;
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368);
 }
 
 .ml-price {
   text-align: right;
 }
 .ml-price-main {
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 18px;
+  font-weight: 600;
   color: #111;
 }
 .ml-price-sub {
-  font-size: 12px;
+  font-size: var(--a11y-fs-sec, 14px);
   margin-top: 4px;
 }
 
@@ -609,7 +625,7 @@ function goCheckout() {
 
 .ml-hint {
   text-align: center;
-  font-size: 12.5px;
+  font-size: var(--a11y-fs-sec, 14px);
   margin-top: 10px;
 }
 

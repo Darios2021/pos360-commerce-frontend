@@ -265,7 +265,7 @@ const paymentLabel = computed(() => {
   if (c === "cash") return "Efectivo";
   if (c === "credit_sjt") return "Crédito San Juan Tecnología";
   if (c === "seller") return "Acordar pago con el vendedor";
-  return "—";
+  return "Sin elegir";
 });
 
 // -------------------------
@@ -602,11 +602,11 @@ onMounted(async () => {
   margin-bottom: 18px;
 }
 .checkout-kicker {
-  font-size: 11px;
+  font-size: var(--a11y-fs-min, 13px);
   font-weight: 460;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(17, 24, 39, 0.5);
+  color: var(--a11y-gris, #5f6368);
   margin-bottom: 4px;
 }
 .checkout-title {

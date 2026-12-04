@@ -206,6 +206,10 @@ const canContinue = computed(() => {
 </script>
 
 <style scoped>
+/* Accesibilidad: aviso tonal de advertencia con contraste */
+.ml-step :deep(.v-alert.text-warning) {
+  color: #8a4b00 !important;
+}
 /* =========================
    INTER + base
 ========================= */
@@ -224,11 +228,11 @@ const canContinue = computed(() => {
   margin-bottom: 18px;
 }
 .ml-kicker {
-  font-size: 11px;
+  font-size: var(--a11y-fs-min, 13px);
   font-weight: 460;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(17, 24, 39, 0.5);
+  color: var(--a11y-gris, #5f6368);
   margin-bottom: 6px;
 }
 .ml-step-title {
@@ -239,8 +243,8 @@ const canContinue = computed(() => {
   color: rgba(17, 24, 39, 0.92);
 }
 .ml-step-sub {
-  color: rgba(17, 24, 39, 0.6);
-  font-size: 13.5px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
   margin-top: 4px;
 }
@@ -317,7 +321,7 @@ const canContinue = computed(() => {
 }
 .ml-pay-title {
   font-weight: 540;
-  font-size: 14.5px;
+  font-size: var(--a11y-fs-body, 15px);
   color: rgba(17, 24, 39, 0.94);
   display: flex;
   align-items: center;
@@ -327,8 +331,8 @@ const canContinue = computed(() => {
   line-height: 1.2;
 }
 .ml-pay-subtitle {
-  font-size: 12.5px;
-  color: rgba(17, 24, 39, 0.58);
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368);
   font-weight: 400;
   line-height: 1.35;
   margin-top: 3px;
@@ -347,10 +351,10 @@ const canContinue = computed(() => {
   align-items: center;
   justify-content: center;
   min-width: 32px;
-  height: 18px;
-  padding: 0 5px;
+  height: 22px;
+  padding: 0 6px;
   border-radius: 4px;
-  font-size: 9.5px;
+  font-size: var(--a11y-fs-min, 13px);
   font-weight: 700;
   letter-spacing: 0.04em;
   color: #fff;
@@ -359,18 +363,18 @@ const canContinue = computed(() => {
 .ml-brand-visa { background: #1A1F71; }
 .ml-brand-mc { background: #EB001B; }
 .ml-brand-amex { background: #006FCF; }
-.ml-brand-naranja { background: #FF6600; }
-.ml-brand-cabal { background: #ED1C24; }
+.ml-brand-naranja { background: #c2410c; }
+.ml-brand-cabal { background: #c8102e; }
 .ml-brand-more {
-  font-size: 10.5px;
-  color: rgba(17, 24, 39, 0.55);
+  font-size: var(--a11y-fs-min, 13px);
+  color: var(--a11y-gris, #5f6368);
   font-weight: 460;
   margin-left: 2px;
 }
 
 .ml-pay-warn {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--a11y-fs-sec, 14px);
   color: #b45309;
   font-weight: 400;
 }
@@ -394,7 +398,7 @@ const canContinue = computed(() => {
 }
 
 .ml-chip {
-  font-size: 10px;
+  font-size: var(--a11y-fs-min, 13px);
   font-weight: 540;
   padding: 3px 8px;
   border-radius: 999px;
@@ -402,10 +406,10 @@ const canContinue = computed(() => {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.ml-chip-blue { background: rgba(21, 101, 192, 0.12); color: rgb(var(--v-theme-primary)); }
-.ml-chip-green { background: rgba(0, 153, 102, 0.14); color: #009966; }
-.ml-chip-gray { background: rgba(17, 24, 39, 0.07); color: rgba(17, 24, 39, 0.7); }
-.ml-chip-amber { background: rgba(245, 158, 11, 0.14); color: #b45309; }
+.ml-chip-blue { background: #e5eef8; color: rgb(var(--v-theme-primary)); }
+.ml-chip-green { background: #e0ede7; color: #00692f; }
+.ml-chip-gray { background: #eef0f2; color: #374151; }
+.ml-chip-amber { background: #fef2dd; color: #b45309; }
 
 .ml-actions {
   margin-top: 20px;
@@ -427,7 +431,7 @@ const canContinue = computed(() => {
   min-width: 170px;
   min-height: 44px;
   height: 44px !important;
-  font-size: 14px !important;
+  font-size: var(--a11y-fs-body, 15px) !important;
   box-shadow: none !important;
 }
 .ml-cta :deep(.v-btn__overlay) { opacity: 0; }
@@ -438,14 +442,14 @@ const canContinue = computed(() => {
 
 .ml-cta--back {
   font-weight: 460;
-  background: rgba(21, 101, 192, 0.08) !important;
+  background: #e8f0f8 !important;
 }
 .ml-cta--back :deep(.v-btn__content),
 .ml-cta--back :deep(.v-icon) {
   color: rgb(var(--v-theme-primary)) !important;
 }
 .ml-cta--back:hover {
-  background: rgba(21, 101, 192, 0.14) !important;
+  background: #dbe6f2 !important;
 }
 
 @media (max-width: 600px) {
@@ -455,6 +459,6 @@ const canContinue = computed(() => {
   .ml-pay-card { padding: 12px 14px; }
   .ml-pay-ico { width: 36px; height: 36px; }
   .ml-pay-brands { gap: 4px; }
-  .ml-brand-pill { min-width: 28px; height: 16px; font-size: 9px; }
+  .ml-brand-pill { min-width: 30px; height: 22px; font-size: var(--a11y-fs-min, 13px); }
 }
 </style>
