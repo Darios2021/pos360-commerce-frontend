@@ -299,4 +299,61 @@ function goHome() {
     font-size:21px;
   }
 }
+
+/* ==========================================================
+   Más grande (pedido del usuario, 2026-12-04: "debemos hacer grandes
+   las cosas"): barra de 76 px, íconos de 28, texto de 13 px en negrita
+   con más contraste y carrito de 50. Va al final para ganarle a lo de
+   arriba.
+   ========================================================== */
+.ml-bottom-nav{
+  --ml-nav-h:76px;
+  --ml-active:#02498b;
+}
+.ml-nav-item{
+  font-size:13px;
+  font-weight:600;
+  color:#4a4f57;
+  gap:4px;
+  padding:7px 0 6px;
+}
+.ml-nav-item > span{
+  min-height:15px;
+}
+.ml-nav-item :deep(.v-icon){
+  font-size:28px;
+}
+.ml-nav-item.active > span{
+  font-weight:700;
+}
+.ml-nav-item:focus-visible{
+  outline:3px solid var(--ml-active);
+  outline-offset:-4px;
+  border-radius:10px;
+}
+.ml-cart-bubble{
+  width:50px;
+  height:50px;
+}
+.ml-cart-bubble :deep(.v-icon){
+  font-size:28px;
+}
+.ml-cart-bubble :deep(.v-badge__badge){
+  font-size:12px;
+  min-width:19px;
+  height:19px;
+}
+@media (max-width:380px){
+  .ml-nav-item{
+    font-size:12px;
+  }
+  .ml-nav-item :deep(.v-icon),
+  .ml-cart-bubble :deep(.v-icon){
+    font-size:26px;
+  }
+  .ml-cart-bubble{
+    width:46px;
+    height:46px;
+  }
+}
 </style>

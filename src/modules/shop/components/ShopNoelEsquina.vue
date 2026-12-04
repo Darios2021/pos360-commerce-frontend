@@ -70,8 +70,6 @@ function observar() {
   observado = null;
   mostrar(false);
   if (!esHome() || typeof IntersectionObserver === "undefined") return;
-  // En el teléfono no se muestra: ni se observa ni se baja la animación.
-  if (window.matchMedia?.("(max-width: 600px)").matches) return;
   // El banner se monta después que el layout: se busca hasta encontrarlo.
   busqueda = setInterval(() => {
     const hero = document.querySelector(".scope-shop .ml-hero");
@@ -124,11 +122,18 @@ onBeforeUnmount(() => {
 }
 
 /* Teléfono: más chico y arriba de la barra inferior. */
-/* Teléfono: no va (pedido del usuario): con la barra inferior fija y el botón
-   de WhatsApp tapaba el contenido. Queda solo el Papá Noel del banner. */
+/* Teléfono (pedido del usuario, como quedamos): asoma de la cintura para
+   arriba sobre la barra inferior. La caja muestra 110 px y recorta la figura
+   de 210; a la izquierda, lejos del botón de WhatsApp. */
 @media (max-width: 600px) {
   .xme {
-    display: none;
+    left: 4px;
+    height: 110px;
+    bottom: calc(var(--ml-bottom-nav-h, 76px) + env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+  .xme-figura {
+    height: 210px;
   }
 }
 

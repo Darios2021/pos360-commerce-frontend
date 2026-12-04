@@ -193,6 +193,7 @@ onBeforeUnmount(desmontarBurbuja);
      burbujas de chat, etc.) puedan despejar el espacio del bottom nav. -->
 <style>
 .scope-shop {
-  --ml-bottom-nav-h: 64px;
+  /* 76 px: barra inferior más grande (pedido del usuario, 2026-12-04) */
+  --ml-bottom-nav-h: 76px;
 }
 </style>
