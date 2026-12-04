@@ -463,6 +463,10 @@ async function cargar() {
     const it = await getShopSetting("hero");
     const lista = Array.isArray(it?.value?.slides) ? it.value.slides : [];
     slides.value = lista.map(normalizar);
+    // Al abrir el editor, los 4 slides de rubro que todavía apuntan a las
+    // imágenes anteriores quedan guardados con las nuevas (una sola vez):
+    // así lo que se ve y se edita acá es lo mismo que muestra la tienda.
+    if (hayRubrosViejos.value) await pasarRubrosAlDisenoNuevo();
   } catch (e) {
     error.value = mensaje(e, "No se pudo cargar el banner.");
   } finally {
