@@ -116,11 +116,18 @@ onBeforeUnmount(() => {
 }
 
 /* Teléfono: más chico y arriba de la barra inferior. */
+/* Teléfono: arriba de la barra inferior, más grande y de la cintura para
+   arriba (pedido del usuario): la caja muestra 120 px y recorta la figura de
+   230, que asoma desde el borde de abajo. */
 @media (max-width: 600px) {
   .xme {
     left: 6px;
     height: 120px;
     bottom: calc(var(--ml-nav-h, 64px) + var(--ml-safe, 0px));
+    overflow: hidden;
+  }
+  .xme-figura {
+    height: 230px;
   }
 }
 

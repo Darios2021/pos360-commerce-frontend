@@ -95,8 +95,11 @@ onBeforeUnmount(() => io?.disconnect());
   .xma { height: min(250px, 70%); right: 84px; }
 }
 
+/* Teléfono (pedido del usuario): más grande y de la cintura para arriba. La
+   figura mide 250 px y baja 122 por debajo del borde del banner, donde la
+   capa .xm la recorta: se ven cabeza, saludo y regalo. */
 @media (max-width: 600px) {
-  .xma { height: min(170px, 72%); right: 3%; bottom: 4px; }
+  .xma { height: 250px; right: -3%; bottom: -122px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

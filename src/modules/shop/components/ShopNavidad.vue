@@ -368,7 +368,9 @@ function explosion({ x, y }) {
   const r = zona.value.getBoundingClientRect();
   const cx = x - r.left;
   const cy = y - r.top;
-  const escala = Math.min(1, Math.max(0.55, ancho / 1200)); // más chico en el teléfono
+  // Más chico en el teléfono (pedido del usuario): a 390 px de ancho queda en 0,33,
+  // un radio de unos 95 px en vez de 150.
+  const escala = Math.min(1, Math.max(0.3, ancho / 1200));
   const radio = (260 + Math.random() * 60) * escala; // abarca menos del banner (pedido del usuario)
   // Tras el tercer estallido de la primera vuelta (y Papá Noel ya arriba), los
   // colgantes de los márgenes (ShopNavidadFlotantes) caen.

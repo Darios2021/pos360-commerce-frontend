@@ -6,7 +6,7 @@
      banner, ShopNoelAsoma.)
      Esperan escondidos detrás del header y caen después de los fuegos
      artificiales (evento "xm-estallido" de ShopNavidad).
-     Fijo a la ventana, no recibe clics y no toca el diseño de la página. Solo en
+     Anclado al tope de la página (se va con el header al bajar), no recibe clics y no toca el diseño de la página. Solo en
      pantallas con margen libre a los costados (>= 1380 px); en el teléfono no se
      muestra. Lo monta ShopLayout; cuándo se muestra: utils/navidad.js. -->
 <template>
@@ -151,11 +151,18 @@ onBeforeUnmount(() => cancelar?.());
 @media (min-width: 1380px) {
   .xmf {
     display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0;
   }
 }
 
+/* Anclados a la página, no a la ventana: cuelgan del header y se van con
+   él al bajar (fijos parecían moverse sobre el contenido con el scroll). */
 .xmf-lado {
-  position: fixed;
+  position: absolute;
   top: 0;
   width: 160px;
   height: 0;
