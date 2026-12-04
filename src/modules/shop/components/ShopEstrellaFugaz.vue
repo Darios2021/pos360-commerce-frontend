@@ -52,9 +52,9 @@ const emit = defineEmits(["explota"]);
 // fx: dónde estalla, en % del ancho; fy: px bajo el header; d: salida en s.
 // Salen cada 1,2 s para que cada estallido se vea solo: 3,0 / 4,2 / 5,4 s.
 const estrellas = [
-  { fx: "16%", fy: 120, d: 0.5 },
-  { fx: "47%", fy: 36, d: 1.7 },
-  { fx: "82%", fy: 150, d: 2.9 },
+  { fx: "16%", fy: 130, d: 0.5 },
+  { fx: "47%", fy: 95, d: 1.7 },
+  { fx: "82%", fy: 160, d: 2.9 },
 ];
 const COLA = 10;
 const CRUCE_MS = 2500; // 7,8 % del ciclo de 32 s
@@ -90,12 +90,16 @@ onBeforeUnmount(() => esperas.forEach(clearTimeout));
 </script>
 
 <style scoped>
+/* Todas pasan por debajo del header (pedido del usuario): la capa arranca en
+   su borde inferior y recorta, así una estrella que viene de arriba aparece
+   saliendo de abajo del header y nunca se dibuja encima de él. */
 .xmz {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--xm-header, 120px) + 10px);
-  height: 0;
+  top: var(--xm-header, 120px);
+  bottom: 0;
+  overflow: hidden;
   pointer-events: none;
 }
 

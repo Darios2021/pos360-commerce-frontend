@@ -43,6 +43,7 @@
         :style="{ left: `${a.x}px`, animationDuration: `${a.vaiven}s`, animationDelay: `${a.desfase}s` }"
       >
         <div class="xmf-cae" :style="{ animationDelay: `${a.cae}s` }">
+          <div class="xmf-columpio" :style="{ animationDelay: `${a.cae + 1.2}s` }">
           <svg :width="48" :height="a.largo + 60" :viewBox="`0 0 48 ${a.largo + 60}`" focusable="false">
             <line x1="24" y1="0" x2="24" :y2="a.largo" class="xmf-hilo" />
 
@@ -94,6 +95,12 @@
               </template>
             </g>
           </svg>
+          <!-- destello que recorre el adorno de vez en cuando -->
+          <i
+            class="xmf-brillo"
+            :style="{ top: `${a.largo + 26 * a.escala}px`, animationDelay: `${a.cae + 2 + a.vaiven}s` }"
+          ></i>
+          </div>
         </div>
       </div>
     </div>
@@ -112,14 +119,14 @@ import { alEstallido } from "@/modules/shop/utils/navidad";
 // escala: tamaño sobre el dibujo de 80 px. cae: retraso de la caída en s.
 const adornos = {
   izq: [
-    { x: 14, largo: 175, tipo: "purpurina", escala: 0.5, vaiven: 4.2, desfase: 0, cae: 0.1 },
-    { x: 54, largo: 250, tipo: "estrella", escala: 0.55, vaiven: 5.1, desfase: -1.3, cae: 0.55 },
-    { x: 94, largo: 195, tipo: "gota", escala: 0.5, vaiven: 4.6, desfase: -2.1, cae: 0.3 },
+    { x: 14, largo: 265, tipo: "purpurina", escala: 0.5, vaiven: 4.2, desfase: 0, cae: 0.1 },
+    { x: 54, largo: 345, tipo: "estrella", escala: 0.55, vaiven: 5.1, desfase: -1.3, cae: 0.55 },
+    { x: 94, largo: 290, tipo: "gota", escala: 0.5, vaiven: 4.6, desfase: -2.1, cae: 0.3 },
   ],
   der: [
-    { x: 8, largo: 210, tipo: "franja", escala: 0.5, vaiven: 4.8, desfase: -0.7, cae: 0.2 },
-    { x: 50, largo: 160, tipo: "estrella", escala: 0.5, vaiven: 4.0, desfase: -1.8, cae: 0.65 },
-    { x: 92, largo: 270, tipo: "oro", escala: 0.54, vaiven: 5.4, desfase: -0.4, cae: 0.4 },
+    { x: 8, largo: 300, tipo: "franja", escala: 0.5, vaiven: 4.8, desfase: -0.7, cae: 0.2 },
+    { x: 50, largo: 250, tipo: "estrella", escala: 0.5, vaiven: 4.0, desfase: -1.8, cae: 0.65 },
+    { x: 92, largo: 370, tipo: "oro", escala: 0.54, vaiven: 5.4, desfase: -0.4, cae: 0.4 },
   ],
 };
 
@@ -176,21 +183,72 @@ onBeforeUnmount(() => cancelar?.());
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
 }
 
-/* Escondidos arriba de la ventana (detrás del header) hasta que caen, con rebote. */
+/* Escondidos arriba de la ventana (detrás del header) hasta que caen: bajan
+   de golpe, el hilo se estira de más y rebota como un resorte (pedido del
+   usuario: que caigan más abajo y con más animación). */
 .xmf-cae {
   transform: translateY(-110%);
 }
 
 .xmf--caidos .xmf-cae {
-  animation: xmf-cae 1.3s cubic-bezier(0.3, 0, 0.4, 1) both;
+  animation: xmf-cae 1.9s cubic-bezier(0.25, 0, 0.35, 1) both;
 }
 
 @keyframes xmf-cae {
   0%   { transform: translateY(-110%); }
-  60%  { transform: translateY(6%); }
-  78%  { transform: translateY(-3%); }
-  90%  { transform: translateY(1.5%); }
+  42%  { transform: translateY(16%); }
+  56%  { transform: translateY(-8%); }
+  68%  { transform: translateY(7%); }
+  79%  { transform: translateY(-3%); }
+  89%  { transform: translateY(1.5%); }
   100% { transform: translateY(0); }
+}
+
+/* Al terminar de caer quedan columpiándose fuerte y se van calmando hasta el
+   vaivén suave de siempre. */
+.xmf-columpio {
+  position: relative;
+  transform-origin: 24px 0;
+}
+
+.xmf--caidos .xmf-columpio {
+  animation: xmf-columpio 3.6s ease-out both;
+}
+
+@keyframes xmf-columpio {
+  0%   { transform: rotate(0deg); }
+  12%  { transform: rotate(16deg); }
+  30%  { transform: rotate(-12deg); }
+  48%  { transform: rotate(8deg); }
+  66%  { transform: rotate(-5deg); }
+  82%  { transform: rotate(2.5deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* Destello: una estrellita blanca que aparece sobre el adorno cada tanto. */
+.xmf-brillo {
+  position: absolute;
+  left: 30px;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  background:
+    linear-gradient(0deg, transparent 44%, #fff 50%, transparent 56%),
+    linear-gradient(90deg, transparent 44%, #fff 50%, transparent 56%),
+    radial-gradient(circle, #fff 0 2px, rgba(255, 255, 255, 0) 5px);
+  opacity: 0;
+  transform: scale(0.2) rotate(0deg);
+  pointer-events: none;
+}
+
+.xmf--caidos .xmf-brillo {
+  animation: xmf-brillo 4.5s ease-in-out infinite;
+}
+
+@keyframes xmf-brillo {
+  0%, 70%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  80%           { opacity: 1; transform: scale(1.1) rotate(45deg); }
+  90%           { opacity: 0; transform: scale(0.4) rotate(90deg); }
 }
 
 .xmf-adorno svg {
@@ -204,13 +262,15 @@ onBeforeUnmount(() => cancelar?.());
 }
 
 @keyframes xmf-vaiven {
-  0%   { transform: rotate(-5deg); }
-  100% { transform: rotate(5deg); }
+  0%   { transform: rotate(-7deg); }
+  100% { transform: rotate(7deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .xmf-adorno,
-  .xmf--caidos .xmf-cae {
+  .xmf--caidos .xmf-cae,
+  .xmf--caidos .xmf-columpio,
+  .xmf--caidos .xmf-brillo {
     animation: none;
   }
   .xmf-cae {
