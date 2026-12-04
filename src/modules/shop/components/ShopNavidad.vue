@@ -122,25 +122,27 @@ function medir() {
    estela (larga al principio, corta al final), cae un poco con el tiempo,
    titila al final (chisporroteo) y se apaga. Un núcleo claro chico se abre y
    se apaga en el primer segundo. Mezcla aditiva ("lighter"): las luces se suman. */
-// Blancos (pedido del usuario: más blancas, nada de rojo), con apenas un tono
-// cálido para que combinen con la estrella fugaz.
+// Blanco puro, con un halo apenas azulado (pedido del usuario: bien blancos,
+// que se luzcan sobre el azul del banner, igual que la estrella fugaz).
 const PALETAS = [
-  { borde: "#ffffff", luz: "#ffffff" }, // blanco
-  { borde: "#fff6dc", luz: "#ffffff" }, // blanco cálido
+  { borde: "#ffffff", luz: "#ffffff", halo: "#dce9ff" },
+  { borde: "#ffffff", luz: "#ffffff", halo: "#ffffff" },
 ];
-const POR_FUEGO = 42; // chispas de la esfera: punto medio entre cargado y vacío
-const NUCLEO = 10; // chispas claras del centro
+const POR_FUEGO = 64; // chispas de la esfera: más llena y más grande, sin cargarla
+const NUCLEO = 16; // chispas claras del centro
 const DURA = 30; // s que tarda en abrirse del todo y apagarse
 let chispas = [];
 let fuegos = 0;
 
-// Abre rápido y frena: 1 - (1 - k)^4
+// Revienta rápido y frena, como un fuego de verdad: 1 - (1 - k)^7.
+// Al segundo ya cubre un cuarto del radio, a los 3 s más de la mitad, y
+// sigue abriéndose despacio hasta los 30 s.
 function abre(k) {
   const q = 1 - Math.min(1, Math.max(0, k));
-  return 1 - q * q * q * q;
+  return 1 - q ** 7;
 }
 
-function chispa(cx, cy, radio, dura, caida, color, luz, grosor) {
+function chispa(cx, cy, radio, dura, caida, color, luz, grosor, halo = color) {
   // dirección al azar sobre la esfera, proyectada: alcance en el plano = sen(θ)
   const fi = Math.random() * Math.PI * 2;
   const cosT = Math.random() * 2 - 1;
@@ -155,6 +157,7 @@ function chispa(cx, cy, radio, dura, caida, color, luz, grosor) {
     dura: dura * (0.9 + Math.random() * 0.15),
     color,
     luz,
+    halo,
     grosor,
     chispea: Math.random() < 0.5,
   };
@@ -184,24 +187,32 @@ function dibujar(dt) {
     let a = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3; // se apaga en el último 30 %
     if (c.chispea && k > 0.55) a *= Math.random() < 0.4 ? 0.2 : 1; // chisporroteo
     const [x, y] = posicion(c, c.edad);
-    const [x0, y0] = posicion(c, Math.max(0, c.edad - c.dura * 0.03)); // estela
-    ctx.globalAlpha = a * 0.45;
+    const [x0, y0] = posicion(c, Math.max(0, c.edad - 0.4)); // estela: lo recorrido en 0,4 s (larga al reventar, un punto al final)
+    // estela: resplandor ancho y tenue, y encima el trazo blanco
+    ctx.globalAlpha = a * 0.18;
+    ctx.strokeStyle = c.halo;
+    ctx.lineWidth = c.grosor * 3.2;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.globalAlpha = a * 0.85;
     ctx.strokeStyle = c.color;
     ctx.lineWidth = c.grosor;
     ctx.beginPath();
     ctx.moveTo(x0, y0);
     ctx.lineTo(x, y);
     ctx.stroke();
-    // cabeza: halo de color y punto claro
-    ctx.globalAlpha = a * 0.22;
-    ctx.fillStyle = c.color;
+    // cabeza: halo y punto blanco
+    ctx.globalAlpha = a * 0.35;
+    ctx.fillStyle = c.halo;
     ctx.beginPath();
-    ctx.arc(x, y, c.grosor * 1.6, 0, Math.PI * 2);
+    ctx.arc(x, y, c.grosor * 2.6, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = a;
     ctx.fillStyle = c.luz;
     ctx.beginPath();
-    ctx.arc(x, y, c.grosor * 0.75, 0, Math.PI * 2);
+    ctx.arc(x, y, c.grosor * 0.9, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -215,17 +226,17 @@ function explosion({ x, y }) {
   const r = zona.value.getBoundingClientRect();
   const cx = x - r.left;
   const cy = y - r.top;
-  const escala = Math.min(1, Math.max(0.5, ancho / 1200)); // más chico en el teléfono
-  const radio = (270 + Math.random() * 60) * escala; // abiertas: chispas más separadas
+  const escala = Math.min(1, Math.max(0.55, ancho / 1200)); // más chico en el teléfono
+  const radio = (390 + Math.random() * 80) * escala; // grandes y abiertas
   // Tras el tercer estallido de la primera vuelta (y Papá Noel ya arriba), los
   // colgantes de los márgenes (ShopNavidadFlotantes) caen.
   if (fuegos === 2) setTimeout(() => window.dispatchEvent(new CustomEvent("xm-estallido")), 1100);
   const pal = PALETAS[fuegos++ % PALETAS.length];
   for (let i = 0; i < POR_FUEGO; i++) {
-    chispas.push(chispa(cx, cy, radio, DURA, 40 * escala, pal.borde, pal.luz, 0.95));
+    chispas.push(chispa(cx, cy, radio, DURA, 50 * escala, pal.borde, pal.luz, 1.5, pal.halo));
   }
   for (let i = 0; i < NUCLEO; i++) {
-    chispas.push(chispa(cx, cy, radio * 0.25, 1.2, 0, "#ffffff", "#ffffff", 0.9));
+    chispas.push(chispa(cx, cy, radio * 0.3, 1.6, 0, "#ffffff", "#ffffff", 1.3, "#ffffff"));
   }
   arrancar();
 }

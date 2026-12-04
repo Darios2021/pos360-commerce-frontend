@@ -20,7 +20,7 @@
       <div class="xmz-x" @animationstart="programar(i, $event)" @animationiteration="programar(i, $event)">
         <div class="xmz-y">
           <svg class="xmz-estrella" viewBox="-12 -12 24 24" focusable="false">
-            <path d="M0 -11 Q 1.2 -1.2 11 0 Q 1.2 1.2 0 11 Q -1.2 1.2 -11 0 Q -1.2 -1.2 0 -11 Z" fill="#fff6d0" />
+            <path d="M0 -11 Q 1.2 -1.2 11 0 Q 1.2 1.2 0 11 Q -1.2 1.2 -11 0 Q -1.2 -1.2 0 -11 Z" fill="#ffffff" />
             <circle r="3" fill="#ffffff" />
           </svg>
         </div>
@@ -119,10 +119,10 @@ onBeforeUnmount(() => esperas.forEach(clearTimeout));
 
 .xmz-estrella {
   display: block;
-  width: 22px;
-  height: 22px;
-  margin: -11px 0 0 -11px;
-  filter: drop-shadow(0 0 6px #ffd76a);
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  filter: drop-shadow(0 0 4px #ffffff) drop-shadow(0 0 10px rgba(200, 225, 255, 0.9));
 }
 
 .xmz-chispa {
@@ -131,9 +131,9 @@ onBeforeUnmount(() => esperas.forEach(clearTimeout));
   height: var(--t);
   margin: calc(var(--t) / -2) 0 0 calc(var(--t) / -2);
   border-radius: 50%;
-  background: #ffe9a8;
+  background: #ffffff;
   opacity: var(--o);
-  box-shadow: 0 0 7px 2px #ffd76a;
+  box-shadow: 0 0 8px 2px rgba(220, 235, 255, 0.95);
 }
 
 .xmz-boom {
@@ -146,12 +146,12 @@ onBeforeUnmount(() => esperas.forEach(clearTimeout));
 
 .xmz-destello {
   position: absolute;
-  left: -32px;
-  top: -32px;
-  width: 64px;
-  height: 64px;
+  left: -60px;
+  top: -60px;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
-  background: radial-gradient(circle, #fffef5 0%, rgba(255, 233, 168, 0.7) 25%, rgba(255, 215, 106, 0.2) 50%, rgba(255, 215, 106, 0) 70%);
+  background: radial-gradient(circle, #ffffff 0%, rgba(255, 255, 255, 0.85) 18%, rgba(215, 232, 255, 0.35) 42%, rgba(215, 232, 255, 0) 70%);
   opacity: 0;
   transform: scale(0.2);
   animation: xmz-destello 32s ease-out infinite;
