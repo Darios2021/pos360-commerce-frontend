@@ -6,11 +6,11 @@
      banner, ShopNoelAsoma.)
      Esperan escondidos detrás del header y caen después de los fuegos
      artificiales (evento "xm-estallido" de ShopNavidad).
-     Anclado al tope de la página (se va con el header al bajar), no recibe clics y no toca el diseño de la página. Solo en
+     Fijo a la ventana (se queda al bajar y se tambalea con el scroll), no recibe clics y no toca el diseño de la página. Solo en
      pantallas con margen libre a los costados (>= 1380 px); en el teléfono no se
      muestra. Lo monta ShopLayout; cuándo se muestra: utils/navidad.js. -->
 <template>
-  <div class="xmf" :class="{ 'xmf--caidos': caidos }" aria-hidden="true">
+  <div ref="raiz" class="xmf" :class="{ 'xmf--caidos': caidos }" aria-hidden="true">
     <!-- Degradés y filtros compartidos por los colgantes (ids con prefijo xmf-) -->
     <svg class="xmf-defs" width="0" height="0" focusable="false">
       <defs>
@@ -44,6 +44,7 @@
       >
         <div class="xmf-cae" :style="{ animationDelay: `${a.cae}s` }">
           <div class="xmf-columpio" :style="{ animationDelay: `${a.cae + 1.2}s` }">
+          <div class="xmf-sacude" :style="{ '--f': a.f }">
           <svg :width="48" :height="a.largo + 60" :viewBox="`0 0 48 ${a.largo + 60}`" focusable="false">
             <line x1="24" y1="0" x2="24" :y2="a.largo" class="xmf-hilo" />
 
@@ -101,6 +102,7 @@
             :style="{ top: `${a.largo + 26 * a.escala}px`, animationDelay: `${a.cae + 2 + a.vaiven}s` }"
           ></i>
           </div>
+          </div>
         </div>
       </div>
     </div>
@@ -119,27 +121,73 @@ import { alEstallido } from "@/modules/shop/utils/navidad";
 // escala: tamaño sobre el dibujo de 80 px. cae: retraso de la caída en s.
 const adornos = {
   izq: [
-    { x: 14, largo: 265, tipo: "purpurina", escala: 0.5, vaiven: 4.2, desfase: 0, cae: 0.1 },
-    { x: 54, largo: 345, tipo: "estrella", escala: 0.55, vaiven: 5.1, desfase: -1.3, cae: 0.55 },
-    { x: 94, largo: 290, tipo: "gota", escala: 0.5, vaiven: 4.6, desfase: -2.1, cae: 0.3 },
+    { x: 14, largo: 265, tipo: "purpurina", escala: 0.5, vaiven: 4.2, desfase: 0, cae: 0.1, f: 0.9 },
+    { x: 54, largo: 345, tipo: "estrella", escala: 0.55, vaiven: 5.1, desfase: -1.3, cae: 0.55, f: 1.25 },
+    { x: 94, largo: 290, tipo: "gota", escala: 0.5, vaiven: 4.6, desfase: -2.1, cae: 0.3, f: 1 },
   ],
   der: [
-    { x: 8, largo: 300, tipo: "franja", escala: 0.5, vaiven: 4.8, desfase: -0.7, cae: 0.2 },
-    { x: 50, largo: 250, tipo: "estrella", escala: 0.5, vaiven: 4.0, desfase: -1.8, cae: 0.65 },
-    { x: 92, largo: 370, tipo: "oro", escala: 0.54, vaiven: 5.4, desfase: -0.4, cae: 0.4 },
+    { x: 8, largo: 300, tipo: "franja", escala: 0.5, vaiven: 4.8, desfase: -0.7, cae: 0.2, f: 1.05 },
+    { x: 50, largo: 250, tipo: "estrella", escala: 0.5, vaiven: 4.0, desfase: -1.8, cae: 0.65, f: 0.8 },
+    { x: 92, largo: 370, tipo: "oro", escala: 0.54, vaiven: 5.4, desfase: -0.4, cae: 0.4, f: 1.3 },
   ],
 };
 
 // Los colgantes esperan escondidos detrás del header y caen después de los tres
 // fuegos artificiales y de Papá Noel (utils/navidad.js: alEstallido).
 const caidos = ref(false);
+const raiz = ref(null);
 let cancelar = null;
+
+// Al hacer scroll se tambalean (pedido del usuario): la velocidad del scroll
+// empuja un resorte amortiguado y su ángulo va a la variable --sacude, que
+// cada adorno multiplica por su factor f. Quietos, el bucle se apaga.
+let ang = 0;
+let vel = 0;
+let yPrev = 0;
+let tPrev = 0;
+let cuadro = 0;
+const quieto =
+  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+function paso(t) {
+  const dt = Math.min(0.05, (t - tPrev) / 1000 || 0.016);
+  tPrev = t;
+  vel += (-38 * ang - 3.2 * vel) * dt;
+  ang = Math.max(-16, Math.min(16, ang + vel * dt));
+  raiz.value?.style.setProperty("--sacude", `${ang.toFixed(2)}deg`);
+  if (Math.abs(ang) < 0.05 && Math.abs(vel) < 0.1) {
+    ang = vel = 0;
+    raiz.value?.style.setProperty("--sacude", "0deg");
+    cuadro = 0;
+    return;
+  }
+  cuadro = requestAnimationFrame(paso);
+}
+
+function alScroll() {
+  const y = window.scrollY;
+  const dy = y - yPrev;
+  yPrev = y;
+  // Bajar inclina hacia un lado, subir hacia el otro; con tope para que no
+  // den la vuelta en un scroll brusco.
+  vel = Math.max(-70, Math.min(70, vel + dy * 0.5));
+  if (!cuadro) {
+    tPrev = performance.now();
+    cuadro = requestAnimationFrame(paso);
+  }
+}
 
 onMounted(() => {
   cancelar = alEstallido(() => (caidos.value = true));
+  yPrev = window.scrollY;
+  if (!quieto) window.addEventListener("scroll", alScroll, { passive: true });
 });
 
-onBeforeUnmount(() => cancelar?.());
+onBeforeUnmount(() => {
+  cancelar?.();
+  window.removeEventListener("scroll", alScroll);
+  cancelAnimationFrame(cuadro);
+});
 </script>
 
 <style scoped>
@@ -151,18 +199,13 @@ onBeforeUnmount(() => cancelar?.());
 @media (min-width: 1380px) {
   .xmf {
     display: block;
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 0;
   }
 }
 
-/* Anclados a la página, no a la ventana: cuelgan del header y se van con
-   él al bajar (fijos parecían moverse sobre el contenido con el scroll). */
+/* Fijos a la ventana: se quedan a la vista al bajar (pedido del usuario) y
+   se tambalean con el scroll (--sacude, ver el script). */
 .xmf-lado {
-  position: absolute;
+  position: fixed;
   top: 0;
   width: 160px;
   height: 0;
@@ -230,6 +273,12 @@ onBeforeUnmount(() => cancelar?.());
   66%  { transform: rotate(-5deg); }
   82%  { transform: rotate(2.5deg); }
   100% { transform: rotate(0deg); }
+}
+
+.xmf-sacude {
+  position: relative;
+  transform-origin: 24px 0;
+  transform: rotate(calc(var(--sacude, 0deg) * var(--f, 1)));
 }
 
 /* Destello: una estrellita blanca que aparece sobre el adorno cada tanto. */
