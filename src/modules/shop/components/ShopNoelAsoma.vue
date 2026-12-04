@@ -64,7 +64,7 @@ onBeforeUnmount(() => io?.disconnect());
   position: absolute;
   right: 6%;
   bottom: 6px;
-  height: 200px;
+  height: min(290px, 74%);
   pointer-events: none;
   transform: translateY(110%);
   animation: xma-asoma 1.4s ease-in-out forwards;
@@ -90,8 +90,13 @@ onBeforeUnmount(() => io?.disconnect());
   100% { transform: translateY(0) rotate(0); }
 }
 
+/* Pantallas medianas: un poco más chico y a la izquierda de la flecha del banner. */
+@media (min-width: 601px) and (max-width: 1500px) {
+  .xma { height: min(250px, 70%); right: 84px; }
+}
+
 @media (max-width: 600px) {
-  .xma { height: 130px; right: 4%; bottom: 4px; }
+  .xma { height: min(170px, 72%); right: 3%; bottom: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
