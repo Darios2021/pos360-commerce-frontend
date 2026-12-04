@@ -129,7 +129,7 @@ onBeforeUnmount(() => {
   .xme {
     left: 4px;
     height: 110px;
-    bottom: calc(var(--ml-bottom-nav-h, 76px) + env(safe-area-inset-bottom));
+    bottom: calc(var(--ml-bottom-nav-h, 84px) + env(safe-area-inset-bottom));
     overflow: hidden;
   }
   .xme-figura {

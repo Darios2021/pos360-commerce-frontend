@@ -387,4 +387,51 @@ function goHome() {
 .ml-nav-item.is-cart.active .ml-cart-bubble :deep(.v-icon){
   color:#0f6fae;
 }
+
+/* ==========================================================
+   Más "app" (pedido del usuario, 2026-12-04): barra de 84 px con borde
+   superior redondeado y la pestaña activa como bloque azul lleno, ícono y
+   texto en blanco. Reemplaza la pastilla celeste anterior.
+   ========================================================== */
+.ml-bottom-nav{
+  --ml-nav-h:84px;
+  border-top:0;
+  border-radius:20px 20px 0 0;
+  box-shadow:0 -6px 24px rgba(6,31,59,.14);
+  padding-left:6px;
+  padding-right:6px;
+}
+.ml-nav-item{
+  font-size:13px;
+  gap:5px;
+  padding:8px 0;
+}
+.ml-nav-item :deep(.v-icon){ font-size:30px; }
+.ml-nav-item:not(.is-cart).active::before{
+  top:7px;
+  bottom:7px;
+  left:4px;
+  right:4px;
+  width:auto;
+  height:auto;
+  margin-left:0;
+  border-radius:16px;
+  background:#0f6fae;
+  box-shadow:0 6px 14px rgba(15,111,174,.35);
+}
+.ml-nav-item:not(.is-cart).active{ color:#fff; }
+.ml-cart-bubble{ width:54px; height:54px; }
+.ml-cart-bubble :deep(.v-icon){ font-size:30px; }
+.ml-nav-item.is-cart.active{ color:#0f6fae; }
+.ml-nav-item.is-cart.active .ml-cart-bubble{
+  background:#0f6fae;
+  border-color:#0f6fae;
+  box-shadow:0 6px 14px rgba(15,111,174,.35);
+}
+.ml-nav-item.is-cart.active .ml-cart-bubble :deep(.v-icon){ color:#fff; }
+@media (max-width:380px){
+  .ml-nav-item{ font-size:12px; }
+  .ml-nav-item :deep(.v-icon), .ml-cart-bubble :deep(.v-icon){ font-size:27px; }
+  .ml-cart-bubble{ width:50px; height:50px; }
+}
 </style>
