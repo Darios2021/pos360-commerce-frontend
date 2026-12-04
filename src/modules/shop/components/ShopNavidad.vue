@@ -109,6 +109,11 @@ function medir() {
   c.style.height = `${alto}px`;
   ctx = c.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  lienzoAtras = lienzoAtras || document.createElement("canvas");
+  lienzoAtras.width = c.width;
+  lienzoAtras.height = c.height;
+  ctxAtras = lienzoAtras.getContext("2d");
+  ctxAtras.setTransform(dpr, 0, 0, dpr, 0, 0);
   ajustarRecorte(performance.now());
   dibujar(0);
 }
@@ -120,7 +125,8 @@ function medir() {
    chispa se toma al azar sobre una esfera y se proyecta al plano, así el borde
    queda más denso, como un fuego real visto de frente. Cada chispa deja una
    estela (larga al principio, corta al final), cae un poco con el tiempo,
-   titila al final (chisporroteo) y se apaga. Un núcleo claro chico se abre y
+   titila al final (chisporroteo) y, con los segundos, se achica y pierde
+   intensidad hasta apagarse. Un núcleo claro chico se abre y
    se apaga en el primer segundo. Mezcla aditiva ("lighter"): las luces se suman. */
 // Blanco puro, con un halo apenas azulado (pedido del usuario: bien blancos,
 // que se luzcan sobre el azul del banner, igual que la estrella fugaz).
@@ -133,6 +139,108 @@ const NUCLEO = 16; // chispas claras del centro
 const DURA = 30; // s que tarda en abrirse del todo y apagarse
 let chispas = [];
 let fuegos = 0;
+
+/* ── Profundidad: fuegos detrás de lo que muestra el banner ───────────────
+   El banner es una sola imagen por slide (productos y textos van dentro de la
+   imagen). Para que algunos fuegos queden "detrás" de los productos y los
+   textos, se arma una máscara de cada imagen: todo lo que no es el fondo azul
+   oscuro tapa. Los fuegos de atrás se dibujan en un lienzo aparte, se les
+   recorta esa máscara y recién ahí se suman al lienzo principal.
+   Las imágenes vienen de storage-files con CORS; si no se pudieran leer, el
+   fuego se dibuja adelante, como los demás. */
+let lienzoAtras = null;
+let ctxAtras = null;
+const mascaras = new Map(); // url -> canvas | null (cargando) | false (no se pudo)
+let imgBanner = null;
+let ultimaImg = 0;
+
+function mascara(url) {
+  if (mascaras.has(url)) return mascaras.get(url);
+  mascaras.set(url, null);
+  const im = new Image();
+  im.crossOrigin = "anonymous";
+  im.onload = () => {
+    try {
+      const w = 320;
+      const h = Math.max(1, Math.round((w * im.naturalHeight) / im.naturalWidth));
+      const cv = document.createElement("canvas");
+      cv.width = w;
+      cv.height = h;
+      const cx = cv.getContext("2d", { willReadFrequently: true });
+      cx.drawImage(im, 0, 0, w, h);
+      const d = cx.getImageData(0, 0, w, h);
+      const px = d.data;
+      for (let i = 0; i < px.length; i += 4) {
+        const r = px[i];
+        const g = px[i + 1];
+        const b = px[i + 2];
+        // fondo: azul dominante y oscuro (el degradé del banner)
+        const fondo = b > r + 30 && b >= g && (r + g + b) / 3 < 120;
+        px[i] = px[i + 1] = px[i + 2] = 0;
+        px[i + 3] = fondo ? 0 : 255;
+      }
+      cx.putImageData(d, 0, 0);
+      // borde apenas ensanchado y suave
+      const out = document.createElement("canvas");
+      out.width = w;
+      out.height = h;
+      const ox = out.getContext("2d");
+      ox.filter = "blur(1.5px)";
+      ox.drawImage(cv, 0, 0);
+      ox.filter = "none";
+      ox.drawImage(cv, 0, 0);
+      mascaras.set(url, out);
+    } catch {
+      mascaras.set(url, false);
+    }
+  };
+  im.onerror = () => mascaras.set(url, false);
+  im.src = url;
+  return null;
+}
+
+// Imagen del slide que se ve ahora (se busca cada 300 ms).
+function imagenVisible(t) {
+  if (t - ultimaImg < 300 && imgBanner?.isConnected) return imgBanner;
+  ultimaImg = t;
+  const he = buscarHero(t);
+  imgBanner = null;
+  if (!he) return null;
+  const rh = he.getBoundingClientRect();
+  let mejor = Infinity;
+  for (const im of he.querySelectorAll("img.ml-bg")) {
+    const r = im.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    const dist = Math.abs(r.left - rh.left);
+    if (dist < mejor) {
+      mejor = dist;
+      imgBanner = im;
+    }
+  }
+  return imgBanner;
+}
+
+// Recorta de los fuegos de atrás lo que tapa la imagen visible.
+function taparConBanner(t) {
+  const im = imagenVisible(t);
+  if (!im || !im.naturalWidth || !zona.value) return;
+  const m = mascara(im.currentSrc || im.src);
+  if (!m) return;
+  const z = zona.value.getBoundingClientRect();
+  const r = im.getBoundingClientRect();
+  // object-fit: contain
+  const ar = im.naturalWidth / im.naturalHeight;
+  let dw = r.width;
+  let dh = r.height;
+  if (r.width / r.height > ar) dw = r.height * ar;
+  else dh = r.width / ar;
+  const dx = r.left + (r.width - dw) / 2 - z.left;
+  const dy = r.top + (r.height - dh) / 2 - z.top;
+  ctxAtras.globalCompositeOperation = "destination-out";
+  ctxAtras.globalAlpha = 1;
+  ctxAtras.drawImage(m, dx, dy, dw, dh);
+  ctxAtras.globalCompositeOperation = "lighter";
+}
 
 // Revienta rápido y frena, como un fuego de verdad: 1 - (1 - k)^7.
 // Al segundo ya cubre un cuarto del radio, a los 3 s más de la mitad, y
@@ -169,10 +277,45 @@ function posicion(c, edad) {
   return [c.cx + c.dx * e, c.cy + c.dy * e + c.caida * k * k];
 }
 
+function trazar(g, c, x0, y0, x, y, a, grosor) {
+  // estela: resplandor ancho y tenue, y encima el trazo blanco
+  g.globalAlpha = a * 0.18;
+  g.strokeStyle = c.halo;
+  g.lineWidth = grosor * 3.2;
+  g.beginPath();
+  g.moveTo(x0, y0);
+  g.lineTo(x, y);
+  g.stroke();
+  g.globalAlpha = a * 0.85;
+  g.strokeStyle = c.color;
+  g.lineWidth = grosor;
+  g.beginPath();
+  g.moveTo(x0, y0);
+  g.lineTo(x, y);
+  g.stroke();
+  // cabeza: halo y punto blanco
+  g.globalAlpha = a * 0.35;
+  g.fillStyle = c.halo;
+  g.beginPath();
+  g.arc(x, y, grosor * 2.6, 0, Math.PI * 2);
+  g.fill();
+  g.globalAlpha = a;
+  g.fillStyle = c.luz;
+  g.beginPath();
+  g.arc(x, y, grosor * 0.9, 0, Math.PI * 2);
+  g.fill();
+}
+
 function dibujar(dt) {
   if (!ctx) return;
   ctx.clearRect(0, 0, ancho, alto);
   if (!chispas.length) return;
+  let hayAtras = false;
+  if (ctxAtras) {
+    ctxAtras.clearRect(0, 0, ancho, alto);
+    ctxAtras.globalCompositeOperation = "lighter";
+    ctxAtras.lineCap = "round";
+  }
   ctx.save();
   // Recorte en el borde inferior del header: nada se dibuja encima de él.
   ctx.beginPath();
@@ -184,36 +327,23 @@ function dibujar(dt) {
     c.edad += dt;
     const k = c.edad / c.dura;
     if (k >= 1) continue;
-    let a = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3; // se apaga en el último 30 %
-    if (c.chispea && k > 0.55) a *= Math.random() < 0.4 ? 0.2 : 1; // chisporroteo
+    // Con los segundos cada chispa se achica (del 100 % al 30 % del grosor) y
+    // pierde intensidad de a poco, hasta apagarse.
+    const vida = 1 - k;
+    let a = Math.pow(vida, 1.3);
+    if (c.chispea && k > 0.45) a *= Math.random() < 0.4 ? 0.25 : 1; // chisporroteo
+    const grosor = c.grosor * (0.3 + 0.7 * vida);
     const [x, y] = posicion(c, c.edad);
-    const [x0, y0] = posicion(c, Math.max(0, c.edad - 0.4)); // estela: lo recorrido en 0,4 s (larga al reventar, un punto al final)
-    // estela: resplandor ancho y tenue, y encima el trazo blanco
-    ctx.globalAlpha = a * 0.18;
-    ctx.strokeStyle = c.halo;
-    ctx.lineWidth = c.grosor * 3.2;
-    ctx.beginPath();
-    ctx.moveTo(x0, y0);
-    ctx.lineTo(x, y);
-    ctx.stroke();
-    ctx.globalAlpha = a * 0.85;
-    ctx.strokeStyle = c.color;
-    ctx.lineWidth = c.grosor;
-    ctx.beginPath();
-    ctx.moveTo(x0, y0);
-    ctx.lineTo(x, y);
-    ctx.stroke();
-    // cabeza: halo y punto blanco
-    ctx.globalAlpha = a * 0.35;
-    ctx.fillStyle = c.halo;
-    ctx.beginPath();
-    ctx.arc(x, y, c.grosor * 2.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = a;
-    ctx.fillStyle = c.luz;
-    ctx.beginPath();
-    ctx.arc(x, y, c.grosor * 0.9, 0, Math.PI * 2);
-    ctx.fill();
+    // estela: lo recorrido en 0,4 s (larga al reventar, un punto al final)
+    const [x0, y0] = posicion(c, Math.max(0, c.edad - 0.4));
+    const g = c.atras && ctxAtras ? ctxAtras : ctx;
+    if (g === ctxAtras) hayAtras = true;
+    trazar(g, c, x0, y0, x, y, a, grosor);
+  }
+  if (hayAtras) {
+    taparConBanner(performance.now());
+    ctx.globalAlpha = 1;
+    ctx.drawImage(lienzoAtras, 0, 0, ancho, alto);
   }
   ctx.restore();
   ctx.globalAlpha = 1;
@@ -231,12 +361,20 @@ function explosion({ x, y }) {
   // Tras el tercer estallido de la primera vuelta (y Papá Noel ya arriba), los
   // colgantes de los márgenes (ShopNavidadFlotantes) caen.
   if (fuegos === 2) setTimeout(() => window.dispatchEvent(new CustomEvent("xm-estallido")), 1100);
+  // Uno sí y uno no queda detrás de los productos y textos del banner
+  // (el segundo de cada vuelta, y así alternando), para que no parezcan
+  // todos pegados encima.
+  const atras = fuegos % 2 === 1;
   const pal = PALETAS[fuegos++ % PALETAS.length];
   for (let i = 0; i < POR_FUEGO; i++) {
-    chispas.push(chispa(cx, cy, radio, DURA, 50 * escala, pal.borde, pal.luz, 1.5, pal.halo));
+    const c = chispa(cx, cy, radio, DURA, 50 * escala, pal.borde, pal.luz, 1.5, pal.halo);
+    c.atras = atras;
+    chispas.push(c);
   }
   for (let i = 0; i < NUCLEO; i++) {
-    chispas.push(chispa(cx, cy, radio * 0.3, 1.6, 0, "#ffffff", "#ffffff", 1.3, "#ffffff"));
+    const c = chispa(cx, cy, radio * 0.3, 1.6, 0, "#ffffff", "#ffffff", 1.3, "#ffffff");
+    c.atras = atras;
+    chispas.push(c);
   }
   arrancar();
 }
