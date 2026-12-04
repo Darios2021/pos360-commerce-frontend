@@ -141,13 +141,9 @@
             © {{ year }} {{ branding.name }} · Todos los derechos reservados
           </div>
 
-          <div class="footer-bottom-links">
-            <router-link to="/shop/legal/terminos" class="footer-mini-link">Términos</router-link>
-            <span class="footer-bottom-sep" aria-hidden="true">·</span>
-            <router-link to="/shop/legal/privacidad" class="footer-mini-link">Privacidad</router-link>
-            <span class="footer-bottom-sep" aria-hidden="true">·</span>
-            <router-link to="/shop/legal/como-comprar" class="footer-mini-link">Cómo comprar</router-link>
-          </div>
+          <!-- Términos, Privacidad y Cómo comprar salieron (2026-12-04): esas
+               páginas no existen y el router las mandaba a la home. Vuelven
+               cuando se escriban. -->
 
           <button class="footer-top" type="button" @click="toTop" aria-label="Ir arriba">
             <v-icon size="14">mdi-arrow-up</v-icon>
@@ -579,13 +575,18 @@ onMounted(async () => {
   letter-spacing: 0.005em;
 }
 
+/* !important: shop.css oscurece todo lo que tenga "arrow" en la clase y
+   dejaba estas flechas casi negras sobre el azul. */
+.branch-arrow,
+.footer-top :deep(.v-icon) {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
 .branch-arrow {
-  color: rgba(255, 255, 255, 0.8);
   transition: transform 0.18s ease, color 0.18s ease;
 }
 
 .branch-card:hover .branch-arrow {
-  color: #fff;
+  color: #fff !important;
   transform: translate(2px, -2px);
 }
 
