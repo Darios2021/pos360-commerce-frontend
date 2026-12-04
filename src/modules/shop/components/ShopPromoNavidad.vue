@@ -10,9 +10,41 @@
      Solo se monta en modo navidad (utils/navidad.js); si la consulta falla o
      no hay productos, no se muestra. -->
 <template>
-  <div v-if="items.length" class="xpn">
+  <div v-if="items.length" class="xpn" :class="variante ? `xpn--${variante}` : ''">
+    <!-- Alternativas en prueba (2026-12-04): ?navidad=a|b|c|d. Sin parámetro, el diseño actual. -->
+    <div v-if="variante" class="xpn-deco" aria-hidden="true">
+      <!-- A: caja de regalo, cinta roja cruzada y moño -->
+      <template v-if="variante === 'a'">
+        <span class="xpa-cinta-h"></span><span class="xpa-cinta-v"></span>
+        <svg class="xpa-mono" viewBox="0 0 120 70"><g fill="#d4202c" stroke="#8a0f18" stroke-width="2">
+          <path d="M60 35 C40 5 8 6 12 30 C15 48 45 42 60 35Z" /><path d="M60 35 C80 5 112 6 108 30 C105 48 75 42 60 35Z" />
+          <path d="M56 36 L40 68 L50 64 L56 70 L60 38Z" /><path d="M64 36 L80 68 L70 64 L64 70 L60 38Z" />
+          <circle cx="60" cy="35" r="9" /></g></svg>
+      </template>
+      <!-- B: guirnalda de luces sobre fondo claro -->
+      <svg v-else-if="variante === 'b'" class="xpb-guirnalda" viewBox="0 0 1200 60" preserveAspectRatio="none">
+        <path d="M0 8 Q75 46 150 8 T300 8 T450 8 T600 8 T750 8 T900 8 T1050 8 T1200 8" fill="none" stroke="#2c3e50" stroke-width="2" />
+        <g v-for="(c, i) in LUCES" :key="i" :transform="`translate(${75 + i * 150} 27)`">
+          <rect x="-4" y="-2" width="8" height="7" rx="1.5" fill="#2c3e50" />
+          <ellipse cx="0" cy="14" rx="7" ry="11" :fill="c" class="xpb-luz" :style="{ animationDelay: `${i * 0.35}s` }" />
+        </g>
+      </svg>
+      <!-- C: copos sobre crema y filete dorado -->
+      <template v-else-if="variante === 'c'">
+        <span class="xpc-filete"></span>
+      </template>
+      <!-- D: noche con estrellas y nieve al pie -->
+      <template v-else-if="variante === 'd'">
+        <span class="xpd-cielo"></span>
+        <svg class="xpd-nieve" viewBox="0 0 1200 90" preserveAspectRatio="none">
+          <path d="M0 50 C120 20 220 60 340 40 S560 10 700 38 S940 64 1060 34 S1160 30 1200 40 V90 H0Z" fill="#ffffff" />
+          <path d="M0 66 C160 46 300 76 460 60 S760 40 900 62 S1120 70 1200 58 V90 H0Z" fill="#e3eef8" />
+        </svg>
+      </template>
+    </div>
+
     <!-- estrellas blancas en la esquina -->
-    <svg class="xpn-estrellas" viewBox="0 0 90 40" aria-hidden="true" focusable="false">
+    <svg v-if="!variante || variante === 'd'" class="xpn-estrellas" viewBox="0 0 90 40" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="xpn-blanca" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stop-color="#ffffff" /><stop offset=".6" stop-color="#ffffff" /><stop offset="1" stop-color="#e6e9ee" />
@@ -25,6 +57,7 @@
       </g>
     </svg>
 
+    <span v-if="variante === 'c'" class="xpc-etiqueta" aria-hidden="true">Navidad</span>
     <ShopProductBlock
       title="Promos navideñas"
       subtitle="Lo último que llegó a la tienda"
@@ -35,11 +68,18 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
+import { useRoute } from "vue-router";
 import { getCatalog } from "@/modules/shop/service/shop.public.api";
 import ShopProductBlock from "@/modules/shop/components/ShopProductBlock.vue";
 
 const CANTIDAD = 12;
+const route = useRoute();
+const variante = computed(() => {
+  const v = String(route.query.navidad || "").toLowerCase();
+  return ["a", "b", "c", "d"].includes(v) ? v : "";
+});
+const LUCES = ["#e53935", "#f5b301", "#2e9d5b", "#1488d1", "#e53935", "#f5b301", "#2e9d5b", "#1488d1"];
 const items = ref([]);
 
 onMounted(async () => {
@@ -117,5 +157,74 @@ onMounted(async () => {
   .xpn-estrellas {
     display: none;
   }
+}
+
+/* ===================== Alternativas (2026-12-04) ===================== */
+.xpn-deco { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 0; }
+.xpn--a :deep(.spb), .xpn--b :deep(.spb), .xpn--c :deep(.spb), .xpn--d :deep(.spb) { position: relative; z-index: 1; }
+
+/* A · Caja de regalo: azul de la marca, cinta roja cruzada con moño */
+.xpn--a { background: linear-gradient(160deg, #0b4f8f 0%, #062a52 100%); border: 0; box-shadow: 0 10px 28px rgba(6, 31, 59, 0.3); }
+.xpa-cinta-h { position: absolute; left: 0; right: 0; top: 0; height: 76px;
+  background: linear-gradient(180deg, #c8192a 0%, #a3121f 100%); box-shadow: inset 0 -3px 0 rgba(0,0,0,.15); }
+.xpa-cinta-v { position: absolute; top: 0; bottom: 0; left: 86px; width: 34px;
+  background: linear-gradient(90deg, #a3121f, #c8192a 50%, #a3121f); opacity: .9; }
+.xpa-mono { position: absolute; left: 43px; top: 6px; width: 120px; height: 70px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+.xpn--a :deep(.spb-head__left) { padding-left: 120px; }
+.xpn--a :deep(.spb-icon--mdi) { display: none; }
+
+/* B · Guirnalda: fondo claro, luces de colores que titilan */
+.xpn--b { background: linear-gradient(180deg, #fff7ec 0%, #ffffff 60%); border: 2px solid #f1dfc4; box-shadow: 0 8px 24px rgba(120, 70, 10, 0.12); }
+.xpb-guirnalda { position: absolute; left: 0; top: 0; width: 100%; height: 60px; }
+.xpb-luz { animation: xpb-titila 2.8s ease-in-out infinite; }
+@keyframes xpb-titila { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.xpn--b :deep(.spb-head) { padding-top: 46px; }
+.xpn--b :deep(.spb-title) { color: #a3121f; font-size: 26px; }
+.xpn--b :deep(.spb-subtitle), .xpn--b :deep(.spb-icon--mdi) { color: #4a3a2a; }
+.xpn--b :deep(.spb-dot) { background: rgba(163, 18, 31, .3); }
+.xpn--b :deep(.spb-dot.is-active) { background: #a3121f; }
+
+/* C · Etiqueta: crema con copos, filete dorado arriba y etiqueta roja colgando */
+.xpn--c { border: 0; background-color: #fbf5ea;
+  background-image: radial-gradient(circle, rgba(200, 160, 90, .22) 1.4px, transparent 1.8px);
+  background-size: 26px 26px; box-shadow: 0 8px 24px rgba(90, 60, 20, 0.12); }
+.xpc-filete { position: absolute; left: 0; right: 0; top: 0; height: 6px; background: linear-gradient(90deg, #b8862b, #f0cf7a, #b8862b); }
+.xpc-etiqueta { position: absolute; z-index: 2; top: -14px; right: 120px; padding: 18px 16px 10px; min-width: 92px; text-align: center;
+  background: #c8192a; color: #fff; font-weight: 700; font-size: 15px; letter-spacing: .1em; text-transform: uppercase;
+  clip-path: polygon(0 18%, 50% 0, 100% 18%, 100% 100%, 0 100%); border-radius: 0 0 8px 8px;
+  box-shadow: 0 6px 12px rgba(0,0,0,.2); transform: rotate(4deg); }
+.xpn--c :deep(.spb-title) { color: #16202e; font-size: 26px; }
+.xpn--c :deep(.spb-subtitle) { color: #6a5a40; }
+.xpn--c :deep(.spb-icon--mdi) { color: #c8192a; }
+.xpn--c :deep(.spb-dot) { background: rgba(22, 32, 46, .25); }
+.xpn--c :deep(.spb-dot.is-active) { background: #c8192a; }
+
+/* D · Noche: cielo azul noche con estrellas y nieve al pie de las tarjetas */
+.xpn--d { border: 0; background: linear-gradient(180deg, #071c2f 0%, #0b3a6a 100%); box-shadow: 0 10px 28px rgba(7, 28, 47, 0.35); }
+.xpd-cielo { position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 12% 20%, #fff 0 1.2px, transparent 2px), radial-gradient(circle at 34% 8%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 58% 16%, #fff 0 1.4px, transparent 2.2px), radial-gradient(circle at 82% 10%, #fff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 70% 26%, rgba(255,255,255,.7) 0 1px, transparent 1.6px), radial-gradient(circle at 24% 30%, rgba(255,255,255,.6) 0 1px, transparent 1.6px); }
+.xpd-nieve { position: absolute; left: 0; bottom: 0; width: 100%; height: 90px; }
+.xpn--d :deep(.spb-title) { color: #fff; font-size: 24px; }
+.xpn--d :deep(.spb-subtitle) { color: #f0cf7a; }
+.xpn--d :deep(.spb-icon--mdi) { color: #f0cf7a; }
+.xpn--d :deep(.spb-dot) { background: rgba(255,255,255,.4); }
+.xpn--d :deep(.spb-dot.is-active) { background: #f0cf7a; }
+
+@media (prefers-reduced-motion: reduce) { .xpb-luz { animation: none; } }
+
+@media (max-width: 600px) {
+  .xpa-cinta-v { left: 30px; width: 22px; }
+  .xpa-cinta-h { height: 70px; }
+  .xpa-mono { left: 6px; top: 8px; width: 70px; height: 42px; }
+  .xpn--a :deep(.spb-head__left) { padding-left: 62px; }
+  .xpb-guirnalda { height: 40px; }
+  .xpn--b :deep(.spb-head) { padding-top: 34px; }
+  .xpn--b :deep(.spb-title), .xpn--c :deep(.spb-title) { font-size: 21px; }
+  .xpc-etiqueta { right: 14px; top: -10px; min-width: 70px; font-size: 12px; padding: 14px 10px 8px; }
+  .xpd-nieve { height: 60px; }
+  .xpn--d .xpn-estrellas { display: none; }
 }
 </style>
