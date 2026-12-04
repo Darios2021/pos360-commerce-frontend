@@ -48,7 +48,7 @@ import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 
 const ALTO = 26;       // alto de la guirnalda, cuelga por debajo del header
 const PASO = 46;       // distancia entre focos
-const COLORES = ["rojo", "verde", "oro", "azul"];
+const COLORES = ["rojo", "blanco"];
 
 const lienzo = ref(null);
 const ancho = ref(0);
@@ -219,7 +219,7 @@ onBeforeUnmount(() => {
 
 .xm-cable {
   fill: none;
-  stroke: #1c3a26;
+  stroke: #7a1016;
   stroke-width: 1.6;
 }
 
@@ -231,9 +231,7 @@ onBeforeUnmount(() => {
   animation: xm-titila 1.6s ease-in-out infinite alternate;
 }
 .xm-foco--rojo  { fill: #e53935; filter: drop-shadow(0 0 4px rgba(229, 57, 53, 0.85)); }
-.xm-foco--verde { fill: #2bb24c; filter: drop-shadow(0 0 4px rgba(43, 178, 76, 0.85)); }
-.xm-foco--oro   { fill: #ffc21a; filter: drop-shadow(0 0 4px rgba(255, 194, 26, 0.9)); }
-.xm-foco--azul  { fill: #4fa3ff; filter: drop-shadow(0 0 4px rgba(79, 163, 255, 0.85)); }
+.xm-foco--blanco { fill: #fff6e8; filter: drop-shadow(0 0 4px rgba(255, 236, 200, 0.95)); }
 
 @keyframes xm-titila {
   0%   { opacity: 1; }

@@ -1,6 +1,6 @@
 <!-- src/modules/shop/components/ShopNavidadFlotantes.vue
      Modo navidad: decoración flotante en los márgenes de la tienda.
-     - Esferas y estrellas colgando a los costados, saliendo de atrás del header
+     - Esferas, bastones y moños rojos colgando a los costados, saliendo de atrás del header
        (z-index 50, el header es 60) y balanceándose.
      - Papá Noel saludando, flotando en el margen izquierdo, por encima de la
        burbuja del chat.
@@ -19,15 +19,29 @@
         <svg :width="40" :height="a.largo + 44" :viewBox="`0 0 40 ${a.largo + 44}`" focusable="false">
           <line x1="20" y1="0" x2="20" :y2="a.largo" class="xmf-hilo" />
 
-          <template v-if="a.tipo === 'estrella'">
+          <!-- bastón rojo y blanco -->
+          <g v-if="a.tipo === 'baston'" :transform="`translate(20 ${a.largo})`">
+            <path d="M-6 40 L-6 12 Q -6 2 3 2 Q 12 2 12 11" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none" />
             <path
-              :transform="`translate(20 ${a.largo + 16})`"
-              d="M0 -16 L4.7 -5.2 L15.2 -4.9 L7.6 2.4 L9.4 12.9 L0 7.6 L-9.4 12.9 L-7.6 2.4 L-15.2 -4.9 L-4.7 -5.2 Z"
-              fill="#f2b705"
-              stroke="#c98f00"
-              stroke-width="1"
+              d="M-6 40 L-6 12 Q -6 2 3 2 Q 12 2 12 11"
+              stroke="#d7262e"
+              stroke-width="7"
+              stroke-linecap="round"
+              stroke-dasharray="5 5"
+              fill="none"
             />
-          </template>
+          </g>
+
+          <!-- moño rojo -->
+          <g v-else-if="a.tipo === 'mono'" :transform="`translate(20 ${a.largo + 12})`">
+            <path d="M0 0 Q -16 -14 -17 -2 Q -16 9 0 0 Z" fill="#d7262e" />
+            <path d="M0 0 Q 16 -14 17 -2 Q 16 9 0 0 Z" fill="#d7262e" />
+            <path d="M0 0 Q -9 -7 -11 -2" stroke="#a8141b" stroke-width="1.4" fill="none" />
+            <path d="M0 0 Q 9 -7 11 -2" stroke="#a8141b" stroke-width="1.4" fill="none" />
+            <path d="M-2 2 L-8 20 L-4 18 L-3 22 Z" fill="#b3141c" />
+            <path d="M2 2 L8 20 L4 18 L3 22 Z" fill="#b3141c" />
+            <circle cx="0" cy="0" r="4" fill="#b3141c" />
+          </g>
 
           <template v-else>
             <rect x="15" :y="a.largo" width="10" height="7" rx="1.5" fill="#c9a24a" />
@@ -87,16 +101,22 @@
 <script setup>
 // largo: cuánto cuelga el hilo desde el borde superior de la ventana (el header
 // mide ~122 px, así que todo lo que cuelga menos queda tapado por él).
+// Todo en rojo: esferas en tres tonos, bastones rojo y blanco y moños.
+const ROJO = "#d7262e";
+const BORRAVINO = "#a8141b";
+const CORAL = "#ec4048";
 const adornos = {
   izq: [
-    { x: 18, largo: 170, radio: 14, color: "#d7262e", tipo: "esfera", vaiven: 4.2, desfase: 0 },
-    { x: 58, largo: 250, radio: 17, color: "#e0a91b", tipo: "esfera", vaiven: 5.1, desfase: -1.3 },
-    { x: 98, largo: 190, radio: 0, color: "", tipo: "estrella", vaiven: 4.6, desfase: -2.1 },
+    { x: 18, largo: 170, radio: 14, color: ROJO, tipo: "esfera", vaiven: 4.2, desfase: 0 },
+    { x: 58, largo: 250, radio: 17, color: BORRAVINO, tipo: "esfera", vaiven: 5.1, desfase: -1.3 },
+    { x: 98, largo: 190, radio: 0, color: "", tipo: "baston", vaiven: 4.6, desfase: -2.1 },
+    { x: 128, largo: 140, radio: 0, color: "", tipo: "mono", vaiven: 4.4, desfase: -0.9 },
   ],
   der: [
-    { x: 18, largo: 215, radio: 0, color: "", tipo: "estrella", vaiven: 4.8, desfase: -0.7 },
-    { x: 58, largo: 160, radio: 15, color: "#1f8a4c", tipo: "esfera", vaiven: 4.0, desfase: -1.8 },
-    { x: 98, largo: 270, radio: 16, color: "#d7262e", tipo: "esfera", vaiven: 5.4, desfase: -0.4 },
+    { x: 0, largo: 150, radio: 0, color: "", tipo: "mono", vaiven: 4.3, desfase: -1.5 },
+    { x: 30, largo: 215, radio: 0, color: "", tipo: "baston", vaiven: 4.8, desfase: -0.7 },
+    { x: 68, largo: 160, radio: 15, color: CORAL, tipo: "esfera", vaiven: 4.0, desfase: -1.8 },
+    { x: 104, largo: 270, radio: 16, color: ROJO, tipo: "esfera", vaiven: 5.4, desfase: -0.4 },
   ],
 };
 </script>
@@ -116,7 +136,7 @@ const adornos = {
 .xmf-lado {
   position: fixed;
   top: 0;
-  width: 140px;
+  width: 160px;
   height: 0;
   z-index: 50; /* debajo del header (60), diálogos y menús */
   pointer-events: none;
