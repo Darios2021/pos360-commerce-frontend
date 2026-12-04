@@ -199,10 +199,10 @@ function goHeadphones(){
 }
 
 .promo-kicker{
-  font-size:11px;
-  letter-spacing:4px;
+  font-size:var(--a11y-fs-min);
+  letter-spacing:3px;
   text-transform:uppercase;
-  font-weight: 400;
+  font-weight: 600;
   color:#333;
 }
 
@@ -217,9 +217,9 @@ function goHeadphones(){
 
 .promo-sub{
   margin:0;
-  font-size:14px;
+  font-size:var(--a11y-fs-body);
   line-height:1.5;
-  color:rgba(51,51,51,0.85);
+  color:#333;
   max-width:340px;
 }
 
@@ -233,8 +233,8 @@ function goHeadphones(){
   padding:0 22px;
   background:#02498b;
   color:#fff;
-  font-size:15px;
-  font-weight: 400;
+  font-size:var(--a11y-fs-cta);
+  font-weight: 600;
   cursor:pointer;
 }
 
@@ -339,8 +339,7 @@ gap:6px;
 }
 
 .promo-kicker{
-font-size:9px;
-letter-spacing:3px;
+letter-spacing:1.5px;
 }
 
 .promo-title{
@@ -349,14 +348,13 @@ line-height:1.08;
 }
 
 .promo-sub{
-font-size:12px;
+font-size:var(--a11y-fs-sec);
 line-height:1.4;
 }
 
 .promo-btn{
 min-width:110px;
-height:34px;
-font-size:13px;
+height:var(--a11y-cta-h);
 padding:0 14px;
 }
 

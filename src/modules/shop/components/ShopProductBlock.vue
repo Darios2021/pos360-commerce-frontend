@@ -212,8 +212,8 @@ onBeforeUnmount(() => {
   margin: 0;
 }
 .spb-subtitle {
-  font-size: 12px;
-  color: rgba(0, 0, 0, 0.5);
+  font-size: var(--a11y-fs-sec);
+  color: var(--a11y-gris);
   line-height: 1.2;
   margin-top: 2px;
 }
@@ -223,13 +223,15 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  min-height: var(--a11y-toque);
   padding: 6px 12px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: var(--a11y-fs-sec);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.7);
+  color: #1a1a1a;
+  white-space: nowrap;
   text-decoration: none;
   transition: background 0.14s, color 0.14s;
 }
@@ -319,7 +321,8 @@ onBeforeUnmount(() => {
     padding: 14px 12px 16px;
     border-radius: 10px;
   }
-  .spb-title { font-size: 15px; }
+  .spb-title { font-size: 17px; }
+  .spb-view-all { padding: 6px 4px 6px 10px; }
   .spb-arrow { display: none; }       /* en mobile usamos swipe natural */
   .spb-viewport {
     overflow-x: auto;

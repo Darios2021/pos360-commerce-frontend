@@ -324,11 +324,12 @@ onBeforeUnmount(() => {
 .fob-link {
   background: transparent;
   border: 0;
-  padding: 0;
+  min-height: var(--a11y-toque);
+  padding: 0 6px;
   cursor: pointer;
-  font-size: 13px;
-  font-weight: 460;
-  color: rgba(21, 101, 192, 0.95);
+  font-size: var(--a11y-fs-sec);
+  font-weight: 600;
+  color: #1565c0;
   transition: color 0.16s ease;
 }
 .fob-link:hover {
@@ -339,24 +340,36 @@ onBeforeUnmount(() => {
 /* dots */
 .fob-dots {
   display: inline-flex;
-  gap: 6px;
+  gap: 0;
 }
+/* El botón da la zona de toque (24 x 44); el punto visible lo dibuja ::before */
 .fob-dot {
+  position: relative;
+  width: 24px;
+  height: var(--a11y-toque);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.fob-dot::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
   width: 8px;
   height: 8px;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.16);
-  border: 0;
-  padding: 0;
-  cursor: pointer;
+  transform: translate(-50%, -50%);
   transition: background 0.16s ease, transform 0.16s ease;
 }
-.fob-dot:hover {
+.fob-dot:hover::before {
   background: rgba(15, 23, 42, 0.3);
 }
-.fob-dot.active {
+.fob-dot.active::before {
   background: rgba(21, 101, 192, 0.95);
-  transform: scale(1.1);
+  transform: translate(-50%, -50%) scale(1.1);
 }
 
 /* rail / cards */
@@ -482,12 +495,14 @@ onBeforeUnmount(() => {
 .fob-m-link {
   background: transparent;
   border: 0;
-  padding: 6px 10px;
-  font-size: 12px;
+  min-height: var(--a11y-toque);
+  padding: 6px 4px 6px 10px;
+  font-size: var(--a11y-fs-sec);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.7);
+  color: #1a1a1a;
+  white-space: nowrap;
   cursor: pointer;
   border-radius: 8px;
   transition: background 0.14s, color 0.14s;

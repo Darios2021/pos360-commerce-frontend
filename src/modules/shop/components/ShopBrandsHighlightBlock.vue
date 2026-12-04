@@ -104,8 +104,8 @@ function open(s) {
   --bhb-blue: #0d47a1;
   --bhb-blue-deep: #08306b;
   --bhb-text: #1a2433;
-  --bhb-muted: rgba(26, 36, 51, 0.62);
-  --bhb-kicker: rgba(26, 36, 51, 0.5);
+  --bhb-muted: var(--a11y-gris, #5f6368);
+  --bhb-kicker: var(--a11y-gris, #5f6368);
 
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -149,9 +149,9 @@ function open(s) {
 }
 
 .bhb-kicker {
-  font-size: 11px;
-  font-weight: 460;
-  letter-spacing: 0.22em;
+  font-size: var(--a11y-fs-min);
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--bhb-kicker);
 }
@@ -173,7 +173,7 @@ function open(s) {
 
 .bhb-desc {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--a11y-fs-body);
   font-weight: 400;
   color: var(--bhb-muted);
   line-height: 1.45;
@@ -190,10 +190,11 @@ function open(s) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: var(--a11y-cta-h);
   padding: 11px 22px;
   border-radius: 10px;
-  font-size: 14px;
-  font-weight: 480;
+  font-size: var(--a11y-fs-cta);
+  font-weight: 600;
   letter-spacing: 0.005em;
   margin-top: 4px;
   transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
@@ -282,11 +283,10 @@ function open(s) {
     font-size: 20px;
   }
   .bhb-desc {
-    font-size: 13px;
+    font-size: var(--a11y-fs-sec);
   }
   .bhb-cta {
     padding: 10px 18px;
-    font-size: 13.5px;
   }
   .bhb-product {
     max-height: 170px;

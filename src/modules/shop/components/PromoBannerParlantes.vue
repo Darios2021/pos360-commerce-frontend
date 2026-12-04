@@ -114,10 +114,10 @@ function go(){
 }
 
 .pb-kicker{
-  font-size:11px;
+  font-size:var(--a11y-fs-min);
   letter-spacing:2px;
-  font-weight: 400;
-  opacity:.7;
+  font-weight: 600;
+  opacity:.88;
   color:white;
 }
 
@@ -148,7 +148,7 @@ function go(){
 .pb-link{
   margin-top:6px;
   color:white;
-  font-weight: 400;
+  font-weight: 600;
   display:flex;
   align-items:center;
   gap:6px;

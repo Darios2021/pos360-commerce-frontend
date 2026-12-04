@@ -761,7 +761,7 @@ watch(
   }
 
   .entertainment-wrap :deep(.ent-sub) {
-    font-size: 13px;
+    font-size: var(--a11y-fs-sec);
   }
 
   .entertainment-wrap :deep(.ent-media) {
@@ -794,8 +794,8 @@ watch(
   }
 
   .entertainment-wrap :deep(.ent-kicker) {
-    font-size: 9px;
-    letter-spacing: 3px;
+    font-size: var(--a11y-fs-min);
+    letter-spacing: 1.5px;
   }
 
   .entertainment-wrap :deep(.ent-title) {
@@ -805,15 +805,15 @@ watch(
   }
 
   .entertainment-wrap :deep(.ent-sub) {
-    font-size: 11px;
+    font-size: var(--a11y-fs-sec);
     line-height: 1.35;
   }
 
   .entertainment-wrap :deep(.ent-btn) {
     min-width: 110px;
-    height: 34px;
+    height: var(--a11y-cta-h);
     padding: 0 14px;
-    font-size: 13px;
+    font-size: var(--a11y-fs-cta);
     border-radius: 9px;
   }
 

@@ -121,11 +121,11 @@ color:#fff;
 }
 
 .ent-kicker{
-font-size:10px;
-letter-spacing:4px;
+font-size:var(--a11y-fs-min);
+letter-spacing:3px;
 text-transform:uppercase;
-font-weight: 500;
-color:rgba(255,255,255,.7);
+font-weight: 600;
+color:rgba(255,255,255,.88);
 }
 
 .ent-title{
@@ -143,10 +143,10 @@ display:block;
 
 .ent-sub{
 margin:0;
-font-size:14px;
+font-size:var(--a11y-fs-body);
 line-height:1.45;
 max-width:420px;
-color:rgba(255,255,255,.85);
+color:rgba(255,255,255,.92);
 }
 
 .ent-actions{
@@ -157,20 +157,20 @@ margin-top:4px;
 }
 
 .ent-btn{
-height:36px;
-padding:0 16px;
+height:var(--a11y-cta-h);
+padding:0 18px;
 border-radius:9px;
 border:0;
 background:#ffffff;
 color:#02498b;
-font-size:14px;
-font-weight: 400;
+font-size:var(--a11y-fs-cta);
+font-weight: 600;
 cursor:pointer;
 }
 
 .ent-note{
-font-size:13px;
-color:rgba(255,255,255,.7);
+font-size:var(--a11y-fs-sec);
+color:rgba(255,255,255,.88);
 }
 
 /* imagen */
@@ -203,7 +203,7 @@ font-size:24px;
 }
 
 .ent-sub{
-font-size:13px;
+font-size:var(--a11y-fs-sec);
 }
 
 .ent-img{
@@ -227,8 +227,7 @@ gap:6px;
 }
 
 .ent-kicker{
-font-size:9px;
-letter-spacing:3px;
+letter-spacing:1.5px;
 }
 
 .ent-title{
@@ -236,13 +235,11 @@ font-size:18px;
 }
 
 .ent-sub{
-font-size:11px;
+font-size:var(--a11y-fs-sec);
 }
 
 .ent-btn{
-height:32px;
-padding:0 12px;
-font-size:12px;
+padding:0 14px;
 }
 
 .ent-note{

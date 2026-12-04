@@ -332,8 +332,8 @@ watch(
 .ml-bubble-label {
   width: 100%;
   text-align: center;
-  font-size: 12px;
-  line-height: 1.15;
+  font-size: var(--a11y-fs-min);
+  line-height: 1.2;
   font-weight: 600;
   color: #111;
   letter-spacing: -0.005em;
@@ -360,7 +360,7 @@ watch(
 .card {
   flex: 0 0 auto;
   width: 200px;
-  height: 268px;
+  height: 304px;
   border-radius: 12px;
   border: 1px solid rgba(0, 0, 0, 0.06);
   background: #fff;
@@ -394,11 +394,11 @@ watch(
   align-items: center;
 }
 .title {
-  font-size: 13px;
-  font-weight: 540;
+  font-size: var(--a11y-fs-sec);
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: rgba(17, 24, 39, 0.86);
+  color: #111827;
   display: -webkit-box;
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
@@ -429,11 +429,11 @@ watch(
   justify-content: space-between;
 }
 .desc {
-  font-size: 12.5px;
-  color: rgba(17, 24, 39, 0.6);
-  line-height: 1.4;
+  font-size: var(--a11y-fs-sec);
+  color: var(--a11y-gris);
+  line-height: 1.35;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -441,12 +441,13 @@ watch(
   display: inline-flex;
   align-items: center;
   width: fit-content;
-  padding: 7px 14px;
+  padding: 8px 16px;
   border-radius: 999px;
   background: rgba(20, 136, 209, 0.10);
-  color: rgb(var(--v-theme-primary));
-  font-weight: 540;
-  font-size: 12.5px;
+  color: #0b5c94;
+  font-weight: 600;
+  font-size: var(--a11y-fs-cta);
+  line-height: 1.2;
   letter-spacing: 0.01em;
   transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }

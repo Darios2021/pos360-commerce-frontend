@@ -335,10 +335,10 @@ function openCategory(c) {
 }
 .hc-name {
   padding: 0 12px;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.15;
-  color: rgba(0, 0, 0, 0.85);
+  font-size: var(--a11y-fs-body);
+  font-weight: 500;
+  line-height: 1.2;
+  color: #1a1a1a;
 
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -353,8 +353,8 @@ function openCategory(c) {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 40px;
-  height: 40px;
+  width: var(--a11y-toque);
+  height: var(--a11y-toque);
   border-radius: 999px;
 
   background: rgba(255, 255, 255, 0.88);
@@ -398,8 +398,8 @@ function openCategory(c) {
     gap: 6px;
   }
   .hc-title {
-    font-size: 14px;
-    font-weight: 400;
+    font-size: 16px;
+    font-weight: 500;
   }
 
   .hc-dots {
@@ -416,23 +416,23 @@ function openCategory(c) {
 
   .hc-grid {
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    gap: 8px;
 
-    /* ✅ fija: 3 filas * 104 + 2 gaps * 10 = 332 */
-    min-height: 332px;
+    /* ✅ fija: 3 filas * 122 + 2 gaps * 8 = 382 */
+    min-height: 382px;
     align-content: start;
   }
 
   .hc-item {
     grid-template-columns: 1fr;
-    grid-template-rows: 68px 1fr;
-    height: 104px;
+    grid-template-rows: 62px 1fr;
+    height: 122px;
     text-align: center;
   }
 
   .hc-img {
     width: 100%;
-    height: 68px;
+    height: 62px;
     border-right: 0;
     border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   }
@@ -442,14 +442,16 @@ function openCategory(c) {
   }
 
   .hc-name {
-    padding: 5px 6px 6px;
-    font-size: 10px;
-    font-weight: 500;
-    line-height: 1.05;
-    color: rgba(0, 0, 0, 0.72);
+    padding: 6px 2px 6px;
+    font-size: var(--a11y-fs-min);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: #1a1a1a;
 
+    /* hasta 3 renglones: con 13 px una palabra larga ("ESTRUCTURADO") se parte */
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
 
@@ -459,8 +461,8 @@ function openCategory(c) {
   }
 
   .hc-arrow {
-    width: 36px;
-    height: 36px;
+    width: var(--a11y-toque);
+    height: var(--a11y-toque);
   }
   .hc-arrow.left {
     left: -8px;
@@ -474,16 +476,9 @@ function openCategory(c) {
 }
 
 @media (max-width: 420px) {
-  .hc-name {
-    font-size: 9.5px;
-  }
   .hc-img-img {
     width: 46px;
     height: 46px;
-  }
-  .hc-arrow {
-    width: 34px;
-    height: 34px;
   }
 }
 </style>
