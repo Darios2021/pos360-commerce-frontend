@@ -1,41 +1,27 @@
 <!-- src/modules/shop/components/ShopPromoNavidad.vue
-     Modo navidad: carrusel "Promos navideñas", con marco rojo, franja de
-     bastón de caramelo y colgantes dorados, con los últimos productos
+     Modo navidad: carrusel "Promos navideñas" con los últimos productos
      cargados (catálogo público sin búsqueda: la API ordena por product_id
      descendente, o sea, lo más nuevo primero). Usa el mismo carrusel que el
-     resto de la home (ShopProductBlock). Solo se monta en modo navidad
-     (utils/navidad.js); si la consulta falla o no hay productos, no se muestra. -->
+     resto de la home (ShopProductBlock): las tarjetas y las flechas no cambian,
+     solo el marco. Diseño elegido por el usuario entre tres: fondo rojo
+     oscuro con nieve sutil, borde y título dorados y tres estrellas doradas.
+     El marco no recorta (sin overflow: hidden) para que las flechas queden
+     afuera, como en los demás carruseles.
+     Solo se monta en modo navidad (utils/navidad.js); si la consulta falla o
+     no hay productos, no se muestra. -->
 <template>
   <div v-if="items.length" class="xpn">
-    <!-- franja de bastón de caramelo -->
-    <div class="xpn-franja" aria-hidden="true"></div>
-
-    <!-- colgantes dorados en la esquina (ids con prefijo xpn-) -->
-    <svg class="xpn-colgantes" viewBox="0 0 120 70" aria-hidden="true" focusable="false">
+    <!-- estrellas doradas en la esquina -->
+    <svg class="xpn-estrellas" viewBox="0 0 90 40" aria-hidden="true" focusable="false">
       <defs>
-        <radialGradient id="xpn-oro" cx=".35" cy=".3" r=".8">
-          <stop offset="0" stop-color="#fff4b8" /><stop offset=".4" stop-color="#f2b705" /><stop offset="1" stop-color="#8a5a00" />
-        </radialGradient>
-        <linearGradient id="xpn-oroLin" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#fff4b8" /><stop offset=".5" stop-color="#f2b705" /><stop offset="1" stop-color="#8a5a00" />
+        <linearGradient id="xpn-oro" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff4b8" /><stop offset=".5" stop-color="#f2c14e" /><stop offset="1" stop-color="#a87400" />
         </linearGradient>
       </defs>
-      <g class="xpn-c xpn-c--1">
-        <line x1="18" y1="0" x2="18" y2="30" stroke="#c9a24a" stroke-width="1" />
-        <rect x="15" y="29" width="6" height="4" rx="1" fill="#c9a24a" />
-        <circle cx="18" cy="42" r="10" fill="url(#xpn-oro)" />
-        <ellipse cx="14.5" cy="38" rx="3" ry="2" fill="#fff" opacity=".7" />
-      </g>
-      <g class="xpn-c xpn-c--2">
-        <line x1="58" y1="0" x2="58" y2="16" stroke="#c9a24a" stroke-width="1" />
-        <path d="M58 16 L62.2 25.8 L72.6 26.1 L64.5 32.6 L67.3 42.8 L58 36.8 L48.7 42.8 L51.5 32.6 L43.4 26.1 L53.8 25.8 Z" fill="url(#xpn-oroLin)" />
-        <path d="M58 16 L58 30 L62.2 25.8 Z" fill="#fff6c8" opacity=".8" />
-      </g>
-      <g class="xpn-c xpn-c--3">
-        <line x1="96" y1="0" x2="96" y2="22" stroke="#c9a24a" stroke-width="1" />
-        <rect x="93" y="21" width="6" height="4" rx="1" fill="#c9a24a" />
-        <circle cx="96" cy="33" r="8" fill="url(#xpn-oro)" />
-        <ellipse cx="93" cy="30" rx="2.4" ry="1.6" fill="#fff" opacity=".7" />
+      <g fill="url(#xpn-oro)">
+        <path transform="translate(20 22) scale(1.1)" d="M0 -9 L2.6 -2.9 L8.6 -2.8 L4.3 1.4 L5.3 7.3 L0 4.3 L-5.3 7.3 L-4.3 1.4 L-8.6 -2.8 L-2.6 -2.9 Z" />
+        <path transform="translate(46 14) scale(.7)" d="M0 -9 L2.6 -2.9 L8.6 -2.8 L4.3 1.4 L5.3 7.3 L0 4.3 L-5.3 7.3 L-4.3 1.4 L-8.6 -2.8 L-2.6 -2.9 Z" />
+        <path transform="translate(70 26) scale(.85)" d="M0 -9 L2.6 -2.9 L8.6 -2.8 L4.3 1.4 L5.3 7.3 L0 4.3 L-5.3 7.3 L-4.3 1.4 L-8.6 -2.8 L-2.6 -2.9 Z" />
       </g>
     </svg>
 
@@ -69,20 +55,19 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-/* Marco navideño: borde rojo, franja de bastón de caramelo arriba, fondo
-   apenas rosado y colgantes dorados en la esquina. Los productos no cambian. */
+/* Rojo navidad oscuro con nieve sutil, borde y título dorados. */
 .xpn {
   position: relative;
-  border: 2px solid #d7262e;
   border-radius: 14px;
-  overflow: hidden;
-  background: linear-gradient(180deg, #fff1f1 0, #ffffff 110px);
-  box-shadow: 0 2px 10px rgba(167, 20, 27, 0.12);
-}
-
-.xpn-franja {
-  height: 8px;
-  background: repeating-linear-gradient(-45deg, #d7262e 0 10px, #ffffff 10px 20px);
+  border: 1px solid #c9a24a;
+  background-color: #8a0f18;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.22) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 70% 65%, rgba(255, 255, 255, 0.16) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 45% 85%, rgba(255, 255, 255, 0.12) 0 0.8px, transparent 1.3px),
+    radial-gradient(ellipse at 50% 0%, #b3141f 0%, rgba(138, 15, 24, 0) 70%);
+  background-size: 58px 58px, 41px 41px, 29px 29px, 100% 100%;
+  box-shadow: 0 4px 16px rgba(70, 4, 10, 0.25), inset 0 0 0 4px rgba(201, 162, 74, 0.18);
 }
 
 .xpn :deep(.spb) {
@@ -92,42 +77,46 @@ onMounted(async () => {
 }
 
 .xpn :deep(.spb-title) {
-  color: #b3141c;
+  color: #f3cf6b;
+  font-size: 21px;
   font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.xpn :deep(.spb-subtitle) {
+  color: #fdeceb;
 }
 
 .xpn :deep(.spb-icon--mdi) {
-  color: #d7262e;
+  color: #f3cf6b;
 }
 
-.xpn-colgantes {
+.xpn :deep(.spb-dot) {
+  background: rgba(243, 207, 107, 0.4);
+}
+
+.xpn :deep(.spb-dot.is-active) {
+  background: #f3cf6b;
+}
+
+.xpn-estrellas {
   position: absolute;
-  top: 8px;
-  right: 96px;
-  width: 120px;
-  height: 70px;
+  top: 10px;
+  right: 86px;
+  width: 90px;
+  height: 40px;
   pointer-events: none;
-  z-index: 2;
-}
-
-.xpn-c {
-  transform-box: view-box;
-  animation: xpn-vaiven 3.2s ease-in-out infinite alternate;
-}
-.xpn-c--1 { transform-origin: 18px 0; animation-delay: -0.6s; }
-.xpn-c--2 { transform-origin: 58px 0; animation-duration: 3.8s; }
-.xpn-c--3 { transform-origin: 96px 0; animation-delay: -1.4s; animation-duration: 2.9s; }
-
-@keyframes xpn-vaiven {
-  from { transform: rotate(-6deg); }
-  to   { transform: rotate(6deg); }
+  z-index: 1;
 }
 
 @media (max-width: 600px) {
-  .xpn-colgantes { right: 64px; width: 84px; height: 49px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .xpn-c { animation: none; }
+  .xpn :deep(.spb-title) {
+    font-size: 18px;
+  }
+  .xpn-estrellas {
+    right: 62px;
+    width: 66px;
+    height: 30px;
+  }
 }
 </style>
