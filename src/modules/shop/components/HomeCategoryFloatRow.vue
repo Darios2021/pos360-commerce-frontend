@@ -29,27 +29,27 @@
         <div v-else class="cards-wrap">
           <div ref="viewportEl" class="viewport" :style="viewportStyle">
             <div class="track" :style="trackStyle">
-              <!-- La tarjeta entera es el enlace (escala de PSJ): foto arriba,
-                   y abajo el nombre y "Ver productos", que se pintan del color
-                   principal al pasar el mouse. -->
-              <RouterLink
+              <button
                 v-for="c in featured"
                 :key="c.key"
                 class="card"
-                :to="destino(c)"
+                type="button"
+                @click.stop="go(c)"
+                :title="c.name"
               >
+                <div class="head">
+                  <div class="title">{{ c.name }}</div>
+                </div>
+
                 <div class="media">
-                  <img :src="c.img" alt="" @error="onImgError" loading="lazy" />
+                  <img :src="c.img" :alt="c.name" @error="onImgError" loading="lazy" />
                 </div>
 
                 <div class="body">
-                  <span class="title">{{ c.titulo }}</span>
-                  <span class="cta">
-                    Ver productos
-                    <v-icon size="22" aria-hidden="true">mdi-arrow-right</v-icon>
-                  </span>
+                  <div class="desc">Explorá subrubros y productos de {{ c.name }}.</div>
+                  <span class="cta">Ver productos</span>
                 </div>
-              </RouterLink>
+              </button>
             </div>
           </div>
 
@@ -139,16 +139,16 @@ const FIXED_ROUTE = {
    Featured
 ========================= */
 const featured = computed(() => [
-  { key: "parlantes", titulo: "Parlantes", name: "PARLANTES", shortLabel: "Parlantes", img: IMG_SUB.parlantes || FALLBACK },
-  { key: "auriculares", titulo: "Auriculares", name: "AURICULARES", shortLabel: "Auriculares", img: IMG_SUB.auriculares || FALLBACK },
-  { key: "microfonos", titulo: "Micrófonos", name: "MICRÓFONOS", shortLabel: "Micrófonos", img: IMG_SUB.microfonos || FALLBACK },
-  { key: "electro", titulo: "Electro", name: "ELECTRO", shortLabel: "Electro", img: IMG_SUB.electro || FALLBACK },
-  { key: "camaras", titulo: "Cámaras", name: "CÁMARAS", shortLabel: "Cámaras", img: IMG_SUB.camaras || FALLBACK },
-  { key: "telefonos", titulo: "Teléfonos", name: "TELÉFONOS", shortLabel: "Teléfonos", img: IMG_SUB.telefonos || FALLBACK },
-  { key: "led", titulo: "Iluminación LED", name: "ILUMINACIÓN LED", shortLabel: "LED", img: IMG_SUB.led || FALLBACK },
+  { key: "parlantes", name: "PARLANTES", shortLabel: "Parlantes", img: IMG_SUB.parlantes || FALLBACK },
+  { key: "auriculares", name: "AURICULARES", shortLabel: "Auriculares", img: IMG_SUB.auriculares || FALLBACK },
+  { key: "microfonos", name: "MICRÓFONOS", shortLabel: "Micrófonos", img: IMG_SUB.microfonos || FALLBACK },
+  { key: "electro", name: "ELECTRO", shortLabel: "Electro", img: IMG_SUB.electro || FALLBACK },
+  { key: "camaras", name: "CÁMARAS", shortLabel: "Cámaras", img: IMG_SUB.camaras || FALLBACK },
+  { key: "telefonos", name: "TELÉFONOS", shortLabel: "Teléfonos", img: IMG_SUB.telefonos || FALLBACK },
+  { key: "led", name: "ILUMINACIÓN LED", shortLabel: "LED", img: IMG_SUB.led || FALLBACK },
 ]);
 
-function destino(item) {
+function go(item) {
   const fixed = FIXED_ROUTE[item.key];
   const branch_id = String(route.query.branch_id || "3");
 
@@ -158,11 +158,10 @@ function destino(item) {
     ...(fixed.sub ? { sub: String(fixed.sub) } : {}),
   };
 
-  return { path: `/shop/c/${String(fixed.cat)}`, query };
-}
-
-function go(item) {
-  router.push(destino(item));
+  router.push({
+    path: `/shop/c/${String(fixed.cat)}`,
+    query,
+  });
 }
 
 function onImgError(e) {
@@ -199,7 +198,7 @@ function measure() {
   if (!vp) return;
 
   const w = window.innerWidth;
-  cardW.value = w <= 1200 ? 220 : 232;
+  cardW.value = w <= 1200 ? 194 : 200;
   gap.value = 16;
 
   const available = vp.parentElement?.clientWidth || vp.clientWidth || 1;
@@ -291,8 +290,7 @@ watch(
 
 .ml-bubble {
   flex: 0 0 auto;
-  width: 86px;
-  min-height: 48px;
+  width: 80px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -306,11 +304,6 @@ watch(
   transition: transform 0.12s ease;
 }
 .ml-bubble:active { transform: scale(0.94); }
-.ml-bubble:focus-visible {
-  outline: 3px solid rgb(var(--v-theme-primary));
-  outline-offset: 3px;
-  border-radius: 12px;
-}
 
 /* Anillo color brand del header + avatar interno */
 .ml-bubble-avatar {
@@ -339,13 +332,14 @@ watch(
 .ml-bubble-label {
   width: 100%;
   text-align: center;
-  font-size: 15px;
+  font-size: var(--a11y-fs-min);
   line-height: 1.2;
   font-weight: 600;
-  color: #16202e;
+  color: #111;
   letter-spacing: -0.005em;
-  hyphens: manual;
-  overflow-wrap: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* DESKTOP cards */
@@ -362,38 +356,60 @@ watch(
   transition: transform 180ms ease;
 }
 
-/* Card: escala de PSJ (tarjeta entera como enlace, borde azulado, sombra
-   suave; al pasar el mouse sube 3 px, toma un anillo del color principal y
-   la parte de texto se llena de ese color con el texto en blanco). */
+/* Card */
 .card {
   flex: 0 0 auto;
-  width: 232px;
+  width: 200px;
+  height: 304px;
   border-radius: 12px;
-  border: 1px solid #d5dde8;
+  border: 1px solid rgba(0, 0, 0, 0.06);
   background: #fff;
   display: flex;
   flex-direction: column;
   cursor: pointer;
+  padding: 0;
   overflow: hidden;
-  text-decoration: none;
-  color: #16202e;
-  box-shadow: 0 2px 8px rgba(16, 32, 46, 0.06);
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease, background 0.22s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
-/* shop.css subraya los enlaces del contenido al pasar el mouse: acá no */
-.card,
-.card:hover {
-  text-decoration: none !important;
+@media (hover: hover) {
+  .card:hover {
+    border-color: rgba(0, 0, 0, 0.10);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.10);
+    transform: translateY(-2px);
+  }
+  .card:hover .media img {
+    transform: scale(1.04);
+  }
+  .card:hover .cta {
+    background: rgb(var(--v-theme-primary));
+    color: #fff;
+  }
 }
-.card:focus-visible {
-  outline: 3px solid rgb(var(--v-theme-primary));
-  outline-offset: 3px;
+
+.head {
+  padding: 12px 14px 10px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.title {
+  font-size: var(--a11y-fs-sec);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #111827;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .media {
-  height: 156px;
-  background: #f4f6f9;
-  border-bottom: 1px solid #e3e8ef;
+  height: 130px;
+  background: #f7f7f8;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
   overflow: hidden;
 }
 .media img {
@@ -405,62 +421,45 @@ watch(
 }
 
 .body {
-  padding: 16px 18px 18px;
+  padding: 12px 14px 14px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   flex: 1;
-  background: #fff;
-  transition: background 0.22s ease, color 0.22s ease;
+  justify-content: space-between;
 }
-.title {
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  color: #16202e;
-  hyphens: manual;
-  transition: color 0.22s ease;
+.desc {
+  font-size: var(--a11y-fs-sec);
+  color: var(--a11y-gris);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .cta {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.2;
+  width: fit-content;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(20, 136, 209, 0.10);
   color: #0b5c94;
-  transition: color 0.22s ease;
+  font-weight: 600;
+  font-size: var(--a11y-fs-cta);
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
-
-@media (hover: hover) {
-  .card:hover {
-    transform: translateY(-3px);
-    border-color: rgb(var(--v-theme-primary));
-    box-shadow: 0 0 0 1px rgb(var(--v-theme-primary)), 0 12px 26px rgba(20, 136, 209, 0.16);
-  }
-  .card:hover .media img {
-    transform: scale(1.04);
-  }
-  .card:hover .body {
-    background: rgb(var(--v-theme-primary));
-  }
-  .card:hover .title,
-  .card:hover .cta {
-    color: #fff;
-  }
-}
-.card:active .body {
-  background: rgb(var(--v-theme-primary));
-}
-.card:active .title,
 .card:active .cta {
-  color: #fff;
+  transform: scale(0.97);
 }
 
+/* breakpoint medio: ajusta el ancho del card para mantener la grilla
+   coherente con el cardW que mide el script (194px ≤1200) */
 @media (max-width: 1200px) {
   .card {
-    width: 220px;
+    width: 194px;
   }
 }
 
@@ -471,8 +470,8 @@ watch(
   top: 50%;
   transform: translateY(-50%);
   z-index: 10;
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   border-radius: 999px;
   border: 0;
   background: #fff;
@@ -490,10 +489,6 @@ watch(
 .arrow:active {
   transform: translateY(-50%) scale(0.94);
 }
-.arrow:focus-visible {
-  outline: 3px solid rgb(var(--v-theme-primary));
-  outline-offset: 3px;
-}
 .arrow:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -501,27 +496,22 @@ watch(
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 .arrow.left {
-  left: -32px;
+  left: -28px;
 }
 .arrow.right {
-  right: -32px;
-}
-.arrow :deep(.v-icon) {
-  font-size: 34px !important;
-  width: 34px;
-  height: 34px;
+  right: -28px;
 }
 
 /* Dots */
 .dots {
   display: flex;
   justify-content: center;
-  gap: 8px;
-  padding-top: 14px;
+  gap: 6px;
+  padding-top: 10px;
 }
 .dot {
-  width: 10px;
-  height: 10px;
+  width: 6px;
+  height: 6px;
   background: #d0d0d0;
   border-radius: 999px;
 }
@@ -529,4 +519,9 @@ watch(
   background: #2968c8;
 }
 
+@media (max-width: 1200px) {
+  .card {
+    width: 190px;
+  }
+}
 </style>
