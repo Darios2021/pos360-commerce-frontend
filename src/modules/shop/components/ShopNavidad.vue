@@ -54,8 +54,8 @@ function hacerSprite(color) {
 
   // halo
   const halo = g.createRadialGradient(m, m, 0, m, m, m);
-  halo.addColorStop(0, hexA(color, 0.35));
-  halo.addColorStop(0.35, hexA(color, 0.1));
+  halo.addColorStop(0, hexA(color, 0.45));
+  halo.addColorStop(0.35, hexA(color, 0.14));
   halo.addColorStop(1, hexA(color, 0));
   g.fillStyle = halo;
   g.fillRect(0, 0, SPRITE, SPRITE);
@@ -130,7 +130,7 @@ function nueva(enCualquierAltura) {
   return {
     x: Math.random() * ancho,
     y: enCualquierAltura ? Math.random() * alto : -12,
-    t: 2.5 + Math.random() * 4,          // tamaño en px
+    t: 4 + Math.random() * 5.5,          // tamaño en px
     v: 8 + Math.random() * 12,           // caída, px por segundo
     fase: Math.random() * Math.PI * 2,   // titileo
     ritmo: 0.8 + Math.random() * 1.4,
@@ -180,7 +180,7 @@ function dibujar(dt, t) {
     if (p.x < -10) p.x = ancho + 10;
     if (p.x > ancho + 10) p.x = -10;
 
-    const brillo = 0.15 + 0.6 * Math.abs(Math.sin(p.fase + (t / 1000) * p.ritmo));
+    const brillo = 0.3 + 0.65 * Math.abs(Math.sin(p.fase + (t / 1000) * p.ritmo));
     const tam = p.t * (0.8 + 0.35 * brillo) * 2.2; // el sprite incluye el halo
     ctx.globalAlpha = brillo;
     ctx.save();
