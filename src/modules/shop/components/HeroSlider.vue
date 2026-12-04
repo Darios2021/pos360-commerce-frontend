@@ -684,7 +684,7 @@ watch(
   width: 12px;
   height: 12px;
   background: rgba(255, 255, 255, 0.75);
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25);
+  box-shadow: none; /* sin contorno oscuro (pedido del usuario) */
 }
 .ml-dot.active::before {
   width: 36px;
