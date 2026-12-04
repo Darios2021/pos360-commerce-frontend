@@ -102,6 +102,16 @@
           >
             Agregar "Promos navideñas" primero (hasta el 6 de enero)
           </button>
+          <!-- Diseño nuevo de los 4 banners de rubro (2026-12-04) -->
+          <button
+            v-if="hayRubrosViejos"
+            type="button"
+            class="m-lnk bp-lnk-navidad"
+            :disabled="guardando"
+            @click="pasarRubrosAlDisenoNuevo"
+          >
+            Pasar Electro, Teléfonos, Audio y Seguridad al diseño nuevo
+          </button>
         </section>
       </template>
     </template>
@@ -547,6 +557,35 @@ function slideNavidad() {
 }
 
 const tieneNavidad = computed(() => slides.value.some((s) => /promos-navidenas/.test(s.image_desktop)));
+
+/* Diseño nuevo (opción 1, panel partido) de los 4 banners de rubro. Se
+   reconoce cada slide por su imagen de escritorio anterior y se cambian solo
+   las imágenes y el texto alternativo: link, fechas y estado quedan. Las
+   imágenes anteriores siguen en storage-files por si hay que volver. */
+const RUBROS_NUEVOS = {
+  "1772940300994-b27df50809df4046": ["electro-hogar", "Electro hogar y smarthome: hasta 35% OFF los lunes"],
+  "1772940323537-24e8ab20edd1d7e2": ["telefonos", "Teléfonos y accesorios: hasta 35% OFF los miércoles"],
+  "1772940332137-90f5e1e086afaf92": ["audio", "Sistemas de audio y parlantes: hasta 35% OFF los martes"],
+  "1772940340936-8bab7563cfc89e28": ["seguridad", "Seguridad electrónica: hasta 45% OFF los sábados"],
+};
+const rubroDe = (s) => Object.keys(RUBROS_NUEVOS).find((k) => String(s.image_desktop || "").includes(k));
+const hayRubrosViejos = computed(() => slides.value.some((s) => rubroDe(s)));
+
+async function pasarRubrosAlDisenoNuevo() {
+  const base = `${window.location.origin}/shop/banners`;
+  const lista = slides.value.map((s) => {
+    const k = rubroDe(s);
+    if (!k) return s;
+    const [id, alt] = RUBROS_NUEVOS[k];
+    return {
+      ...s,
+      image_desktop: `${base}/rubro-${id}-desktop.webp`,
+      image_mobile: `${base}/rubro-${id}-mobile.webp`,
+      alt: s.alt || alt,
+    };
+  });
+  await guardarLista(lista);
+}
 
 async function agregarNavidad() {
   await guardarLista([slideNavidad(), ...slides.value]);
