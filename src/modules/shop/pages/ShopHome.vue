@@ -28,10 +28,11 @@
     <section class="content">
       <div class="after-hero-spacer"></div>
 
-      <!-- Modo navidad: súper bloque "Promos navideñas" con 4 sectores (reemplaza
-           al carrusel ShopPromoNavidad, pedido del usuario 2026-12-04) -->
+      <!-- Modo navidad: carrusel "Promos navideñas" (azul con nieve). El súper
+           bloque de 4 sectores (ShopNavidadCategorias) se probó y se descartó
+           el 2026-12-04: el usuario prefiere este. -->
       <div class="mb-6" v-if="navidad">
-        <ShopNavidadCategorias />
+        <ShopPromoNavidad />
       </div>
 
       <!-- Bloque "Oferta del día" + carrusel de Ofertas (estilo Mercado Libre).
@@ -220,7 +221,7 @@ import PromoBannerSeguridadElectronica from "@/modules/shop/components/PromoBann
 import PromoSliderSeguridad from "@/modules/shop/components/PromoSliderSeguridad.vue";
 import ShopRouteRestoreOverlay from "@/modules/shop/components/ShopRouteRestoreOverlay.vue";
 import ShopFooter from "@/modules/shop/components/ShopFooter.vue";
-import ShopNavidadCategorias from "@/modules/shop/components/ShopNavidadCategorias.vue";
+import ShopPromoNavidad from "@/modules/shop/components/ShopPromoNavidad.vue";
 import { navidadActiva } from "@/modules/shop/utils/navidad";
 import ShopShortsCarousel from "@/modules/shop/components/shop/ShopShortsCarousel.vue";
 
