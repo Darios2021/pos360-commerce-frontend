@@ -5,7 +5,7 @@
     <v-menu
       v-if="!isMobile"
       v-model="menu"
-      location="bottom"
+      location="bottom start"
       :close-on-content-click="false"
       offset="12"
       transition="fade-transition"
@@ -18,106 +18,46 @@
         </button>
       </template>
 
-      <v-card class="scm-card" elevation="16" rounded="xl">
-        <div class="scm-mega">
-          <!-- LEFT -->
-          <aside class="scm-left">
-            <div class="scm-left-head">
-              <div class="scm-left-kicker">Explorar</div>
-              <div class="scm-left-title">Categorías</div>
-            </div>
+      <!-- Rediseño 2026-12-04 (pedido del usuario: el anterior era poco intuitivo).
+           Todos los rubros a la vista, cada uno con sus subcategorías, sin depender
+           del hover; buscador arriba para filtrar. -->
+      <v-card class="scm-card scm-card--todo" elevation="16" rounded="xl">
+        <div class="scm-todo">
+          <header class="scm-top">
+            <h2 class="scm-top-title">Todas las categorías</h2>
+            <label class="scm-filtro">
+              <v-icon size="24" aria-hidden="true">mdi-magnify</v-icon>
+              <input
+                v-model="filtro"
+                type="search"
+                placeholder="Buscar una categoría"
+                aria-label="Buscar una categoría"
+              />
+            </label>
+          </header>
 
-            <div class="scm-left-list">
-              <button
-                v-for="c in parents"
-                :key="c.id"
-                class="scm-left-item"
-                :class="{ active: hoverParentId === Number(c.id) }"
-                type="button"
-                @mouseenter="hoverParentId = Number(c.id)"
-                @focus="hoverParentId = Number(c.id)"
-                @click="pickParent(c)"
-              >
-                <span class="scm-thumb scm-thumb--md">
-                  <v-icon size="18">{{ iconFor(c) }}</v-icon>
-                </span>
-
-                <span class="scm-left-text">{{ c.name }}</span>
-
-                <div class="scm-left-meta">
-                  <span
-                    v-if="(childrenByParent[c.id] || []).length"
-                    class="scm-left-badge"
-                  >
-                    {{ (childrenByParent[c.id] || []).length }}
-                  </span>
-
-                  <v-icon
-                    size="18"
-                    class="scm-left-chevron"
-                    v-if="(childrenByParent[c.id] || []).length"
-                  >
-                    mdi-chevron-right
-                  </v-icon>
-                </div>
+          <div class="scm-cols">
+            <section v-for="p in parentsFiltrados" :key="p.id" class="scm-rubro">
+              <button type="button" class="scm-rubro-tit" @click="pickParent(p)">
+                <span class="scm-rubro-ico"><v-icon size="22">{{ iconFor(p) }}</v-icon></span>
+                <span>{{ bonito(p.name) }}</span>
               </button>
-            </div>
-          </aside>
-
-          <!-- RIGHT -->
-          <section class="scm-right">
-            <div class="scm-right-head">
-              <div>
-                <div class="scm-right-kicker">Navegación</div>
-                <div class="scm-right-title">
-                  {{ hoverParent?.name || "Elegí una categoría" }}
-                </div>
-              </div>
-
-              <button
-                v-if="hoverParent"
-                type="button"
-                class="scm-seeall"
-                @click="pickParent(hoverParent)"
-              >
-                Ver todo
-                <v-icon size="16">mdi-arrow-right</v-icon>
-              </button>
-            </div>
-
-            <div v-if="groupedHoverChildren.length" class="scm-groups">
-              <div
-                v-for="g in groupedHoverChildren"
-                :key="g.key"
-                class="scm-group"
-              >
-                <div class="scm-group-title">{{ g.title }}</div>
-
-                <div class="scm-group-items">
+              <ul class="scm-rubro-subs">
+                <li v-for="sub in subsDe(p)" :key="sub.id">
                   <button
-                    v-for="s in g.items"
-                    :key="s.id"
                     type="button"
-                    class="scm-sub"
-                    @click="pickChild(s)"
-                    :title="s.name"
+                    class="scm-sub-lnk"
+                    @click="pickChild({ ...sub, category_id: sub.category_id || p.id })"
                   >
-                    <span class="scm-thumb scm-thumb--sm">
-                      <v-icon size="14">{{ iconFor(s, hoverParent) }}</v-icon>
-                    </span>
-                    <span class="scm-sub-text">{{ s.name }}</span>
+                    {{ bonito(sub.name) }}
                   </button>
-                </div>
-              </div>
-            </div>
-
-            <div v-else class="scm-empty">
-              <div class="scm-empty-box">
-                <v-icon size="18">mdi-shape-outline</v-icon>
-                <span>No hay subcategorías para este rubro.</span>
-              </div>
-            </div>
-          </section>
+                </li>
+              </ul>
+            </section>
+            <p v-if="!parentsFiltrados.length" class="scm-nada">
+              No hay categorías con "{{ filtro }}".
+            </p>
+          </div>
         </div>
       </v-card>
     </v-menu>
@@ -160,7 +100,7 @@
               <span class="scm-thumb scm-thumb--md">
                 <v-icon size="18">{{ iconFor(p) }}</v-icon>
               </span>
-              <span class="scm-acc-title">{{ p.name }}</span>
+              <span class="scm-acc-title">{{ bonito(p.name) }}</span>
               <span
                 v-if="(childrenByParent[p.id] || []).length"
                 class="scm-acc-badge"
@@ -189,7 +129,7 @@
                 <span class="scm-thumb scm-thumb--sm">
                   <v-icon size="14">{{ iconFor(c, p) }}</v-icon>
                 </span>
-                <span>{{ c.name }}</span>
+                <span>{{ bonito(c.name) }}</span>
               </button>
 
               <button
@@ -197,7 +137,7 @@
                 class="scm-acc-all"
                 @click="pickParentMobile(p)"
               >
-                Ver todo {{ p.name }}
+                Ver todo {{ bonito(p.name) }}
               </button>
 
               <div
@@ -265,6 +205,20 @@ function iconFor(c, parent = null) {
   const name = String(c?.name || "").toLowerCase();
   const parentName = String(parent?.name || "").toLowerCase();
   const text = `${name} ${parentName}`;
+
+  // Rubros que antes caían en el ícono genérico (2026-12-04).
+  if (/seguridad/.test(name)) return "mdi-shield-lock-outline";
+  if (/monitoreo|videovigil/.test(name)) return "mdi-cctv";
+  if (/automatiz|port[oó]n/.test(name)) return "mdi-gate";
+  if (/cable estruct|utp|patch/.test(name)) return "mdi-ethernet-cable";
+  if (/cableado/.test(name)) return "mdi-cable-data";
+  if (/central tel/.test(name)) return "mdi-phone-classic";
+  if (/comunicaci|handy/.test(name)) return "mdi-radio-handheld";
+  if (/entreten/.test(name)) return "mdi-gamepad-variant";
+  if (/ferreter/.test(name)) return "mdi-tools";
+  if (/telefon/.test(name)) return "mdi-phone";
+  if (/informat/.test(name)) return "mdi-desktop-classic";
+  if (/varios/.test(name)) return "mdi-dots-grid";
 
   if (/(audio|auricul|parlant|sonido|altavoz)/.test(text)) return "mdi-headphones";
   if (/(celu|tel[eé]fono|smartphone|m[oó]vil)/.test(text)) return "mdi-cellphone";
@@ -428,6 +382,51 @@ onMounted(async () => {
   hoverParentId.value = parents.value.length ? Number(parents.value[0].id) : null;
   openParentId.value = null;
 });
+
+/* ---- Menú de escritorio con todo a la vista ---- */
+const filtro = ref("");
+const sinTildes = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+const subsOrdenadas = (p) =>
+  (childrenByParent.value[p.id] || []).slice().sort((a, b) =>
+    String(a.name || "").localeCompare(String(b.name || ""), "es")
+  );
+
+function subsDe(p) {
+  const q = sinTildes(filtro.value).trim();
+  const todas = subsOrdenadas(p);
+  if (!q || sinTildes(p.name).includes(q)) return todas;
+  return todas.filter((x) => sinTildes(x.name).includes(q));
+}
+
+const parentsFiltrados = computed(() => {
+  const q = sinTildes(filtro.value).trim();
+  if (!q) return parents.value;
+  return parents.value.filter(
+    (p) => sinTildes(p.name).includes(q) || subsOrdenadas(p).some((x) => sinTildes(x.name).includes(q))
+  );
+});
+
+watch(menu, (v) => { if (!v) filtro.value = ""; });
+
+/* Los nombres llegan en mayúsculas y sin tildes: se muestran en minúscula,
+   con mayúscula inicial, tildes y siglas en su lugar. */
+const TILDES = {
+  computacion: "computación", automatizacion: "automatización", comunicacion: "comunicación",
+  energia: "energía", iluminacion: "iluminación", informatica: "informática", telefonia: "telefonía",
+  telefonica: "telefónica", electronica: "electrónica", microfonos: "micrófonos", megafono: "megáfono",
+  camaras: "cámaras", analogos: "análogos", inalambrico: "inalámbrico", instalacion: "instalación",
+  telefono: "teléfono", automovil: "automóvil", baterias: "baterías", laminas: "láminas",
+  ferreterias: "ferreterías", movil: "móvil", porton: "portón", basico: "básico",
+};
+const SIGLAS = new Set(["ip", "tv", "usb", "led", "utp", "fm", "pc"]);
+
+function bonito(nombre) {
+  const s = String(nombre || "").toLowerCase().replace(/[a-zñáéíóú]+/g, (w) =>
+    SIGLAS.has(w) ? w.toUpperCase() : TILDES[w] || w
+  );
+  return s.replace(/(^|\/\s*)([a-zñáéíóú])/g, (m, a, b) => a + b.toUpperCase());
+}
 </script>
 
 <style scoped>
@@ -1051,4 +1050,49 @@ onMounted(async () => {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==== Menú de escritorio: todo a la vista (2026-12-04) ==== */
+.scm-card--todo {
+  width: min(1280px, calc(100vw - 48px));
+  max-height: calc(100vh - 170px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.scm-todo { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.scm-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 22px 32px; border-bottom: 1px solid rgba(15, 30, 50, 0.1);
+}
+.scm-top-title { margin: 0; font-size: 26px; font-weight: 700; color: #16202e; }
+.scm-filtro {
+  display: flex; align-items: center; gap: 10px; width: 380px; height: 52px; padding: 0 16px;
+  border: 1px solid #c8d2de; border-radius: 10px; background: #fff; color: #4a4f57;
+}
+.scm-filtro:focus-within { border-color: #0f6fae; box-shadow: 0 0 0 3px rgba(15, 111, 174, 0.2); }
+.scm-filtro input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 18px; color: #16202e; background: transparent; }
+.scm-cols {
+  overflow-y: auto; padding: 24px 32px 28px;
+  column-count: 4; column-gap: 32px;
+}
+@media (max-width: 1199px) { .scm-cols { column-count: 3; } }
+.scm-rubro { break-inside: avoid; margin-bottom: 22px; }
+.scm-rubro-tit {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 4px 8px 4px 4px;
+  border: 0; border-radius: 10px; background: transparent; cursor: pointer; text-align: left;
+  font-size: 18px; font-weight: 700; color: #16202e;
+}
+.scm-rubro-ico {
+  flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px;
+  background: rgba(20, 136, 209, 0.12); color: #0f6fae;
+}
+.scm-rubro-tit:hover { background: rgba(20, 136, 209, 0.08); color: #0f6fae; }
+.scm-rubro-subs { list-style: none; margin: 2px 0 0; padding: 0 0 0 52px; }
+.scm-sub-lnk {
+  display: flex; align-items: center; width: 100%; min-height: 44px; padding: 8px; line-height: 1.3; border: 0; border-radius: 8px;
+  background: transparent; cursor: pointer; text-align: left; font-size: 17px; color: #3b4350;
+}
+.scm-sub-lnk:hover { color: #0f6fae; text-decoration: underline; text-underline-offset: 3px; }
+.scm-rubro-tit:focus-visible, .scm-sub-lnk:focus-visible { outline: 3px solid #0f6fae; outline-offset: 2px; }
+.scm-nada { font-size: 18px; color: #4a4f57; }
 </style>
