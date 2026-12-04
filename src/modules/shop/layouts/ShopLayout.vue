@@ -29,6 +29,8 @@
 
         <!-- Modo navidad: adornos flotantes en los márgenes (1/12 al 6/1) -->
         <ShopNavidadFlotantes v-if="navidad" />
+        <!-- Papá Noel en la esquina cuando se baja en la home -->
+        <ShopNoelEsquina v-if="navidad" />
       </v-layout>
     </v-theme-provider>
   </div>
@@ -43,6 +45,7 @@ import ShopBottomNav from "@/modules/shop/components/ShopBottomNav.vue";
 import ShopRouteRestoreOverlay from "@/modules/shop/components/ShopRouteRestoreOverlay.vue";
 import ShopCompleteProfileDialog from "@/modules/shop/components/auth/ShopCompleteProfileDialog.vue";
 import ShopNavidadFlotantes from "@/modules/shop/components/ShopNavidadFlotantes.vue";
+import ShopNoelEsquina from "@/modules/shop/components/ShopNoelEsquina.vue";
 import { navidadActiva } from "@/modules/shop/utils/navidad";
 import { routeOverlayActive } from "@/modules/shop/service/routeOverlay.state";
 import { useShopAuthStore } from "@/modules/shop/service/shopAuth.store";

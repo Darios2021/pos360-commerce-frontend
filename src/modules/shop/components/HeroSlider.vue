@@ -76,6 +76,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from "vue";
 import { useRouter } from "vue-router";
 import { useDisplay } from "vuetify";
+import { navidadActiva } from "@/modules/shop/utils/navidad";
+import bannerNavidadDesktop from "@/modules/shop/assets/navidad/banner-promos-desktop.webp";
+import bannerNavidadMobile from "@/modules/shop/assets/navidad/banner-promos-mobile.webp";
 
 const router = useRouter();
 
@@ -184,8 +187,29 @@ function getSlideImage(slide) {
   return xs.value ? mobile || base : base;
 }
 
-/* ✅ Fuente de slides: Mobile(XS)=4 fijos | Desktop=4 fijos */
-const slidesSafe = computed(() => (xs.value ? MOBILE_ONLY_SLIDES : DESKTOP_ONLY_SLIDES));
+/* Modo navidad: "Promos navideñas" va primero (1920x600 y 1080x900, productos
+   reales de la tienda recortados; fuente en
+   ~/Documentos/Productos/2026/navidad-sanjuantecnologia-2026-12-03/editables/).
+   Sale solo con el modo navidad (utils/navidad.js: 1/12 al 6/1). Cuando se
+   publique el banner administrable, este slide pasa a cargarse desde ahí. */
+const SLIDE_NAVIDAD = {
+  image: bannerNavidadDesktop,
+  imageMobile: bannerNavidadMobile,
+  title: "Promos navideñas: regalos en tecnología con descuento",
+  noText: true,
+  noOverlay: true,
+  action: { type: "shop" },
+};
+const conNavidad = ref(false);
+onMounted(() => {
+  conNavidad.value = navidadActiva();
+});
+
+/* ✅ Fuente de slides: Mobile(XS)=4 fijos | Desktop=4 fijos (+ navidad primero) */
+const slidesSafe = computed(() => {
+  const base = xs.value ? MOBILE_ONLY_SLIDES : DESKTOP_ONLY_SLIDES;
+  return conNavidad.value ? [SLIDE_NAVIDAD, ...base] : base;
+});
 
 const idx = ref(0);
 
