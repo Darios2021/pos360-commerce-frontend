@@ -950,10 +950,10 @@ watch(
 
 .prodTitle{
   font-weight: 500;
-  font-size:11px;
+  font-size:var(--a11y-fs-sec);
   letter-spacing:.2px;
   text-transform:uppercase;
-  line-height:1.15;
+  line-height:1.25;
   color:#111;
   display:-webkit-box;
   -webkit-line-clamp:2;
@@ -970,19 +970,19 @@ watch(
 }
 
 .prodPrice{
-  font-size:14px;
-  font-weight: 500;
+  font-size:18px;
+  font-weight: 700;
 }
 
 .prodOff{
-  font-size:10px;
-  font-weight: 500;
-  color:#00a650;
+  font-size:var(--a11y-fs-min);
+  font-weight: 700;
+  color:var(--a11y-verde);
 }
 
 .prodOld{
-  font-size:10px;
-  opacity:.6;
+  font-size:var(--a11y-fs-min);
+  color:var(--a11y-gris);
   text-decoration:line-through;
 }
 
@@ -999,9 +999,10 @@ watch(
   width:100%;
   border:none;
   border-radius:12px;
-  padding:7px 8px;
-  font-weight: 500;
-  font-size:11px;
+  min-height:var(--a11y-cta-h);
+  padding:8px 10px;
+  font-weight: 600;
+  font-size:var(--a11y-fs-cta);
   cursor:pointer;
   color:#fff;
   background:#02498b;
@@ -1018,9 +1019,10 @@ watch(
   width:100%;
   border:1px solid rgba(0,0,0,.15);
   border-radius:12px;
-  padding:7px 8px;
-  font-weight: 500;
-  font-size:11px;
+  min-height:var(--a11y-cta-h);
+  padding:8px 10px;
+  font-weight: 600;
+  font-size:var(--a11y-fs-cta);
   cursor:pointer;
   color:#222;
   background:#f5f5f5;
@@ -1084,18 +1086,9 @@ watch(
     border-radius:13px;
   }
 
-  .prodTitle{
-    font-size:10.5px;
-    line-height:1.14;
-  }
-
+  /* En el teléfono se mantienen los pisos de la escala de lectura. */
   .prodPrice{
-    font-size:13px;
-  }
-
-  .prodOff,
-  .prodOld{
-    font-size:9.5px;
+    font-size:17px;
   }
 
   .prodCtas{
@@ -1105,15 +1098,13 @@ watch(
 
   .ctaBuy,
   .ctaCart{
-    font-size:10.5px;
-    padding:7px 8px;
     border-radius:11px;
   }
 
   .shc-nav{
-    width:38px !important;
-    height:38px !important;
-    min-width:38px !important;
+    width:var(--a11y-toque) !important;
+    height:var(--a11y-toque) !important;
+    min-width:var(--a11y-toque) !important;
     top:calc(var(--shc-vh,427px)/2);
   }
 
@@ -1144,9 +1135,9 @@ watch(
   }
 
   .shc-nav{
-    width:36px !important;
-    height:36px !important;
-    min-width:36px !important;
+    width:var(--a11y-toque) !important;
+    height:var(--a11y-toque) !important;
+    min-width:var(--a11y-toque) !important;
   }
 
   .shc-nav-left{

@@ -369,7 +369,7 @@ function openProduct(e) {
   display: inline-flex; align-items: center; gap: 3px;
   background: #7c3aed;
   color: #fff;
-  font-size: 10.5px;
+  font-size: var(--a11y-fs-min);
   font-weight: 700;
   letter-spacing: 0.5px;
   padding: 5px 11px;
@@ -380,9 +380,9 @@ function openProduct(e) {
 
 /* badge PROMO — naranja pill */
 .mlx-promo-badge {
-  background: #ff5722;
+  background: var(--a11y-naranja);
   color: #fff;
-  font-size: 10.5px;
+  font-size: var(--a11y-fs-min);
   font-weight: 700;
   letter-spacing: 0.7px;
   padding: 5px 12px;
@@ -392,9 +392,9 @@ function openProduct(e) {
 
 /* badge DESCUENTO — verde pill estilo Seguridad Electrónica */
 .mlx-discount-badge {
-  background: #00a650;
+  background: var(--a11y-verde);
   color: #fff;
-  font-size: 10.5px;
+  font-size: var(--a11y-fs-min);
   font-weight: 700;
   letter-spacing: 0.06em;
   padding: 5px 12px;
@@ -411,11 +411,11 @@ function openProduct(e) {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 10px;
-  font-weight: 500;
+  font-size: var(--a11y-fs-min);
+  font-weight: 600;
   letter-spacing: 0.1px;
   color: #fff;
-  background: linear-gradient(135deg, #ff5722 0%, #ff9100 100%);
+  background: var(--a11y-naranja);
   border-radius: 999px;
   padding: 3px 8px;
   line-height: 1.1;
@@ -433,8 +433,8 @@ function openProduct(e) {
   top: 8px;
   right: 8px;
   z-index: 2;
-  width: 36px;
-  height: 36px;
+  width: var(--a11y-toque);
+  height: var(--a11y-toque);
   border-radius: 50%;
   border: 1px solid rgba(0, 0, 0, 0.06);
   background: #fff;
@@ -497,8 +497,8 @@ function openProduct(e) {
   height: 100%;
   display: grid;
   place-items: center;
-  font-size: 12px;
-  opacity: .55;
+  font-size: var(--a11y-fs-sec);
+  color: var(--a11y-gris);
 }
 
 /* body — orden: precio arriba, título abajo (estilo Seguridad Electrónica)
@@ -519,9 +519,9 @@ function openProduct(e) {
 /* title — UPPERCASE FINO (peso 400) */
 .mlx-title {
   margin-top: 10px;
-  font-size: 12.5px;
+  font-size: var(--a11y-fs-body);
   line-height: 1.3;
-  font-weight: 400;
+  font-weight: 500;
   color: #1a1a1a;
   letter-spacing: 0.015em;
   text-transform: uppercase;
@@ -536,9 +536,9 @@ function openProduct(e) {
 
 /* Categoría — primera línea */
 .mlx-cat {
-  font-size: 10px;
-  line-height: 1.2;
-  color: rgba(0, 0, 0, 0.55);
+  font-size: var(--a11y-fs-min);
+  line-height: 1.25;
+  color: var(--a11y-gris);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -549,9 +549,9 @@ function openProduct(e) {
 
 /* Subcategoría — segunda línea, más tenue */
 .mlx-sub {
-  font-size: 10px;
-  line-height: 1.2;
-  color: rgba(0, 0, 0, 0.4);
+  font-size: var(--a11y-fs-min);
+  line-height: 1.25;
+  color: var(--a11y-gris);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -575,12 +575,13 @@ function openProduct(e) {
 .mlx-price-row {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 2px 8px;
   min-width: 0;
+  flex-wrap: wrap;
 }
 
 .mlx-price {
-  font-size: clamp(15px, 1.3vw, 20px);
+  font-size: clamp(19px, 1.5vw, 22px);
   font-weight: 700;
   letter-spacing: -0.025em;
   color: #1a1a1a;
@@ -590,26 +591,26 @@ function openProduct(e) {
   min-width: 0;
   overflow: hidden;
 }
-.mlx-price.is-promo { color: #ff5722; }
+.mlx-price.is-promo { color: var(--a11y-naranja); }
 
 /* % OFF — verde sin fondo, solo texto bold (estilo SE) */
 .mlx-off {
   display: inline-flex;
   align-items: center;
-  font-size: 11px;
+  font-size: var(--a11y-fs-sec);
   font-weight: 700;
   line-height: 1;
-  color: #00a650;
+  color: var(--a11y-verde);
   white-space: nowrap;
   letter-spacing: 0;
   flex-shrink: 0;
 }
-.mlx-off.is-promo { color: #ff5722; }
+.mlx-off.is-promo { color: var(--a11y-naranja); }
 
 /* old price — debajo del precio actual, tachado, gris */
 .mlx-old {
-  font-size: 12px;
-  color: rgba(0, 0, 0, 0.42);
+  font-size: var(--a11y-fs-sec);
+  color: var(--a11y-gris);
   text-decoration: line-through;
   min-height: 1.1em;
   font-weight: 500;
@@ -628,7 +629,7 @@ function openProduct(e) {
   background: color-mix(in srgb, rgb(var(--v-theme-primary)) 8%, #ffffff);
   border-left: 3px solid rgb(var(--v-theme-primary));
   color: rgb(var(--v-theme-primary));
-  font-size: 12px;
+  font-size: var(--a11y-fs-sec);
   line-height: 1.3;
   font-weight: 600;
 }
@@ -642,28 +643,27 @@ function openProduct(e) {
   overflow: hidden;
 }
 .mlx-installments {
-  font-size: 12px;
-  color: #00a650;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: var(--a11y-fs-sec);
+  color: var(--a11y-verde);
+  line-height: 1.3;
+  /* Baja de renglón en vez de cortar el monto con "...". */
+  white-space: normal;
   font-weight: 400;
 }
 .mlx-installments b {
   font-weight: 700;
-  color: #00a650;
+  color: var(--a11y-verde);
 }
 /* Variante "soft": cuando no es el descuento real, sino "hasta X cuotas" */
 .mlx-installments--soft {
-  color: rgba(0, 0, 0, 0.5);
+  color: var(--a11y-gris);
   font-weight: 400;
 }
 
 /* shipping — "Envío gratis" verde bold + FULL pill verde */
 .mlx-ship {
-  font-size: 12px;
-  color: #00a650;
+  font-size: var(--a11y-fs-sec);
+  color: var(--a11y-verde);
   line-height: 1.2;
   display: flex;
   align-items: center;
@@ -682,11 +682,11 @@ function openProduct(e) {
 .mlx-ship-full {
   display: inline-flex;
   align-items: center;
-  background: #00a650;
+  background: var(--a11y-verde);
   color: #fff;
   font-weight: 700;
   letter-spacing: 0.04em;
-  font-size: 10.5px;
+  font-size: var(--a11y-fs-min);
   padding: 2px 7px;
   border-radius: 4px;
   text-transform: uppercase;

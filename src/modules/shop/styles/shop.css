@@ -20,6 +20,20 @@
   /* blanco sobre primary/secondary */
   --v-theme-on-primary: 255 255 255;
   --v-theme-on-secondary: 255 255 255;
+
+  /* ── Escala de lectura (accesibilidad, 2026-12-03) ──────────────────
+     Pisos para que la tienda se lea bien a cualquier edad. Los
+     componentes usan estas variables en lugar de px sueltos.
+     Contraste: texto normal >= 4,5:1 sobre blanco. */
+  --a11y-fs-min: 13px;    /* sellos, rubros, notas al pie */
+  --a11y-fs-sec: 14px;    /* precio tachado, cuotas, envío, enlaces */
+  --a11y-fs-body: 15px;   /* títulos de tarjeta, texto corrido */
+  --a11y-fs-cta: 15px;    /* texto de botones */
+  --a11y-cta-h: 44px;     /* alto mínimo de botón */
+  --a11y-toque: 44px;     /* área mínima de toque */
+  --a11y-verde: #00803c;  /* verde de descuento y cuotas (5,1:1); el #00a650 daba 3,2:1 */
+  --a11y-naranja: #c2410c;/* naranja de promo (5,2:1); el #ff5722 daba 3,2:1 */
+  --a11y-gris: #5f6368;   /* texto secundario (6,1:1) */
 }
 
 /* ================================
