@@ -3,8 +3,8 @@
      cargados (catálogo público sin búsqueda: la API ordena por product_id
      descendente, o sea, lo más nuevo primero). Usa el mismo carrusel que el
      resto de la home (ShopProductBlock): las tarjetas y las flechas no cambian,
-     solo el marco. Diseño elegido por el usuario entre tres: fondo rojo
-     oscuro con nieve sutil, textos, borde y tres estrellas en blanco.
+     solo el marco. Diseño vigente (2026-12-04): "d", noche azul con estrellas
+     y nieve que cae; el rojo anterior queda sin uso.
      El marco no recorta (sin overflow: hidden) para que las flechas queden
      afuera, como en los demás carruseles.
      Solo se monta en modo navidad (utils/navidad.js); si la consulta falla o
@@ -36,10 +36,9 @@
       <!-- D: noche con estrellas y nieve al pie -->
       <template v-else-if="variante === 'd'">
         <span class="xpd-cielo"></span>
-        <svg class="xpd-nieve" viewBox="0 0 1200 90" preserveAspectRatio="none">
-          <path d="M0 50 C120 20 220 60 340 40 S560 10 700 38 S940 64 1060 34 S1160 30 1200 40 V90 H0Z" fill="#ffffff" />
-          <path d="M0 66 C160 46 300 76 460 60 S760 40 900 62 S1120 70 1200 58 V90 H0Z" fill="#e3eef8" />
-        </svg>
+        <!-- nieve que cae, todo sobre azul (pedido del usuario: sin franja blanca) -->
+        <span class="xpd-copos xpd-copos--1"></span>
+        <span class="xpd-copos xpd-copos--2"></span>
       </template>
     </div>
 
@@ -77,7 +76,9 @@ const CANTIDAD = 12;
 const route = useRoute();
 const variante = computed(() => {
   const v = String(route.query.navidad || "").toLowerCase();
-  return ["a", "b", "c", "d"].includes(v) ? v : "";
+  // "d" (noche azul con nieve) es el diseño elegido por el usuario el 2026-12-04;
+  // a, b y c quedan para comparar con ?navidad=.
+  return ["a", "b", "c", "d"].includes(v) ? v : "d";
 });
 const LUCES = ["#e53935", "#f5b301", "#2e9d5b", "#1488d1", "#e53935", "#f5b301", "#2e9d5b", "#1488d1"];
 const items = ref([]);
@@ -206,14 +207,22 @@ onMounted(async () => {
     radial-gradient(circle at 12% 20%, #fff 0 1.2px, transparent 2px), radial-gradient(circle at 34% 8%, #fff 0 1px, transparent 1.6px),
     radial-gradient(circle at 58% 16%, #fff 0 1.4px, transparent 2.2px), radial-gradient(circle at 82% 10%, #fff 0 1px, transparent 1.6px),
     radial-gradient(circle at 70% 26%, rgba(255,255,255,.7) 0 1px, transparent 1.6px), radial-gradient(circle at 24% 30%, rgba(255,255,255,.6) 0 1px, transparent 1.6px); }
-.xpd-nieve { position: absolute; left: 0; bottom: 0; width: 100%; height: 90px; }
+.xpd-copos { position: absolute; inset: -200px 0 0 0;
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(255,255,255,.9) 0 2px, transparent 2.6px),
+    radial-gradient(circle at 40% 60%, rgba(255,255,255,.7) 0 1.6px, transparent 2.2px),
+    radial-gradient(circle at 75% 35%, rgba(255,255,255,.8) 0 2.2px, transparent 2.8px),
+    radial-gradient(circle at 60% 85%, rgba(255,255,255,.6) 0 1.4px, transparent 2px);
+  background-size: 120px 140px; animation: xpd-cae 14s linear infinite; }
+.xpd-copos--2 { background-size: 190px 140px; opacity: .55; animation-duration: 22s; filter: blur(.6px); }
+@keyframes xpd-cae { from { transform: translateY(0); } to { transform: translateY(140px); } }
 .xpn--d :deep(.spb-title) { color: #fff; font-size: 24px; }
 .xpn--d :deep(.spb-subtitle) { color: #f0cf7a; }
 .xpn--d :deep(.spb-icon--mdi) { color: #f0cf7a; }
 .xpn--d :deep(.spb-dot) { background: rgba(255,255,255,.4); }
 .xpn--d :deep(.spb-dot.is-active) { background: #f0cf7a; }
 
-@media (prefers-reduced-motion: reduce) { .xpb-luz { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .xpb-luz, .xpd-copos { animation: none; } }
 
 @media (max-width: 600px) {
   .xpa-cinta-v { left: 30px; width: 22px; }
@@ -224,7 +233,6 @@ onMounted(async () => {
   .xpn--b :deep(.spb-head) { padding-top: 34px; }
   .xpn--b :deep(.spb-title), .xpn--c :deep(.spb-title) { font-size: 21px; }
   .xpc-etiqueta { right: 14px; top: -10px; min-width: 70px; font-size: 12px; padding: 14px 10px 8px; }
-  .xpd-nieve { height: 60px; }
   .xpn--d .xpn-estrellas { display: none; }
 }
 </style>
