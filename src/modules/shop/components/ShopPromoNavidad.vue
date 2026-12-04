@@ -35,7 +35,6 @@
       </template>
       <!-- D: noche con estrellas y nieve al pie -->
       <template v-else-if="variante === 'd'">
-        <span class="xpd-cielo"></span>
         <!-- nieve que cae, todo sobre azul (pedido del usuario: sin franja blanca) -->
         <span class="xpd-copos xpd-copos--1"></span>
         <span class="xpd-copos xpd-copos--2"></span>
@@ -43,7 +42,7 @@
     </div>
 
     <!-- estrellas blancas en la esquina -->
-    <svg v-if="!variante || variante === 'd'" class="xpn-estrellas" viewBox="0 0 90 40" aria-hidden="true" focusable="false">
+    <svg v-if="!variante" class="xpn-estrellas" viewBox="0 0 90 40" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="xpn-blanca" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stop-color="#ffffff" /><stop offset=".6" stop-color="#ffffff" /><stop offset="1" stop-color="#e6e9ee" />
