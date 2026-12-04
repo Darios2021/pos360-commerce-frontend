@@ -672,5 +672,25 @@ watch(
   .ml-mlarrow :deep(.v-icon) {
     font-size: 28px !important;
   }
+  /* Teléfono (pedido del usuario): los puntos van debajo de la foto, con
+     aire, para no tapar los logos de pago del banner. */
+  .ml-dots {
+    position: static;
+    padding: 6px 0 2px;
+  }
+  .ml-dot {
+    width: 32px;
+    height: 32px;
+  }
+  .ml-dot::before {
+    width: 10px;
+    height: 10px;
+    background: #b9c3cf;
+    box-shadow: none;
+  }
+  .ml-dot.active::before {
+    width: 28px;
+    background: rgb(var(--v-theme-primary));
+  }
 }
 </style>

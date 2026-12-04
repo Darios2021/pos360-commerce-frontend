@@ -113,10 +113,9 @@ onMounted(async () => {
   .xpn :deep(.spb-title) {
     font-size: 18px;
   }
+  /* En el teléfono las estrellas chocaban con los puntos del carrusel. */
   .xpn-estrellas {
-    right: 62px;
-    width: 66px;
-    height: 30px;
+    display: none;
   }
 }
 </style>

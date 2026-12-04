@@ -57,7 +57,11 @@ function header() {
 function buscarHero(t) {
   // Cambia con la ruta: se vuelve a buscar cada segundo.
   if (!hero || !hero.isConnected || t - ultimaBusqueda > 1000) {
-    hero = document.querySelector(".scope-shop .ml-hero");
+    // El área de la imagen (.ml-window): en el teléfono los puntos del banner
+    // van debajo, fuera de la zona, y Papá Noel se recorta en el borde de la foto.
+    hero =
+      document.querySelector(".scope-shop .ml-hero .ml-window") ||
+      document.querySelector(".scope-shop .ml-hero");
     ultimaBusqueda = t;
   }
   return hero;

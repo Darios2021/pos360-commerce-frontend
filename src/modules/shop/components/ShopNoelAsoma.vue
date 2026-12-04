@@ -37,8 +37,14 @@ import animacion from "@/modules/shop/assets/navidad/papa-noel-saluda.webp";
 // Safari dice que reproduce WebM VP9 pero sin el canal alfa: ahí va el WebP.
 const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
 const esSafari = /safari/i.test(ua) && !/chrome|chromium|crios|android|edg/i.test(ua);
+// En iPhone y iPad todos los navegadores son WebKit (también Chrome, CriOS):
+// ninguno muestra el alfa del VP9 y el video sale con fondo oscuro.
+const esIOS =
+  /iphone|ipad|ipod/i.test(ua) ||
+  (typeof navigator !== "undefined" && navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const conVideo =
   !esSafari &&
+  !esIOS &&
   typeof document !== "undefined" &&
   !!document.createElement("video").canPlayType?.('video/webm; codecs="vp9"');
 
