@@ -111,12 +111,16 @@ function goBack() {
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 6px;
-  font-size: 13px;
+  font-size: var(--a11y-fs-sec);
   line-height: 1.5;
   padding: 4px 0 8px;
 }
 
+/* Zona táctil de 44 px con padding y margen negativo: el renglón no crece. */
 .bc-link {
+  display: inline-block;
+  padding: 12px 6px;
+  margin: -12px -6px;
   color: rgb(var(--v-theme-primary));
   text-decoration: none;
   font-weight: 400;
@@ -140,15 +144,16 @@ function goBack() {
 }
 
 .bc-pipe {
-  color: rgba(0, 0, 0, 0.28);
+  color: var(--a11y-gris);
   margin: 0 4px;
   user-select: none;
 }
 
 .bc-sep {
-  color: rgba(0, 0, 0, 0.45);
+  color: var(--a11y-gris);
   margin: 0 2px;
-  font-size: 14px;
+  font-size: var(--a11y-fs-body);
+
   user-select: none;
 }
 </style>

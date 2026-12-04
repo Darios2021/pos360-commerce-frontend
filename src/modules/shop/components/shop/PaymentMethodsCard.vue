@@ -91,15 +91,15 @@ const icons = {
 /* Apilado vertical estilo ML sidebar */
 .pm-section + .pm-section { margin-top: 22px; }
 .pm-sub {
-  font-size: 14px;
+  font-size: var(--a11y-fs-body);
   font-weight: 600;
   color: #1a1a1a;
   margin-bottom: 10px;
   letter-spacing: -0.005em;
 }
 .pm-hint {
-  font-size: 12.5px;
-  color: rgba(0, 0, 0, 0.55);
+  font-size: var(--a11y-fs-sec);
+  color: var(--a11y-gris);
   margin: -6px 0 12px;
   line-height: 1.3;
 }
@@ -131,10 +131,10 @@ const icons = {
   gap: 8px;
 }
 .pm-tag {
-  font-size: 10px;
+  font-size: var(--a11y-fs-min);
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: rgba(0, 0, 0, 0.55);
+  color: var(--a11y-gris);
   text-transform: uppercase;
 }
 
@@ -143,7 +143,7 @@ const icons = {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13.5px;
+  font-size: var(--a11y-fs-body);
   font-weight: 500;
   color: rgba(0, 0, 0, 0.85);
 }
@@ -151,9 +151,13 @@ const icons = {
 
 /* Link "Conocé otros..." */
 .pm-more {
-  display: inline-block;
-  margin-top: 22px;
-  font-size: 14px;
+  /* zona táctil de 44 px: el padding se come parte del margen de arriba */
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--a11y-toque);
+  margin-top: 10px;
+  margin-bottom: -12px;
+  font-size: var(--a11y-fs-body);
   font-weight: 500;
   color: rgb(var(--v-theme-primary));
   text-decoration: none;

@@ -466,7 +466,7 @@ watch(() => props.productId, fetchAll);
   border-radius: 10px;
   border: 1px solid rgba(0, 0, 0, 0.14);
   background: #fff;
-  font-size: 14px;
+  font-size: var(--a11y-fs-body);
   color: #1a1a1a;
   outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
@@ -486,7 +486,7 @@ watch(() => props.productId, fetchAll);
   border-radius: 10px;
   background: rgb(var(--v-theme-primary));
   color: #fff;
-  font-size: 14px;
+  font-size: var(--a11y-fs-cta);
   font-weight: 700;
   letter-spacing: 0.005em;
   border: none;
@@ -498,8 +498,10 @@ watch(() => props.productId, fetchAll);
 .qa-ask__btn-icon { color: #fff; }
 
 .qa-link {
-  display: inline-block;
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--a11y-toque);
+  font-size: var(--a11y-fs-sec);
   font-weight: 600;
   color: rgb(var(--v-theme-primary));
   text-decoration: none;
@@ -529,13 +531,13 @@ watch(() => props.productId, fetchAll);
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 13.5px;
-  line-height: 1.4;
+  font-size: var(--a11y-fs-body);
+  line-height: 1.45;
 }
 .qa-item__q { color: #1a1a1a; font-weight: 500; }
 .qa-item__a {
   margin-top: 6px;
-  color: rgba(0, 0, 0, 0.7);
+  color: rgba(0, 0, 0, 0.75);
 }
 .qa-item__q-icon { color: rgba(0, 0, 0, 0.5); margin-top: 3px; flex-shrink: 0; }
 .qa-item__a-icon { color: rgb(var(--v-theme-primary)); margin-top: 3px; flex-shrink: 0; }
@@ -566,7 +568,7 @@ watch(() => props.productId, fetchAll);
   gap: 1px;
 }
 .qa-rating__count {
-  font-size: 13px;
+  font-size: var(--a11y-fs-sec);
   color: rgb(var(--v-theme-primary));
   margin-top: 4px;
   margin-left: 2px;
@@ -579,7 +581,7 @@ watch(() => props.productId, fetchAll);
 }
 .qa-bar {
   display: grid;
-  grid-template-columns: 1fr 36px;
+  grid-template-columns: 1fr 40px;
   align-items: center;
   gap: 10px;
 }
@@ -595,13 +597,13 @@ watch(() => props.productId, fetchAll);
   transition: width 0.3s ease;
 }
 .qa-bar__label {
-  font-size: 12px;
-  color: rgba(0, 0, 0, 0.55);
+  font-size: var(--a11y-fs-min);
+  color: var(--a11y-gris);
   display: inline-flex;
   align-items: center;
   gap: 2px;
 }
-.qa-bar__label .v-icon { color: rgba(0, 0, 0, 0.4); }
+.qa-bar__label .v-icon { color: var(--a11y-gris); }
 
 /* Empty state */
 .qa-comments { min-width: 0; }
@@ -629,8 +631,8 @@ watch(() => props.productId, fetchAll);
   color: #1a1a1a;
 }
 .qa-empty__sub {
-  font-size: 13px;
-  color: rgba(0, 0, 0, 0.55);
+  font-size: var(--a11y-fs-sec);
+  color: var(--a11y-gris);
   max-width: 380px;
   margin-top: 2px;
 }
@@ -639,12 +641,13 @@ watch(() => props.productId, fetchAll);
   align-items: center;
   gap: 6px;
   margin-top: 14px;
-  padding: 8px 16px;
+  min-height: var(--a11y-cta-h);
+  padding: 8px 18px;
   border-radius: 999px;
   border: 1px solid rgb(var(--v-theme-primary));
   color: rgb(var(--v-theme-primary));
   background: #fff;
-  font-size: 13px;
+  font-size: var(--a11y-fs-cta);
   font-weight: 600;
   cursor: pointer;
   transition: background 0.14s;
@@ -657,10 +660,10 @@ watch(() => props.productId, fetchAll);
   align-items: center;
   gap: 5px;
   margin-top: 14px;
-  font-size: 12px;
-  color: rgba(0, 0, 0, 0.5);
+  font-size: var(--a11y-fs-sec);
+  color: var(--a11y-gris);
 }
-.qa-empty__hint .v-icon { color: rgba(0, 0, 0, 0.4); }
+.qa-empty__hint .v-icon { color: var(--a11y-gris); }
 
 .qa-cta-row {
   display: flex;
@@ -690,18 +693,18 @@ watch(() => props.productId, fetchAll);
 }
 .qa-comment__stars { display: inline-flex; gap: 0; }
 .qa-comment__date {
-  font-size: 12px;
-  color: rgba(0, 0, 0, 0.5);
+  font-size: var(--a11y-fs-min);
+  color: var(--a11y-gris);
 }
 .qa-comment__author {
   margin-top: 4px;
-  font-size: 12.5px;
+  font-size: var(--a11y-fs-sec);
   font-weight: 600;
   color: #1a1a1a;
 }
 .qa-comment__text {
   margin: 4px 0 0;
-  font-size: 13.5px;
+  font-size: var(--a11y-fs-body);
   color: rgba(0, 0, 0, 0.78);
   line-height: 1.5;
 }
@@ -733,7 +736,8 @@ watch(() => props.productId, fetchAll);
   .qa-block__title { font-size: 17px; margin-bottom: 14px; }
 
   .qa-ask { flex-direction: column; gap: 8px; }
-  .qa-ask__input, .qa-ask__btn { width: 100%; height: 44px; }
+  /* en columna, flex: 1 dejaba el campo en 21 px de alto: se anula */
+  .qa-ask__input, .qa-ask__btn { flex: none; width: 100%; height: var(--a11y-toque); justify-content: center; }
 
   .qa-reviews {
     grid-template-columns: 1fr;

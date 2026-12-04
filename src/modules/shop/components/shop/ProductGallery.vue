@@ -768,7 +768,7 @@ watch(viewerIdx, (v) => {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(0, 0, 0, 0.08);
-  font-size: 12px;
+  font-size: var(--a11y-fs-min);
   font-weight: 500;
   display: inline-flex;
   align-items: center;
@@ -781,7 +781,8 @@ watch(viewerIdx, (v) => {
   inset: 0;
   display: grid;
   place-items: center;
-  color: rgba(0, 0, 0, 0.55);
+  font-size: var(--a11y-fs-sec);
+  color: var(--a11y-gris);
 }
 
 .open-hint {
@@ -792,7 +793,7 @@ watch(viewerIdx, (v) => {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(0, 0, 0, 0.08);
-  font-size: 12px;
+  font-size: var(--a11y-fs-min);
   display: inline-flex;
   gap: 6px;
   align-items: center;
@@ -806,7 +807,7 @@ watch(viewerIdx, (v) => {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(0, 0, 0, 0.08);
-  font-size: 12px;
+  font-size: var(--a11y-fs-min);
   font-weight: 500;
 }
 
@@ -869,9 +870,10 @@ watch(viewerIdx, (v) => {
   font-weight: 500;
   opacity: 0.95;
 }
+/* El visor va por teleport a body, fuera de .scope-shop: px literal (= --a11y-toque) */
 .mlv-close {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(0, 0, 0, 0.22);

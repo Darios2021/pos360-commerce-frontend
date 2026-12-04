@@ -192,13 +192,29 @@ const specsList = computed(() => {
   min-height: 320px;
 }
 
+/* A 15 px las tres pestañas no entran en 390 px: bajan de renglón en vez
+   de quedar escondidas detrás de un scroll lateral. */
+.ti-tabs {
+  height: auto !important;
+}
+.ti-tabs :deep(.v-slide-group__container) {
+  overflow: visible;
+  contain: none;
+}
+.ti-tabs :deep(.v-slide-group__content) {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+}
 .ti-tabs :deep(.v-tab) {
   font-weight: 500;
+  font-size: var(--a11y-fs-body);
+  letter-spacing: normal;
   text-transform: none;
 }
 
 .ti-text {
-  font-size: 13px;
+  font-size: var(--a11y-fs-body);
   color: rgba(0,0,0,.78);
   line-height: 1.55;
   white-space: pre-line;
@@ -210,8 +226,8 @@ const specsList = computed(() => {
 
 .ti-empty {
   padding: 10px 2px;
-  color: rgba(0,0,0,.6);
-  font-size: 13px;
+  color: var(--a11y-gris);
+  font-size: var(--a11y-fs-sec);
 }
 
 .ti-grid {
@@ -229,6 +245,7 @@ const specsList = computed(() => {
   background: rgba(0,0,0,.01);
 }
 
+.ti-row { font-size: var(--a11y-fs-sec); }
 .ti-k { font-weight: 500; color: rgba(0,0,0,.78); }
 .ti-v { color: rgba(0,0,0,.78); }
 
@@ -236,7 +253,7 @@ const specsList = computed(() => {
   margin: 0;
   padding-left: 18px;
   color: rgba(0,0,0,.78);
-  font-size: 13px;
+  font-size: var(--a11y-fs-body);
 }
 .ti-list li { margin: 6px 0; }
 
