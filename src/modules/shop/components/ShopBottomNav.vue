@@ -82,7 +82,8 @@ const cart = useShopCartStore();
 /* ── Active state por pestaña — todas las computeds dependen de
    route.path, que es reactivo en useRoute(). ─────────────────────── */
 
-const isHomeActive = computed(() => (route.path || "") === "/shop");
+// "/shop" y "/shop/" son la home (antes con la barra final no se marcaba).
+const isHomeActive = computed(() => /^\/shop\/?$/.test(route.path || ""));
 
 const isCategoriesActive = computed(() => {
   const p = route.path || "";
@@ -355,5 +356,35 @@ function goHome() {
     width:46px;
     height:46px;
   }
+}
+
+/* Pestaña elegida con color (pedido del usuario): pastilla celeste detrás
+   del ícono, ícono y texto en el azul de acción y negrita. Antes solo
+   cambiaba el color del texto, casi igual al gris. */
+.ml-nav-item.active{
+  color:#0f6fae;
+}
+.ml-nav-item:not(.is-cart).active::before{
+  content:"";
+  position:absolute;
+  top:6px;
+  left:50%;
+  width:58px;
+  height:34px;
+  margin-left:-29px;
+  border-radius:17px;
+  background:rgba(20,136,209,.16);
+  z-index:0;
+}
+.ml-nav-item.active > *{
+  position:relative;
+  z-index:1;
+}
+.ml-nav-item.is-cart.active .ml-cart-bubble{
+  background:rgba(20,136,209,.16);
+  border-color:rgba(15,111,174,.45);
+}
+.ml-nav-item.is-cart.active .ml-cart-bubble :deep(.v-icon){
+  color:#0f6fae;
 }
 </style>
