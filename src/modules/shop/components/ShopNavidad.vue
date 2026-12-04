@@ -2,8 +2,8 @@
      Decoración de navidad del header de la tienda: estrellitas de luz blancas que
      caen por detrás del header y aparecen al salir por su borde inferior, sobre
      el banner principal
-     (.ml-hero) que tiene debajo; ahí también vuela el trineo con renos
-     (ShopTrineoNavidad).
+     (.ml-hero) que tiene debajo; ahí también cruza la estrella fugaz
+     (ShopEstrellaFugaz) y se asoma Papá Noel (ShopNoelAsoma).
      Se monta como último hijo de <header class="ml-header"> (sticky, z-index 60).
      La capa va con z-index -1 dentro del header: en la franja del header queda
      por detrás de logo y buscador, y la parte que baja sobre el hero queda por
@@ -15,14 +15,18 @@
 <template>
   <div ref="zona" class="xm" aria-hidden="true">
     <canvas ref="lienzo" class="xm-luces" />
-    <!-- Trineo con renos: solo donde hay banner (home) -->
-    <ShopTrineoNavidad v-if="hayHero" />
+    <!-- Estrella fugaz y Papá Noel que se asoma: solo donde hay banner (home) -->
+    <template v-if="hayHero">
+      <ShopEstrellaFugaz />
+      <ShopNoelAsoma />
+    </template>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from "vue";
-import ShopTrineoNavidad from "@/modules/shop/components/ShopTrineoNavidad.vue";
+import ShopEstrellaFugaz from "@/modules/shop/components/ShopEstrellaFugaz.vue";
+import ShopNoelAsoma from "@/modules/shop/components/ShopNoelAsoma.vue";
 
 const zona = ref(null);
 const lienzo = ref(null);
