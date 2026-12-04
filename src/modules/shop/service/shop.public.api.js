@@ -357,7 +357,7 @@ export async function getShopPaymentConfig() {
    apuntando a las imágenes anteriores de rubro, la tienda muestra las nuevas;
    si se carga otra imagen en el editor, esa gana. "?v=" fuerza a bajar la
    versión nueva de las que conservaron el nombre. */
-const BANNER_VERSION = "v=20261204b";
+const BANNER_VERSION = "v=20261204c";
 const BANNERS_NUEVOS = {
   "1772940300994-b27df50809df4046": "rubro-electro-hogar-desktop",
   "1770903361128-e181e4da4c3a662d": "rubro-electro-hogar-mobile",
