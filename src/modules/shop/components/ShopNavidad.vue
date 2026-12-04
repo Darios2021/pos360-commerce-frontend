@@ -1,81 +1,20 @@
 <!-- src/modules/shop/components/ShopNavidad.vue
-     Decoración de navidad del header de la tienda:
-     - nieve que cae dentro de la franja del header, por detrás del logo y el buscador;
-     - guirnalda de luces colgando del borde inferior del header.
+     Decoración de navidad del header de la tienda: nieve que cae dentro de la
+     franja del header, por detrás del logo y el buscador.
      Se monta como último hijo de <header class="ml-header"> (sticky, z-index 60), así
      que viaja con el header y queda por debajo de diálogos, menús y el carrito.
      No recibe clics. Sin movimiento si el sistema pide reducir animaciones.
      Cuándo se muestra: utils/navidad.js. -->
 <template>
-  <div class="xm-raiz" aria-hidden="true">
-  <div class="xm">
-    <!-- Franja recortada al header: la nieve no desborda la página -->
-    <div class="xm-cielo">
-      <canvas ref="lienzo" class="xm-nieve" />
-    </div>
-
-    <svg
-      class="xm-guirnalda"
-      :width="ancho"
-      :height="ALTO"
-      :viewBox="`0 0 ${ancho} ${ALTO}`"
-      focusable="false"
-    >
-      <path :d="cable" class="xm-cable" />
-      <g
-        v-for="f in focos"
-        :key="f.i"
-        :transform="`translate(${f.x} ${f.y}) rotate(${f.giro})`"
-      >
-        <rect x="-3" y="0" width="6" height="5" rx="1.2" class="xm-zocalo" />
-        <ellipse
-          cx="0"
-          cy="11"
-          rx="5"
-          ry="7"
-          class="xm-foco"
-          :class="`xm-foco--${f.color}`"
-          :style="{ animationDelay: `${f.retardo}s` }"
-        />
-      </g>
-    </svg>
-  </div>
+  <div class="xm" aria-hidden="true">
+    <canvas ref="lienzo" class="xm-nieve" />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from "vue";
-
-const ALTO = 26;       // alto de la guirnalda, cuelga por debajo del header
-const PASO = 46;       // distancia entre focos
-const COLORES = ["rojo", "blanco"];
+import { ref, onMounted, onBeforeUnmount } from "vue";
 
 const lienzo = ref(null);
-const ancho = ref(0);
-
-// Cable: una comba entre cada par de enganches; el foco cuelga del punto más bajo.
-const focos = computed(() => {
-  const n = Math.max(0, Math.ceil(ancho.value / PASO));
-  return Array.from({ length: n }, (_, i) => ({
-    i,
-    x: i * PASO + PASO / 2,
-    y: 6,
-    giro: i % 2 ? 8 : -8,
-    color: COLORES[i % COLORES.length],
-    retardo: ((i * 7) % 11) / 10,
-  }));
-});
-
-const cable = computed(() => {
-  const n = Math.ceil(ancho.value / PASO);
-  let d = "M 0 1";
-  for (let i = 0; i < n; i++) {
-    const x0 = i * PASO;
-    // Bézier cuadrática con control a 2x la flecha: pasa por y=6 en el medio
-    d += ` Q ${x0 + PASO / 2} 11 ${x0 + PASO} 1`;
-  }
-  return d;
-});
 
 /* ── Nieve ─────────────────────────────────────────────────────────────── */
 let ctx = null;
@@ -104,7 +43,6 @@ function medir() {
   const c = lienzo.value;
   if (!c) return;
   const caja = c.parentElement.getBoundingClientRect();
-  ancho.value = Math.round(caja.width);
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = Math.round(caja.width);
@@ -186,59 +124,13 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   z-index: -1;
-  pointer-events: none;
-}
-
-/* Sin caja propia: no crea contexto de apilado, así .xm y .xm-frente
-   se ordenan dentro del header. */
-.xm-raiz {
-  display: contents;
-}
-
-.xm-cielo {
-  position: absolute;
-  inset: 0;
   overflow: hidden;
+  pointer-events: none;
 }
 
 .xm-nieve {
   position: absolute;
   inset: 0;
   display: block;
-}
-
-.xm-guirnalda {
-  position: absolute;
-  left: 0;
-  top: 100%;
-  margin-top: -2px;
-  display: block;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.xm-cable {
-  fill: none;
-  stroke: #7a1016;
-  stroke-width: 1.6;
-}
-
-.xm-zocalo {
-  fill: #3d4a42;
-}
-
-.xm-foco {
-  animation: xm-titila 1.6s ease-in-out infinite alternate;
-}
-.xm-foco--rojo  { fill: #e53935; filter: drop-shadow(0 0 4px rgba(229, 57, 53, 0.85)); }
-.xm-foco--blanco { fill: #fff6e8; filter: drop-shadow(0 0 4px rgba(255, 236, 200, 0.95)); }
-
-@keyframes xm-titila {
-  0%   { opacity: 1; }
-  100% { opacity: 0.45; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .xm-foco { animation: none; }
 }
 </style>

@@ -281,7 +281,7 @@
       </div>
     </div>
 
-    <!-- Modo navidad: nieve en la franja y guirnalda de luces (1/12 al 6/1) -->
+    <!-- Modo navidad: nieve en la franja del header (1/12 al 6/1) -->
     <ShopNavidad v-if="navidad" />
   </header>
 
