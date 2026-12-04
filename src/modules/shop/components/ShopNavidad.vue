@@ -54,8 +54,8 @@ function hacerSprite(color) {
 
   // halo
   const halo = g.createRadialGradient(m, m, 0, m, m, m);
-  halo.addColorStop(0, hexA(color, 0.55));
-  halo.addColorStop(0.35, hexA(color, 0.18));
+  halo.addColorStop(0, hexA(color, 0.35));
+  halo.addColorStop(0.35, hexA(color, 0.1));
   halo.addColorStop(1, hexA(color, 0));
   g.fillStyle = halo;
   g.fillRect(0, 0, SPRITE, SPRITE);
@@ -130,20 +130,20 @@ function nueva(enCualquierAltura) {
   return {
     x: Math.random() * ancho,
     y: enCualquierAltura ? Math.random() * alto : -12,
-    t: 5 + Math.random() * 9,            // tamaño en px
-    v: 14 + Math.random() * 22,          // caída, px por segundo
+    t: 2.5 + Math.random() * 4,          // tamaño en px
+    v: 8 + Math.random() * 12,           // caída, px por segundo
     fase: Math.random() * Math.PI * 2,   // titileo
-    ritmo: 1.6 + Math.random() * 2.6,
+    ritmo: 0.8 + Math.random() * 1.4,
     giro: Math.random() * Math.PI,
-    vg: (Math.random() - 0.5) * 0.8,
+    vg: (Math.random() - 0.5) * 0.4,
     deriva: Math.random() * Math.PI * 2,
     s: sprites[Math.floor(Math.random() * sprites.length)],
   };
 }
 
 function sembrar() {
-  // Una estrellita cada ~9000 px² de zona, con techo.
-  const n = Math.min(90, Math.max(18, Math.round((ancho * alto) / 9000)));
+  // Una estrellita cada ~16000 px² de zona, con techo.
+  const n = Math.min(50, Math.max(10, Math.round((ancho * alto) / 16000)));
   luces = Array.from({ length: n }, () => nueva(true));
 }
 
@@ -174,13 +174,13 @@ function dibujar(dt, t) {
   for (const p of luces) {
     p.y += p.v * dt;
     p.deriva += dt * 0.7;
-    p.x += Math.sin(p.deriva) * 8 * dt;
+    p.x += Math.sin(p.deriva) * 5 * dt;
     p.giro += p.vg * dt;
     if (p.y - p.t > alto) Object.assign(p, nueva(false));
     if (p.x < -10) p.x = ancho + 10;
     if (p.x > ancho + 10) p.x = -10;
 
-    const brillo = 0.35 + 0.65 * Math.abs(Math.sin(p.fase + (t / 1000) * p.ritmo));
+    const brillo = 0.15 + 0.6 * Math.abs(Math.sin(p.fase + (t / 1000) * p.ritmo));
     const tam = p.t * (0.8 + 0.35 * brillo) * 2.2; // el sprite incluye el halo
     ctx.globalAlpha = brillo;
     ctx.save();
