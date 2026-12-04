@@ -7,7 +7,7 @@
      Esperan escondidos detrás del header y caen después de los fuegos
      artificiales (evento "xm-estallido" de ShopNavidad).
      Fijo a la ventana (se queda al bajar y se tambalea con el scroll), no recibe clics y no toca el diseño de la página. Solo en
-     pantallas con margen libre a los costados (>= 1380 px; de 1280 a 1379, uno por lado); en el teléfono no se
+     pantallas con margen libre a los costados (>= 1380 px; de 1280 a 1379, al 65 %); en el teléfono no se
      muestra. Lo monta ShopLayout; cuándo se muestra: utils/navidad.js. -->
 <template>
   <div ref="raiz" class="xmf" :class="{ 'xmf--caidos': caidos }" aria-hidden="true">
@@ -138,7 +138,7 @@ const caidos = ref(false);
 const raiz = ref(null);
 let cancelar = null;
 
-// Al hacer scroll se tambalean (pedido del usuario): la velocidad del scroll
+// Al hacer scroll se tambalean apenas, hasta 5° (pedido del usuario; con 16° era demasiado): la velocidad del scroll
 // empuja un resorte amortiguado y su ángulo va a la variable --sacude, que
 // cada adorno multiplica por su factor f. Quietos, el bucle se apaga.
 let ang = 0;
@@ -152,8 +152,8 @@ const quieto =
 function paso(t) {
   const dt = Math.min(0.05, (t - tPrev) / 1000 || 0.016);
   tPrev = t;
-  vel += (-38 * ang - 3.2 * vel) * dt;
-  ang = Math.max(-16, Math.min(16, ang + vel * dt));
+  vel += (-30 * ang - 4.5 * vel) * dt;
+  ang = Math.max(-5, Math.min(5, ang + vel * dt));
   raiz.value?.style.setProperty("--sacude", `${ang.toFixed(2)}deg`);
   if (Math.abs(ang) < 0.05 && Math.abs(vel) < 0.1) {
     ang = vel = 0;
@@ -170,7 +170,7 @@ function alScroll() {
   yPrev = y;
   // Bajar inclina hacia un lado, subir hacia el otro; con tope para que no
   // den la vuelta en un scroll brusco.
-  vel = Math.max(-70, Math.min(70, vel + dy * 0.5));
+  vel = Math.max(-22, Math.min(22, vel + dy * 0.12));
   if (!cuadro) {
     tPrev = performance.now();
     cuadro = requestAnimationFrame(paso);
@@ -203,25 +203,21 @@ onBeforeUnmount(() => {
 }
 
 /* Pantallas de 1280 a 1379 px (pedido del usuario: en su pantalla no se
-   veían): queda un colgante por lado, el de más afuera, un poco más chico y
-   pegado al borde, para no tapar el contenido. */
+   veían): los tres de cada lado, al 65 % y pegados al borde. Así cuelgan
+   sobre el banner, que ocupa todo el ancho, y terminan antes de las tarjetas. */
 @media (min-width: 1280px) and (max-width: 1379px) {
   .xmf {
     display: block;
   }
   .xmf-lado--izq {
     left: 0;
-    transform: scale(0.8);
+    transform: scale(0.65);
     transform-origin: 0 0;
   }
   .xmf-lado--der {
     right: 0;
-    transform: scale(0.8);
+    transform: scale(0.65);
     transform-origin: 100% 0;
-  }
-  .xmf-lado--izq .xmf-adorno:not(:first-of-type),
-  .xmf-lado--der .xmf-adorno:not(:last-of-type) {
-    display: none;
   }
 }
 
