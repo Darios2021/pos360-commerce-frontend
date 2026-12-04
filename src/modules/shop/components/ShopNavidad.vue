@@ -1,11 +1,9 @@
 <!-- src/modules/shop/components/ShopNavidad.vue
      Decoración de navidad del header de la tienda: tres estrellas fugaces
-     (ShopEstrellaFugaz) estallan en zonas del banner y de cada estallido salen
-     estrellitas blancas que flotan, caen de a poco y se apagan antes de 10 s;
-     se dibujan por debajo del header y aparecen al salir por su borde inferior, sobre
-     el banner principal
-     (.ml-hero) que tiene debajo; ahí también cruza la estrella fugaz
-     (ShopEstrellaFugaz) y se asoma Papá Noel (ShopNoelAsoma).
+     (ShopEstrellaFugaz) cruzan el banner principal (.ml-hero) y cada una estalla
+     en un fuego artificial (dorado, plateado o rojo) que se abre durante unos
+     30 s; los fuegos se dibujan en un lienzo, por debajo del borde del header.
+     Ahí también se asoma Papá Noel (ShopNoelAsoma).
      Se monta como último hijo de <header class="ml-header"> (sticky, z-index 60).
      La capa va con z-index -1 dentro del header: en la franja del header queda
      por detrás de logo y buscador, y la parte que baja sobre el hero queda por
@@ -38,75 +36,18 @@ const hayHero = ref(false);
 const listo = ref(false);
 let esperaCargador = 0;
 
-// Colores de las estrellitas: blancos (pedido del usuario: ni rojo ni amarillo).
-const COLORES = ["#ffffff", "#f4f8ff", "#eef4ff"];
-const SPRITE = 48; // px del sprite de cada color (estrella + halo)
-
 let ctx = null;
-let sprites = [];
-let luces = [];
 let raf = 0;
 let ro = null;
 let ultimo = 0;
 let ancho = 0;
 let alto = 0;
-let altoHeader = 0; // las estrellas solo se ven por debajo: salen de atrás del header
+let altoHeader = 0; // los fuegos solo se ven por debajo: nada se dibuja sobre el header
 let hero = null;
-// No hay lluvia fija: las estrellitas nacen de los estallidos de las estrellas
-// fugaces, flotan, caen de a poco y se apagan antes de los 10 s.
-const POR_ESTALLIDO = 10;
-// Chispas doradas del fuego artificial: anillo que se expande y se apaga en ~2 s.
-const CHISPAS = 26;
-let chispas = [];
 let ultimaBusqueda = 0;
 const quieto =
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-/* ── Sprites: una estrella de cuatro puntas con halo, por color ─────────── */
-function hexA(hex, a) {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
-}
-
-function hacerSprite(color) {
-  const c = document.createElement("canvas");
-  c.width = c.height = SPRITE;
-  const g = c.getContext("2d");
-  const m = SPRITE / 2;
-
-  // halo
-  const halo = g.createRadialGradient(m, m, 0, m, m, m);
-  halo.addColorStop(0, hexA(color, 0.45));
-  halo.addColorStop(0.35, hexA(color, 0.14));
-  halo.addColorStop(1, hexA(color, 0));
-  g.fillStyle = halo;
-  g.fillRect(0, 0, SPRITE, SPRITE);
-
-  // estrella de cuatro puntas, lados curvos
-  const r = SPRITE * 0.34;
-  const k = SPRITE * 0.05;
-  g.beginPath();
-  g.moveTo(m, m - r);
-  g.quadraticCurveTo(m + k, m - k, m + r, m);
-  g.quadraticCurveTo(m + k, m + k, m, m + r);
-  g.quadraticCurveTo(m - k, m + k, m - r, m);
-  g.quadraticCurveTo(m - k, m - k, m, m - r);
-  g.closePath();
-  g.shadowColor = color;
-  g.shadowBlur = 6;
-  g.fillStyle = color;
-  g.fill();
-
-  // centro blanco
-  const centro = g.createRadialGradient(m, m, 0, m, m, SPRITE * 0.09);
-  centro.addColorStop(0, "rgba(255,255,255,1)");
-  centro.addColorStop(1, "rgba(255,255,255,0)");
-  g.shadowBlur = 0;
-  g.fillStyle = centro;
-  g.fillRect(0, 0, SPRITE, SPRITE);
-  return c;
-}
 
 /* ── Zona: header + hero ──────────────────────────────────────────────── */
 function header() {
@@ -169,146 +110,127 @@ function medir() {
   ctx = c.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ajustarRecorte(performance.now());
-  dibujar(0, performance.now());
+  dibujar(0);
 }
 
-// Movimiento de cada chispa, progresivo como un fuego artificial:
-// 1) sale disparada y frena (freno exponencial);
-// 2) flota un rato propio (1,5 a 4 s) meciéndose;
-// 3) la gravedad entra de a poco (suavizado) y cae cada vez más rápido;
-// 4) se achica y se apaga a su ritmo, entre los 7 y los 10 s.
-function suave(x) {
-  const k = Math.min(1, Math.max(0, x));
-  return k * k * (3 - 2 * k);
+/* ── Fuegos artificiales ──────────────────────────────────────────────
+   Cada estallido es una esfera que se abre despacio durante unos 30 s (pedido
+   del usuario): rápido al principio y cada vez más lento, hasta llegar a su
+   tamaño en todas las direcciones; recién ahí se apaga. La dirección de cada
+   chispa se toma al azar sobre una esfera y se proyecta al plano, así el borde
+   queda más denso, como un fuego real visto de frente. Cada chispa deja una
+   estela (larga al principio, corta al final), cae un poco con el tiempo,
+   titila al final (chisporroteo) y se apaga. Un núcleo blanco chico se abre y
+   se apaga en el primer segundo. Mezcla aditiva ("lighter"): las luces se suman. */
+const PALETAS = [
+  { borde: "#ffcf4d", luz: "#fff3c4" }, // dorado
+  { borde: "#cfd8e6", luz: "#ffffff" }, // plateado
+  { borde: "#ff3b30", luz: "#ffd2cc" }, // rojo
+];
+const POR_FUEGO = 64; // chispas de la esfera
+const NUCLEO = 16; // chispas blancas del centro
+const DURA = 30; // s que tarda en abrirse del todo y apagarse
+let chispas = [];
+let fuegos = 0;
+
+// Abre rápido y frena: 1 - (1 - k)^4
+function abre(k) {
+  const q = 1 - Math.min(1, Math.max(0, k));
+  return 1 - q * q * q * q;
 }
 
-function dibujar(dt, t) {
+function chispa(cx, cy, radio, dura, caida, color, luz, grosor) {
+  // dirección al azar sobre la esfera, proyectada: alcance en el plano = sen(θ)
+  const fi = Math.random() * Math.PI * 2;
+  const cosT = Math.random() * 2 - 1;
+  const alcance = radio * Math.sqrt(1 - cosT * cosT) * (0.94 + Math.random() * 0.1);
+  return {
+    cx,
+    cy,
+    dx: Math.cos(fi) * alcance,
+    dy: Math.sin(fi) * alcance,
+    caida,
+    edad: 0,
+    dura: dura * (0.9 + Math.random() * 0.15),
+    color,
+    luz,
+    grosor,
+    chispea: Math.random() < 0.5,
+  };
+}
+
+function posicion(c, edad) {
+  const k = edad / c.dura;
+  const e = abre(k);
+  return [c.cx + c.dx * e, c.cy + c.dy * e + c.caida * k * k];
+}
+
+function dibujar(dt) {
   if (!ctx) return;
   ctx.clearRect(0, 0, ancho, alto);
-  if (!luces.length && !chispas.length) return;
-  // Recorte en el borde inferior del header: nada se dibuja encima de él.
+  if (!chispas.length) return;
   ctx.save();
+  // Recorte en el borde inferior del header: nada se dibuja encima de él.
   ctx.beginPath();
   ctx.rect(0, altoHeader, ancho, Math.max(0, alto - altoHeader));
   ctx.clip();
-  for (const p of luces) {
-    p.edad += dt;
-    const freno = Math.exp(-2.4 * dt);
-    p.vx *= freno;
-    p.vy *= freno;
-    // gravedad: 0 mientras flota, sube suave durante 2,5 s hasta su máximo
-    const g = p.gravedad * suave((p.edad - p.flota) / 2.5);
-    p.cae = Math.min(p.cae + g * dt, 90);
-    p.x += (p.vx + Math.sin(p.deriva) * 6) * dt;
-    p.y += (p.vy + p.cae + Math.sin(p.deriva * 1.3) * 2) * dt;
-    p.deriva += dt * 0.9;
-    p.giro += p.vg * dt;
-
-    const entra = Math.min(1, p.edad * 4);
-    const vida = 1 - suave((p.edad - (p.vida - 3)) / 3); // se apaga en sus últimos 3 s
-    const brillo = 0.45 + 0.55 * Math.abs(Math.sin(p.fase + (t / 1000) * p.ritmo));
-    const tam = p.t * (0.55 + 0.45 * vida) * (0.85 + 0.3 * brillo) * 2.2; // el sprite incluye el halo
-    ctx.globalAlpha = brillo * entra * vida;
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.giro);
-    ctx.drawImage(p.s, -tam / 2, -tam / 2, tam, tam);
-    ctx.restore();
-  }
-  dibujarChispas(dt);
-  ctx.restore();
-  ctx.globalAlpha = 1;
-  luces = luces.filter((p) => p.edad < p.vida && p.y - p.t < alto);
-}
-
-// Fuego artificial: las chispas salen todas casi a la misma velocidad desde el
-// punto, así forman un anillo que se expande; frenan, la gravedad las curva y
-// se apagan. Se dibujan como trazos en la dirección del movimiento (estela).
-function dibujarChispas(dt) {
-  if (!chispas.length) return;
+  ctx.globalCompositeOperation = "lighter";
   ctx.lineCap = "round";
   for (const c of chispas) {
     c.edad += dt;
-    const freno = Math.exp(-2.3 * dt);
-    c.vx *= freno;
-    c.vy = c.vy * freno + 55 * dt; // gravedad
-    c.x += c.vx * dt;
-    c.y += c.vy * dt;
-    const vida = 1 - c.edad / c.vida;
-    if (vida <= 0) continue;
-    const largo = 0.07; // s de estela
-    const x0 = c.x - c.vx * largo;
-    const y0 = c.y - c.vy * largo;
-    // halo y núcleo
-    ctx.globalAlpha = vida * 0.35;
-    ctx.strokeStyle = "#ffcf4d";
-    ctx.lineWidth = 4;
+    const k = c.edad / c.dura;
+    if (k >= 1) continue;
+    let a = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3; // se apaga en el último 30 %
+    if (c.chispea && k > 0.55) a *= Math.random() < 0.4 ? 0.2 : 1; // chisporroteo
+    const [x, y] = posicion(c, c.edad);
+    const [x0, y0] = posicion(c, Math.max(0, c.edad - c.dura * 0.03)); // estela
+    ctx.globalAlpha = a * 0.5;
+    ctx.strokeStyle = c.color;
+    ctx.lineWidth = c.grosor * 1.6;
     ctx.beginPath();
     ctx.moveTo(x0, y0);
-    ctx.lineTo(c.x, c.y);
+    ctx.lineTo(x, y);
     ctx.stroke();
-    ctx.globalAlpha = Math.min(1, vida * 1.4) * (c.titila ? 0.6 + 0.4 * Math.sin(c.edad * 40) : 1);
-    ctx.strokeStyle = vida > 0.55 ? "#fffbe6" : "#ffe08a";
-    ctx.lineWidth = 1.6;
+    // cabeza: halo de color y punto claro
+    ctx.globalAlpha = a * 0.45;
+    ctx.fillStyle = c.color;
     ctx.beginPath();
-    ctx.moveTo(x0, y0);
-    ctx.lineTo(c.x, c.y);
-    ctx.stroke();
+    ctx.arc(x, y, c.grosor * 1.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = a;
+    ctx.fillStyle = c.luz;
+    ctx.beginPath();
+    ctx.arc(x, y, c.grosor * 0.8, 0, Math.PI * 2);
+    ctx.fill();
   }
-  chispas = chispas.filter((c) => c.edad < c.vida);
+  ctx.restore();
+  ctx.globalAlpha = 1;
+  chispas = chispas.filter((c) => c.edad < c.dura);
 }
 
-// Estallido de una estrella fugaz (coordenadas de la ventana): un anillo de
-// chispas doradas y 10 estrellitas blancas que quedan flotando donde termina.
+// Estallido de una estrella fugaz (coordenadas de la ventana).
 function explosion({ x, y }) {
-  if (!zona.value || !sprites.length) return;
+  if (!zona.value) return;
   const r = zona.value.getBoundingClientRect();
   const cx = x - r.left;
   const cy = y - r.top;
-  // radio final ≈ fuerza / 2,3: ~115 px en escritorio, menos en el teléfono
-  const fuerza = (240 + Math.random() * 50) * Math.min(1, Math.max(0.55, ancho / 1100));
-  for (let i = 0; i < CHISPAS; i++) {
-    const ang = (i / CHISPAS) * Math.PI * 2 + (Math.random() - 0.5) * 0.15;
-    const vel = fuerza * (0.9 + Math.random() * 0.15);
-    chispas.push({
-      x: cx,
-      y: cy,
-      vx: Math.cos(ang) * vel,
-      vy: Math.sin(ang) * vel,
-      edad: 0,
-      vida: 1.5 + Math.random() * 0.7,
-      titila: Math.random() < 0.4,
-    });
+  const escala = Math.min(1, Math.max(0.5, ancho / 1200)); // más chico en el teléfono
+  const radio = (230 + Math.random() * 70) * escala;
+  const pal = PALETAS[fuegos++ % PALETAS.length];
+  for (let i = 0; i < POR_FUEGO; i++) {
+    chispas.push(chispa(cx, cy, radio, DURA, 60 * escala, pal.borde, pal.luz, 1.5));
   }
-  for (let i = 0; i < POR_ESTALLIDO; i++) {
-    const ang = (i / POR_ESTALLIDO) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
-    const vel = fuerza * (0.55 + Math.random() * 0.4);
-    luces.push({
-      x: cx,
-      y: cy,
-      vx: Math.cos(ang) * vel,
-      vy: Math.sin(ang) * vel,
-      cae: 0,
-      edad: 0,
-      flota: 1.5 + Math.random() * 2.5,
-      gravedad: 14 + Math.random() * 16,
-      vida: 7 + Math.random() * 3,
-      t: 3.5 + Math.random() * 4.5, // tamaño en px
-      fase: Math.random() * Math.PI * 2,
-      ritmo: 1 + Math.random() * 1.6,
-      giro: Math.random() * Math.PI,
-      vg: (Math.random() - 0.5) * 0.6,
-      deriva: Math.random() * Math.PI * 2,
-      s: sprites[Math.floor(Math.random() * sprites.length)],
-    });
+  for (let i = 0; i < NUCLEO; i++) {
+    chispas.push(chispa(cx, cy, radio * 0.35, 1.2, 0, "#fff3c4", "#ffffff", 1.2));
   }
+  arrancar();
 }
 
 function cuadro(t) {
   const dt = ultimo ? Math.min((t - ultimo) / 1000, 0.05) : 0;
   ultimo = t;
   ajustarRecorte(t);
-  dibujar(dt, t);
+  dibujar(dt);
   raf = requestAnimationFrame(cuadro);
 }
 
@@ -337,7 +259,6 @@ function alCambiarVisibilidad() {
 let remedir = 0;
 
 onMounted(() => {
-  sprites = COLORES.map(hacerSprite);
   esperaCargador = setInterval(() => {
     if (document.querySelector(".srl-mask")) return;
     clearInterval(esperaCargador);

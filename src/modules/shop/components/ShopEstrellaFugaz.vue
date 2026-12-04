@@ -4,7 +4,7 @@
      anillo de chispas lo dibuja ShopNavidad) en una zona distinta del banner: izquierda, arriba al centro y
      derecha. Cada estallido avisa con el evento "explota" y su posición en la
      página: ShopNavidad hace salir de ahí las estrellitas que flotan y caen.
-     Primera a los 0,5 s, se repite cada 20 s.
+     Primera a los 0,5 s, se repite cada 32 s (cada fuego dura unos 30 s).
      La curva sale de combinar dos animaciones: x lineal (envoltorio) e y
      acelerando (interior); cada chispa de la cola repite el recorrido con un
      retraso. Arranca debajo del header (--xm-header, lo publica ShopNavidad).
@@ -56,7 +56,7 @@ const estrellas = [
   { fx: "82%", fy: 150, d: 1.7 },
 ];
 const COLA = 10;
-const CRUCE_MS = 2500; // 12,5 % del ciclo de 20 s
+const CRUCE_MS = 2500; // 7,8 % del ciclo de 32 s
 const booms = [];
 const esperas = [];
 
@@ -94,25 +94,25 @@ onBeforeUnmount(() => esperas.forEach(clearTimeout));
   top: 0;
   width: 100%;
   transform: translateX(-60px);
-  animation: xmz-x 20s linear infinite;
+  animation: xmz-x 32s linear infinite;
   animation-delay: var(--d);
 }
 
 .xmz-y {
-  animation: xmz-y 20s ease-in infinite;
+  animation: xmz-y 32s ease-in infinite;
   animation-delay: var(--d);
 }
 
-/* Cruza en 2,5 s (12,5 % del ciclo) y desaparece en el estallido. */
+/* Cruza en 2,5 s (7,8 % del ciclo de 32 s) y desaparece en el estallido. */
 @keyframes xmz-x {
   0%   { transform: translateX(-60px); opacity: 1; }
-  12.5% { transform: translateX(var(--fx)); opacity: 1; }
-  12.6%, 100% { transform: translateX(var(--fx)); opacity: 0; }
+  7.8% { transform: translateX(var(--fx)); opacity: 1; }
+  7.9%, 100% { transform: translateX(var(--fx)); opacity: 0; }
 }
 
 @keyframes xmz-y {
   0%   { transform: translateY(calc(var(--fy-px) - 70px)); }
-  12.5% { transform: translateY(var(--fy-px)); }
+  7.8% { transform: translateY(var(--fy-px)); }
   100% { transform: translateY(var(--fy-px)); }
 }
 
@@ -153,14 +153,14 @@ onBeforeUnmount(() => esperas.forEach(clearTimeout));
   background: radial-gradient(circle, #fffef5 0%, rgba(255, 233, 168, 0.7) 25%, rgba(255, 215, 106, 0.2) 50%, rgba(255, 215, 106, 0) 70%);
   opacity: 0;
   transform: scale(0.2);
-  animation: xmz-destello 20s ease-out infinite;
+  animation: xmz-destello 32s ease-out infinite;
   animation-delay: var(--d);
 }
 
 @keyframes xmz-destello {
-  0%, 12.4% { opacity: 0; transform: scale(0.2); }
-  12.8% { opacity: 1; transform: scale(0.8); }
-  14.5% { opacity: 0; transform: scale(1.6); }
+  0%, 7.7% { opacity: 0; transform: scale(0.2); }
+  8% { opacity: 1; transform: scale(0.8); }
+  9.1% { opacity: 0; transform: scale(1.6); }
   100% { opacity: 0; transform: scale(2); }
 }
 
