@@ -141,9 +141,9 @@ const PALETAS = [
   { borde: "#ffffff", luz: "#ffffff", halo: "#dce9ff" },
   { borde: "#ffffff", luz: "#ffffff", halo: "#ffffff" },
 ];
-const POR_FUEGO = 64; // chispas de la esfera: más llena y más grande, sin cargarla
+const POR_FUEGO = 50; // chispas de la esfera
 const NUCLEO = 16; // chispas claras del centro
-const DURA = 24; // s que vive la chispa más larga (las demás se apagan antes)
+const DURA = 12; // s que vive la chispa más larga (las demás se apagan antes)
 let chispas = [];
 let fuegos = 0;
 
@@ -342,9 +342,9 @@ function dibujar(dt) {
     // Con los segundos cada chispa se achica (del 100 % al 30 % del grosor) y
     // pierde intensidad de a poco, hasta apagarse.
     const vida = 1 - k;
-    let a = vida * vida; // se degrada rápido después del estallido
+    let a = vida * vida * vida; // se difumina rápido después del estallido
     if (c.chispea && k > 0.45) a *= Math.random() < 0.4 ? 0.25 : 1; // chisporroteo
-    const grosor = c.grosor * (0.15 + 0.85 * Math.pow(vida, 1.5)); // se achica
+    const grosor = c.grosor * (0.15 + 0.85 * vida * vida); // se achica
     const [x, y] = posicion(c, c.edad);
     // estela: lo recorrido en 0,4 s (larga al reventar, un punto al final)
     const [x0, y0] = posicion(c, Math.max(0, c.edad - 0.4));
@@ -369,7 +369,7 @@ function explosion({ x, y }) {
   const cx = x - r.left;
   const cy = y - r.top;
   const escala = Math.min(1, Math.max(0.55, ancho / 1200)); // más chico en el teléfono
-  const radio = (390 + Math.random() * 80) * escala; // grandes y abiertas
+  const radio = (260 + Math.random() * 60) * escala; // abarca menos del banner (pedido del usuario)
   // Tras el tercer estallido de la primera vuelta (y Papá Noel ya arriba), los
   // colgantes de los márgenes (ShopNavidadFlotantes) caen.
   if (fuegos === 2) setTimeout(() => window.dispatchEvent(new CustomEvent("xm-estallido")), 1100);
