@@ -219,8 +219,9 @@ function getSlideImage(slide) {
 /* Modo navidad: "Promos navideñas" va primero (1920x600 y 1080x900, productos
    reales de la tienda recortados; fuente en
    ~/Documentos/Productos/2026/navidad-sanjuantecnologia-2026-12-03/editables/).
-   Sale solo con el modo navidad (utils/navidad.js: 1/12 al 6/1), delante de los
-   slides del backoffice o del respaldo. */
+   Sale solo con el modo navidad (utils/navidad.js: 1/12 al 6/1) y solo delante
+   del respaldo: con slides del backoffice, el navideño se carga ahí como uno
+   más (botón "Agregar Promos navideñas" en /admin/shop/banner). */
 const SLIDE_NAVIDAD = {
   id: "navidad",
   image: bannerNavidadDesktop,
@@ -239,7 +240,7 @@ onMounted(() => {
    (+ navidad primero) */
 const slidesSafe = computed(() => {
   const base = (fuente.value || []).filter((s) => !!getSlideImage(s));
-  return conNavidad.value && fuente.value ? [SLIDE_NAVIDAD, ...base] : base;
+  return conNavidad.value && fuente.value === FALLBACK_SLIDES ? [SLIDE_NAVIDAD, ...base] : base;
 });
 
 const idx = ref(0);

@@ -92,6 +92,16 @@
             <v-icon size="20">mdi-plus</v-icon>
             Agregar slide
           </button>
+          <!-- El banner navideño es un slide más, editable como los otros -->
+          <button
+            v-if="!tieneNavidad"
+            type="button"
+            class="m-lnk bp-lnk-navidad"
+            :disabled="guardando"
+            @click="agregarNavidad"
+          >
+            Agregar "Promos navideñas" primero (hasta el 6 de enero)
+          </button>
         </section>
       </template>
     </template>
@@ -516,6 +526,32 @@ async function cargarActuales() {
   await guardarLista(lista);
 }
 
+// Banner "Promos navideñas" (imágenes en public/banners del frontend). Se agrega
+// como un slide más, primero y con fechas del 1/12 al 6/1: queda editable,
+// pausable y se apaga solo al vencer.
+function slideNavidad() {
+  const base = `${window.location.origin}/shop/banners`;
+  const anio = new Date().getMonth() === 0 ? new Date().getFullYear() - 1 : new Date().getFullYear();
+  return normalizar(
+    {
+      image_desktop: `${base}/promos-navidenas-desktop.webp`,
+      image_mobile: `${base}/promos-navidenas-mobile.webp`,
+      alt: "Promos navideñas: regalos en tecnología con descuento",
+      link: { type: "shop" },
+      active: true,
+      starts_at: aIso(`${anio}-12-01`, false),
+      ends_at: aIso(`${anio + 1}-01-06`, true),
+    },
+    0
+  );
+}
+
+const tieneNavidad = computed(() => slides.value.some((s) => /promos-navidenas/.test(s.image_desktop)));
+
+async function agregarNavidad() {
+  await guardarLista([slideNavidad(), ...slides.value]);
+}
+
 /* ===================== editor ===================== */
 
 const editIdx = ref(-1);
@@ -762,6 +798,7 @@ onMounted(cargar);
 .bp-bloque--lista { padding: 0; gap: 0; overflow: hidden; }
 .bp-bloque--pie { background: transparent; border: 0; padding: 0; }
 .bp-btn { max-width: 360px; }
+.bp-lnk-navidad { display: block; margin-top: 14px; min-height: 44px; }
 
 /* fila de un slide */
 .bp-item { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-top: 1px solid var(--sp-linea); }
