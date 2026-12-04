@@ -29,6 +29,11 @@
     <section class="content">
       <div class="after-hero-spacer"></div>
 
+      <!-- Modo navidad: carrusel con los últimos productos cargados -->
+      <div class="mb-6" v-if="navidad">
+        <ShopPromoNavidad />
+      </div>
+
       <!-- Bloque "Oferta del día" + carrusel de Ofertas (estilo Mercado Libre).
            Sólo aparece si hay al menos PROMO_MIN_ITEMS promos/descuentos activos. -->
       <div class="mb-6" v-if="promoItems.length >= PROMO_MIN_ITEMS">
@@ -215,6 +220,8 @@ import PromoBannerSeguridadElectronica from "@/modules/shop/components/PromoBann
 import PromoSliderSeguridad from "@/modules/shop/components/PromoSliderSeguridad.vue";
 import ShopRouteRestoreOverlay from "@/modules/shop/components/ShopRouteRestoreOverlay.vue";
 import ShopFooter from "@/modules/shop/components/ShopFooter.vue";
+import ShopPromoNavidad from "@/modules/shop/components/ShopPromoNavidad.vue";
+import { navidadActiva } from "@/modules/shop/utils/navidad";
 import ShopShortsCarousel from "@/modules/shop/components/shop/ShopShortsCarousel.vue";
 
 import { setOgAndReady, absoluteUrlFromLocation } from "@/modules/shop/utils/ogPrerender";
@@ -493,7 +500,11 @@ function dispatchPrerenderReadySafe() {
 
 let ogDone = false;
 
+// Modo navidad (fechas o ?navidad=1). Se decide al montar, no en el prerender.
+const navidad = ref(false);
+
 onMounted(async () => {
+  navidad.value = navidadActiva();
   isRestoringHome.value = true;
 
   if (!ogDone) {
