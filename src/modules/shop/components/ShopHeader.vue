@@ -1,7 +1,7 @@
 <!-- ✅ COPY-PASTE FINAL COMPLETO -->
 <!-- src/modules/shop/components/ShopHeader.vue -->
 <template>
-  <header class="ml-header">
+  <header class="ml-header" :class="{ 'ml-header--navidad': navidad }">
     <!-- ================= ROW 1 (TOP): brand + search ================= -->
     <div class="ml-row ml-row-top">
       <div class="ml-container ml-top-grid" :class="{ 'is-mobile': isMobile }">
@@ -455,6 +455,11 @@ watch(
 
 .ml-row-top {
   padding: 10px 0 6px;
+}
+
+/* Modo navidad: aire arriba para que el gorro del logo no quede cortado. */
+.ml-header--navidad .ml-row-top {
+  padding-top: 20px;
 }
 
 .ml-row-bottom {
@@ -1007,6 +1012,9 @@ watch(
   /* Header más compacto: ahorra altura en pantalla chica */
   .ml-row-top {
     padding: 8px 0 8px;
+  }
+  .ml-header--navidad .ml-row-top {
+    padding-top: 14px;
   }
 
   .ml-container {
