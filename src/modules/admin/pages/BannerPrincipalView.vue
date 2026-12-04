@@ -526,7 +526,7 @@ async function cargarActuales() {
   await guardarLista(lista);
 }
 
-// Banner "Promos navideñas" (imágenes en public/banners del frontend). Se agrega
+// Banner "Promos navideñas" (imágenes en public/shop/banners del frontend: nginx sirve /shop/ desde dist/shop). Se agrega
 // como un slide más, primero y con fechas del 1/12 al 6/1: queda editable,
 // pausable y se apaga solo al vencer.
 function slideNavidad() {
