@@ -1,7 +1,9 @@
 <!-- src/modules/shop/components/ShopNavidad.vue
-     Decoración de navidad del header de la tienda: estrellitas de luz que
-     titilan y caen por el header y, en la home, por todo el banner principal
-     (.ml-hero) que tiene debajo.
+     Decoración de navidad del header de la tienda: estrellitas de luz blancas que
+     caen por detrás del header y aparecen al salir por su borde inferior, sobre
+     el banner principal
+     (.ml-hero) que tiene debajo; ahí también cruza el carrito con regalos
+     (ShopCarritoNavidad).
      Se monta como último hijo de <header class="ml-header"> (sticky, z-index 60).
      La capa va con z-index -1 dentro del header: en la franja del header queda
      por detrás de logo y buscador, y la parte que baja sobre el hero queda por
@@ -13,17 +15,21 @@
 <template>
   <div ref="zona" class="xm" aria-hidden="true">
     <canvas ref="lienzo" class="xm-luces" />
+    <!-- Carrito con regalos: solo donde hay banner (home) -->
+    <ShopCarritoNavidad v-if="hayHero" />
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from "vue";
+import ShopCarritoNavidad from "@/modules/shop/components/ShopCarritoNavidad.vue";
 
 const zona = ref(null);
 const lienzo = ref(null);
+const hayHero = ref(false);
 
-// Colores de las estrellitas: dorado y blanco cálido, con algún rojo.
-const COLORES = ["#ffd76a", "#ffe9a8", "#ffffff", "#fff4d6", "#ffd76a", "#ff6b6b"];
+// Colores de las estrellitas: blancos (pedido del usuario: ni rojo ni amarillo).
+const COLORES = ["#ffffff", "#f4f8ff", "#eef4ff"];
 const SPRITE = 48; // px del sprite de cada color (estrella + halo)
 
 let ctx = null;
@@ -34,6 +40,7 @@ let ro = null;
 let ultimo = 0;
 let ancho = 0;
 let alto = 0;
+let altoHeader = 0; // las estrellas solo se ven por debajo: salen de atrás del header
 let hero = null;
 let ultimaBusqueda = 0;
 const quieto =
@@ -154,6 +161,8 @@ function medir() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const nuevoAncho = Math.round(h.getBoundingClientRect().width);
   const nuevoAlto = altoCompleto();
+  altoHeader = Math.round(h.getBoundingClientRect().height);
+  hayHero.value = !!buscarHero(performance.now());
   if (nuevoAncho === ancho && nuevoAlto === alto && ctx) return;
   ancho = nuevoAncho;
   alto = nuevoAlto;
@@ -171,6 +180,11 @@ function medir() {
 function dibujar(dt, t) {
   if (!ctx) return;
   ctx.clearRect(0, 0, ancho, alto);
+  // Recorte en el borde inferior del header: caen por detrás y aparecen al salir.
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, altoHeader, ancho, Math.max(0, alto - altoHeader));
+  ctx.clip();
   for (const p of luces) {
     p.y += p.v * dt;
     p.deriva += dt * 0.7;
@@ -189,6 +203,7 @@ function dibujar(dt, t) {
     ctx.drawImage(p.s, -tam / 2, -tam / 2, tam, tam);
     ctx.restore();
   }
+  ctx.restore();
   ctx.globalAlpha = 1;
 }
 
