@@ -1,5 +1,5 @@
 <!-- src/modules/shop/components/ShopEstrellaFugaz.vue
-     Modo navidad: tres estrellas fugaces doradas entran por la izquierda, una
+     Modo navidad: tres estrellas fugaces blancas entran por la izquierda, una
      detrás de otra, con cola de chispas, y cada una estalla (destello; el
      anillo de chispas lo dibuja ShopNavidad) en una zona distinta del banner: izquierda, arriba al centro y
      derecha. Cada estallido avisa con el evento "explota" y su posición en la
@@ -61,14 +61,29 @@ const CRUCE_MS = 2500; // 7,8 % del ciclo de 32 s
 const booms = [];
 const esperas = [];
 
-// La animación avisa cuando arranca cada vuelta; el estallido llega al terminar el cruce.
+const CICLO_MS = 32000;
+
+// La animación avisa cuando arranca cada vuelta; el estallido llega al terminar
+// el cruce. La espera se calcula con el reloj de la propia animación (el evento
+// puede llegar tarde y un setTimeout fijo se iría corriendo respecto del dibujo).
+// Con la pestaña oculta no se estalla: el navegador frena los temporizadores y
+// al volver se juntarían varios fuegos de golpe; la vuelta siguiente sale bien.
 function programar(i, e) {
   if (e.target !== e.currentTarget) return;
   clearTimeout(esperas[i]);
+  let espera = CRUCE_MS;
+  const anim = e.target.getAnimations?.().find((a) => String(a.animationName || "").startsWith("xmz-x"));
+  if (anim && typeof anim.currentTime === "number") {
+    const retraso = estrellas[i].d * 1000;
+    const enVuelta = (((anim.currentTime - retraso) % CICLO_MS) + CICLO_MS) % CICLO_MS;
+    if (enVuelta > CRUCE_MS) return; // ya pasó el estallido de esta vuelta
+    espera = CRUCE_MS - enVuelta;
+  }
   esperas[i] = setTimeout(() => {
+    if (document.hidden) return;
     const r = booms[i]?.getBoundingClientRect();
     if (r) emit("explota", { x: r.left + r.width / 2, y: r.top + r.height / 2 });
-  }, CRUCE_MS);
+  }, espera);
 }
 
 onBeforeUnmount(() => esperas.forEach(clearTimeout));

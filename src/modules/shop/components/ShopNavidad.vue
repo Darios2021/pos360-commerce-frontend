@@ -100,6 +100,13 @@ function medir() {
   altoHeader = Math.round(h.getBoundingClientRect().height);
   zona.value?.style.setProperty("--xm-header", `${altoHeader}px`);
   hayHero.value = !!buscarHero(performance.now());
+  // Las máscaras de todas las imágenes del banner se preparan de antemano: si
+  // no, el primer fuego de atrás se vería adelante y desaparecería de golpe
+  // sobre los productos al terminar de cargar la máscara.
+  hero?.querySelectorAll("img.ml-bg").forEach((im) => {
+    const url = im.currentSrc || im.src;
+    if (url) mascara(url);
+  });
   if (nuevoAncho === ancho && nuevoAlto === alto && ctx) return;
   ancho = nuevoAncho;
   alto = nuevoAlto;
@@ -136,7 +143,7 @@ const PALETAS = [
 ];
 const POR_FUEGO = 64; // chispas de la esfera: más llena y más grande, sin cargarla
 const NUCLEO = 16; // chispas claras del centro
-const DURA = 30; // s que tarda en abrirse del todo y apagarse
+const DURA = 24; // s que vive la chispa más larga (las demás se apagan antes)
 let chispas = [];
 let fuegos = 0;
 
@@ -254,7 +261,12 @@ function chispa(cx, cy, radio, dura, caida, color, luz, grosor, halo = color) {
   // dirección al azar sobre la esfera, proyectada: alcance en el plano = sen(θ)
   const fi = Math.random() * Math.PI * 2;
   const cosT = Math.random() * 2 - 1;
-  const alcance = radio * Math.sqrt(1 - cosT * cosT) * (0.94 + Math.random() * 0.1);
+  // Vida de cada chispa: la mayoría corta y unas pocas largas, así la cantidad
+  // baja de a poco después del estallido (pedido del usuario: que no termine
+  // invadiendo el banner). Las que viven poco tampoco llegan tan lejos.
+  const vidaRel = 0.2 + 0.8 * Math.random() ** 1.8;
+  const alcance =
+    radio * Math.sqrt(1 - cosT * cosT) * (0.94 + Math.random() * 0.1) * (0.55 + 0.45 * vidaRel);
   return {
     cx,
     cy,
@@ -262,7 +274,7 @@ function chispa(cx, cy, radio, dura, caida, color, luz, grosor, halo = color) {
     dy: Math.sin(fi) * alcance,
     caida,
     edad: 0,
-    dura: dura * (0.9 + Math.random() * 0.15),
+    dura: dura * vidaRel,
     color,
     luz,
     halo,
@@ -330,9 +342,9 @@ function dibujar(dt) {
     // Con los segundos cada chispa se achica (del 100 % al 30 % del grosor) y
     // pierde intensidad de a poco, hasta apagarse.
     const vida = 1 - k;
-    let a = Math.pow(vida, 1.3);
+    let a = vida * vida; // se degrada rápido después del estallido
     if (c.chispea && k > 0.45) a *= Math.random() < 0.4 ? 0.25 : 1; // chisporroteo
-    const grosor = c.grosor * (0.3 + 0.7 * vida);
+    const grosor = c.grosor * (0.15 + 0.85 * Math.pow(vida, 1.5)); // se achica
     const [x, y] = posicion(c, c.edad);
     // estela: lo recorrido en 0,4 s (larga al reventar, un punto al final)
     const [x0, y0] = posicion(c, Math.max(0, c.edad - 0.4));
@@ -379,11 +391,23 @@ function explosion({ x, y }) {
   arrancar();
 }
 
+// Con la zona fuera de la pantalla (página bajada) las chispas siguen
+// envejeciendo pero no se dibujan: al volver arriba están donde corresponde.
+function avanzar(dt) {
+  for (const c of chispas) c.edad += dt;
+  chispas = chispas.filter((c) => c.edad < c.dura);
+}
+
 function cuadro(t) {
   const dt = ultimo ? Math.min((t - ultimo) / 1000, 0.05) : 0;
   ultimo = t;
-  ajustarRecorte(t);
-  dibujar(dt);
+  const fuera = (header()?.getBoundingClientRect().top ?? 0) + alto < 0;
+  if (fuera && chispas.length) {
+    avanzar(dt);
+  } else {
+    ajustarRecorte(t);
+    dibujar(dt);
+  }
   raf = requestAnimationFrame(cuadro);
 }
 
