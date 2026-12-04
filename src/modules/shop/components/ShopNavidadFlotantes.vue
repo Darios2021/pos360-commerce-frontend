@@ -1,6 +1,6 @@
 <!-- src/modules/shop/components/ShopNavidadFlotantes.vue
      Modo navidad: decoración flotante en los márgenes de la tienda.
-     - Esferas, bastones y moños rojos colgando a los costados, saliendo de atrás del header
+     - Esferas doradas, plateadas con franja roja y estrellas doradas colgando a los costados, saliendo de atrás del header
        (z-index 50, el header es 60) y balanceándose.
      - Papá Noel saludando, flotando en el margen izquierdo, por encima de la
        burbuja del chat.
@@ -9,6 +9,34 @@
      muestra. Lo monta ShopLayout; cuándo se muestra: utils/navidad.js. -->
 <template>
   <div class="xmf" aria-hidden="true">
+    <!-- Degradés y filtros compartidos por los colgantes (ids con prefijo xmf-) -->
+    <svg class="xmf-defs" width="0" height="0" focusable="false">
+      <defs>
+        <radialGradient id="xmf-oro" cx=".35" cy=".3" r=".8">
+          <stop offset="0" stop-color="#fff4b8" /><stop offset=".35" stop-color="#f2b705" />
+          <stop offset=".8" stop-color="#a06c00" /><stop offset="1" stop-color="#5e3d00" />
+        </radialGradient>
+        <radialGradient id="xmf-plata" cx=".35" cy=".3" r=".8">
+          <stop offset="0" stop-color="#ffffff" /><stop offset=".4" stop-color="#d7dde5" />
+          <stop offset=".85" stop-color="#7d8896" /><stop offset="1" stop-color="#4a5360" />
+        </radialGradient>
+        <linearGradient id="xmf-tapa" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#8a6a1c" /><stop offset=".45" stop-color="#ffe9a0" />
+          <stop offset=".6" stop-color="#e0b13a" /><stop offset="1" stop-color="#6e5212" />
+        </linearGradient>
+        <linearGradient id="xmf-oroLin" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff4b8" /><stop offset=".5" stop-color="#f2b705" /><stop offset="1" stop-color="#8a5a00" />
+        </linearGradient>
+        <filter id="xmf-glitter" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="5" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 .9  0 0 0 9 -6.2" result="p" />
+          <feComposite in="p" in2="SourceGraphic" operator="in" />
+        </filter>
+        <filter id="xmf-dif"><feGaussianBlur stdDeviation="1.6" /></filter>
+        <clipPath id="xmf-clip"><circle cx="40" cy="58" r="30" /></clipPath>
+      </defs>
+    </svg>
+
     <div v-for="lado in ['izq', 'der']" :key="lado" class="xmf-lado" :class="`xmf-lado--${lado}`">
       <div
         v-for="a in adornos[lado]"
@@ -16,47 +44,42 @@
         class="xmf-adorno"
         :style="{ left: `${a.x}px`, animationDuration: `${a.vaiven}s`, animationDelay: `${a.desfase}s` }"
       >
-        <svg :width="40" :height="a.largo + 44" :viewBox="`0 0 40 ${a.largo + 44}`" focusable="false">
-          <line x1="20" y1="0" x2="20" :y2="a.largo" class="xmf-hilo" />
+        <svg :width="48" :height="a.largo + 60" :viewBox="`0 0 48 ${a.largo + 60}`" focusable="false">
+          <line x1="24" y1="0" x2="24" :y2="a.largo" class="xmf-hilo" />
 
-          <!-- bastón rojo y blanco -->
-          <g v-if="a.tipo === 'baston'" :transform="`translate(20 ${a.largo})`">
-            <path d="M-6 40 L-6 12 Q -6 2 3 2 Q 12 2 12 11" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none" />
-            <path
-              d="M-6 40 L-6 12 Q -6 2 3 2 Q 12 2 12 11"
-              stroke="#d7262e"
-              stroke-width="7"
-              stroke-linecap="round"
-              stroke-dasharray="5 5"
-              fill="none"
-            />
+          <!-- El dibujo va en coordenadas 80 x 92; la argolla queda en el extremo del hilo -->
+          <g :transform="`translate(${24 - 40 * a.escala} ${a.largo - 13.5 * a.escala}) scale(${a.escala})`">
+            <!-- estrella dorada 3D -->
+            <template v-if="a.tipo === 'estrella'">
+              <circle cx="40" cy="13.5" r="3.5" fill="none" stroke="url(#xmf-tapa)" stroke-width="1.6" />
+              <g transform="translate(40 52)">
+                <path d="M0 -36 L10.6 -11.7 L34.2 -11.1 L17.1 5.4 L21.2 29 L0 17.1 L-21.2 29 L-17.1 5.4 L-34.2 -11.1 L-10.6 -11.7 Z" fill="url(#xmf-oroLin)" />
+                <g opacity=".9">
+                  <path d="M0 -36 L0 0 L10.6 -11.7 Z" fill="#fff6c8" />
+                  <path d="M34.2 -11.1 L0 0 L17.1 5.4 Z" fill="#c98f00" />
+                  <path d="M21.2 29 L0 0 L0 17.1 Z" fill="#a87400" />
+                  <path d="M-21.2 29 L0 0 L-17.1 5.4 Z" fill="#d9a10a" />
+                  <path d="M-34.2 -11.1 L0 0 L-10.6 -11.7 Z" fill="#ffe27a" />
+                </g>
+                <circle cx="-6" cy="-12" r="2" fill="#fff" />
+              </g>
+            </template>
+
+            <!-- esferas: dorada o plateada con franja roja con purpurina -->
+            <template v-else>
+              <rect x="31" y="20" width="18" height="10" rx="2" fill="url(#xmf-tapa)" />
+              <path d="M33 23 H47 M33 26 H47" stroke="#6e5212" stroke-width=".7" opacity=".6" />
+              <circle cx="40" cy="17" r="3.5" fill="none" stroke="url(#xmf-tapa)" stroke-width="1.6" />
+              <circle cx="40" cy="58" r="30" :fill="a.tipo === 'plata' ? 'url(#xmf-plata)' : 'url(#xmf-oro)'" />
+              <g v-if="a.tipo === 'plata'" clip-path="url(#xmf-clip)">
+                <rect x="8" y="52" width="64" height="12" fill="#e3101c" opacity=".9" />
+                <rect x="8" y="52" width="64" height="12" fill="#fff" filter="url(#xmf-glitter)" />
+              </g>
+              <ellipse cx="30" cy="44" rx="9" ry="6" fill="#fff" opacity=".6" filter="url(#xmf-dif)" transform="rotate(-30 30 44)" />
+              <circle cx="28" cy="42" r="2.4" fill="#fff" opacity=".9" />
+              <path d="M14 66 Q 24 84 44 86" stroke="#fff" stroke-width="2" fill="none" opacity=".25" stroke-linecap="round" />
+            </template>
           </g>
-
-          <!-- moño rojo -->
-          <g v-else-if="a.tipo === 'mono'" :transform="`translate(20 ${a.largo + 12})`">
-            <path d="M0 0 Q -16 -14 -17 -2 Q -16 9 0 0 Z" fill="#d7262e" />
-            <path d="M0 0 Q 16 -14 17 -2 Q 16 9 0 0 Z" fill="#d7262e" />
-            <path d="M0 0 Q -9 -7 -11 -2" stroke="#a8141b" stroke-width="1.4" fill="none" />
-            <path d="M0 0 Q 9 -7 11 -2" stroke="#a8141b" stroke-width="1.4" fill="none" />
-            <path d="M-2 2 L-8 20 L-4 18 L-3 22 Z" fill="#b3141c" />
-            <path d="M2 2 L8 20 L4 18 L3 22 Z" fill="#b3141c" />
-            <circle cx="0" cy="0" r="4" fill="#b3141c" />
-          </g>
-
-          <template v-else>
-            <rect x="15" :y="a.largo" width="10" height="7" rx="1.5" fill="#c9a24a" />
-            <circle cx="20" :cy="a.largo + 7" r="2.2" fill="none" stroke="#c9a24a" stroke-width="1.2" />
-            <circle cx="20" :cy="a.largo + 24" :r="a.radio" :fill="a.color" />
-            <!-- franja -->
-            <path
-              :d="`M ${20 - a.radio + 1} ${a.largo + 26} Q 20 ${a.largo + 31} ${20 + a.radio - 1} ${a.largo + 26}`"
-              stroke="rgba(255,255,255,0.75)"
-              stroke-width="2.2"
-              fill="none"
-            />
-            <!-- brillo -->
-            <ellipse :cx="20 - a.radio * 0.38" :cy="a.largo + 24 - a.radio * 0.4" :rx="a.radio * 0.28" :ry="a.radio * 0.18" fill="rgba(255,255,255,0.55)" transform-origin="center" />
-          </template>
         </svg>
       </div>
     </div>
@@ -208,22 +231,18 @@
 <script setup>
 // largo: cuánto cuelga el hilo desde el borde superior de la ventana (el header
 // mide ~122 px, así que todo lo que cuelga menos queda tapado por él).
-// Todo en rojo: esferas en tres tonos, bastones rojo y blanco y moños.
-const ROJO = "#d7262e";
-const BORRAVINO = "#a8141b";
-const CORAL = "#ec4048";
+// Elegidos por el usuario: esfera plateada con franja roja con purpurina,
+// estrella dorada 3D y esfera dorada. escala: tamaño sobre el dibujo de 80 px.
 const adornos = {
   izq: [
-    { x: 18, largo: 170, radio: 14, color: ROJO, tipo: "esfera", vaiven: 4.2, desfase: 0 },
-    { x: 58, largo: 250, radio: 17, color: BORRAVINO, tipo: "esfera", vaiven: 5.1, desfase: -1.3 },
-    { x: 98, largo: 190, radio: 0, color: "", tipo: "baston", vaiven: 4.6, desfase: -2.1 },
-    { x: 128, largo: 140, radio: 0, color: "", tipo: "mono", vaiven: 4.4, desfase: -0.9 },
+    { x: 14, largo: 175, tipo: "plata", escala: 0.5, vaiven: 4.2, desfase: 0 },
+    { x: 54, largo: 250, tipo: "estrella", escala: 0.55, vaiven: 5.1, desfase: -1.3 },
+    { x: 94, largo: 195, tipo: "oro", escala: 0.46, vaiven: 4.6, desfase: -2.1 },
   ],
   der: [
-    { x: 0, largo: 150, radio: 0, color: "", tipo: "mono", vaiven: 4.3, desfase: -1.5 },
-    { x: 30, largo: 215, radio: 0, color: "", tipo: "baston", vaiven: 4.8, desfase: -0.7 },
-    { x: 68, largo: 160, radio: 15, color: CORAL, tipo: "esfera", vaiven: 4.0, desfase: -1.8 },
-    { x: 104, largo: 270, radio: 16, color: ROJO, tipo: "esfera", vaiven: 5.4, desfase: -0.4 },
+    { x: 8, largo: 210, tipo: "oro", escala: 0.48, vaiven: 4.8, desfase: -0.7 },
+    { x: 50, largo: 160, tipo: "estrella", escala: 0.5, vaiven: 4.0, desfase: -1.8 },
+    { x: 92, largo: 270, tipo: "plata", escala: 0.54, vaiven: 5.4, desfase: -0.4 },
   ],
 };
 </script>
@@ -251,15 +270,22 @@ const adornos = {
 .xmf-lado--izq { left: 6px; }
 .xmf-lado--der { right: 14px; }
 
+.xmf-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
 .xmf-adorno {
   position: absolute;
   top: 0;
-  transform-origin: 20px 0;
+  transform-origin: 24px 0;
   animation-name: xmf-vaiven;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
   animation-direction: alternate;
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.22));
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
 }
 
 .xmf-adorno svg {
