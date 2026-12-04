@@ -157,6 +157,101 @@
 
       </div>
     </div>
+
+    <!-- ESCRITORIO (901 px o más). Sigue el pie de la Policía de San Juan:
+         banda de marca, columnas con rótulo y banda inferior. El bloque de
+         arriba (footer-inner) es el del teléfono y queda como estaba; cada uno
+         se oculta con display:none en el ancho que no le toca. -->
+    <div class="pie-esc">
+      <div class="pie-marca">
+        <div class="pie-caja pie-marca-fila">
+          <router-link to="/shop" class="pie-marca-link" aria-label="San Juan Tecnología, inicio de la tienda">
+            <img v-if="logoUrl" :src="logoUrl" :alt="branding.name" class="pie-logo" />
+            <span v-else class="pie-logo-texto">{{ branding.name }}</span>
+          </router-link>
+          <a :href="whatsappUrl" target="_blank" rel="noopener" class="pie-cta">
+            <v-icon size="22" aria-hidden="true">mdi-whatsapp</v-icon>
+            <span>Escribinos por WhatsApp</span>
+            <span class="pie-oculto">(se abre en otra pestaña)</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="pie-caja pie-grilla">
+        <nav class="pie-grupo" aria-labelledby="pie-rot-tienda">
+          <h2 id="pie-rot-tienda" class="pie-rot">Tienda</h2>
+          <ul class="pie-lista">
+            <li><router-link to="/shop" class="pie-link">Inicio</router-link></li>
+            <li><router-link to="/shop/categories" class="pie-link">Categorías</router-link></li>
+            <li><router-link to="/shop/cart" class="pie-link">Carrito</router-link></li>
+            <li><router-link to="/shop/account/favorites" class="pie-link">Favoritos</router-link></li>
+            <li><router-link to="/shop/account/orders" class="pie-link">Mis compras</router-link></li>
+            <li><router-link to="/shop/login" class="pie-link">Ingresar</router-link></li>
+          </ul>
+        </nav>
+
+        <nav class="pie-grupo" aria-labelledby="pie-rot-servicios">
+          <h2 id="pie-rot-servicios" class="pie-rot">Servicios</h2>
+          <ul class="pie-lista">
+            <li><router-link :to="{ name: 'shopLandingSeguridad' }" class="pie-link">San Juan Seguridad</router-link></li>
+            <li><router-link :to="{ name: 'shopLandingSistemas' }" class="pie-link">San Juan Sistemas</router-link></li>
+            <li><router-link :to="{ name: 'shopLandingServicioTecnico' }" class="pie-link">Servicio Técnico</router-link></li>
+          </ul>
+        </nav>
+
+        <section class="pie-grupo" aria-labelledby="pie-rot-sucursales">
+          <h2 id="pie-rot-sucursales" class="pie-rot">Sucursales</h2>
+          <ul class="pie-lista pie-lista-suc">
+            <li>
+              <a :href="rivadaviaMapsUrl" target="_blank" rel="noopener" class="pie-suc">
+                <span class="pie-suc-nombre">
+                  Rivadavia
+                  <v-icon size="18" aria-hidden="true">mdi-open-in-new</v-icon>
+                </span>
+                <span class="pie-suc-dir">CESAP, calle Los Jesuitas</span>
+                <span class="pie-oculto">(ver en el mapa, se abre en otra pestaña)</span>
+              </a>
+            </li>
+            <li>
+              <a :href="chimbasMapsUrl" target="_blank" rel="noopener" class="pie-suc">
+                <span class="pie-suc-nombre">
+                  Chimbas
+                  <v-icon size="18" aria-hidden="true">mdi-open-in-new</v-icon>
+                </span>
+                <span class="pie-suc-dir">Chango Más, local 2, Av. Benavidez</span>
+                <span class="pie-oculto">(ver en el mapa, se abre en otra pestaña)</span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="pie-grupo" aria-labelledby="pie-rot-contacto">
+          <h2 id="pie-rot-contacto" class="pie-rot">Contacto</h2>
+          <ul class="pie-lista">
+            <li class="pie-dato">Lunes a viernes<br>9 a 13 y 17 a 21 hs</li>
+            <li><a :href="phoneTel" class="pie-link">+54 9 264 439 2150</a></li>
+            <li><a :href="emailMailto" class="pie-link pie-mail">contacto@sanjuantecnologia.com</a></li>
+          </ul>
+          <div class="pie-redes">
+            <a :href="instagramUrl" target="_blank" rel="noopener" class="pie-red">
+              <v-icon size="22" aria-hidden="true">mdi-instagram</v-icon>
+              <span>Instagram</span>
+              <span class="pie-oculto">(se abre en otra pestaña)</span>
+            </a>
+          </div>
+        </section>
+      </div>
+
+      <div class="pie-legal">
+        <div class="pie-caja pie-legal-fila">
+          <p class="pie-legal-id">© {{ year }} {{ branding.name }}. Todos los derechos reservados.</p>
+          <button type="button" class="pie-arriba" @click="toTop">
+            <v-icon size="20" aria-hidden="true">mdi-arrow-up</v-icon>
+            <span>Volver arriba</span>
+          </button>
+        </div>
+      </div>
+    </div>
   </v-sheet>
 </template>
 
@@ -637,6 +732,316 @@ onMounted(async () => {
 
   .footer-divider {
     margin: 22px 0 14px;
+  }
+}
+
+/* =========================
+   ESCRITORIO (901 px o más), 2026-12-03
+   Estructura, escala y comportamiento del pie de la Policía de San Juan
+   (PsjFooter.vue + psj-v4.css), con el color y los botones de la marca:
+   - banda de marca arriba, filete de 1 px blanco al 16 %;
+   - columnas con rótulo de 16 px en mayúsculas y enlaces de 19 px;
+   - banda inferior con filete al 22 % y texto de 17 px;
+   - foco de 3 px blanco con 3 px de separación, hover con subrayado.
+   Fondo: el primario de la tienda (#02498b). Blanco sobre él: 9,1:1.
+   shop.css pinta de blanco con !important todo lo que hay dentro de
+   .shop-footer; los controles de fondo blanco lo pisan con !important.
+========================= */
+
+.pie-esc {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .footer-inner {
+    display: none;
+  }
+
+  .shop-footer::before {
+    display: none;
+  }
+
+  .pie-esc {
+    display: block;
+    color: #fff;
+  }
+
+  /* 1240 px de contenido: el logo del pie arranca en la vertical del logo
+     del header (medido en 1920 y 1366). */
+  .pie-caja {
+    max-width: 1304px;
+    margin: 0 auto;
+    padding-left: 32px;
+    padding-right: 32px;
+    box-sizing: border-box;
+  }
+
+  .pie-oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .pie-esc a:focus-visible,
+  .pie-esc button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+
+  /* ---- Banda de marca ---- */
+  .pie-marca {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .pie-marca-fila {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 28px;
+    align-items: center;
+    padding-top: 34px;
+    padding-bottom: 34px;
+  }
+
+  .pie-marca-link {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: var(--a11y-toque, 44px);
+    text-decoration: none;
+  }
+
+  .pie-logo {
+    height: 62px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .pie-logo-texto {
+    font-size: 26px;
+    font-weight: 700;
+  }
+
+  /* Botón de la marca: redondeado, sin mayúsculas. Blanco con texto del
+     primario; al pasar el mouse queda con el fondo del pie y borde blanco. */
+  .pie-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 0 28px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+
+  .pie-cta,
+  .pie-cta :deep(*) {
+    color: rgb(var(--v-theme-primary)) !important;
+  }
+
+  .pie-cta:hover {
+    background: transparent;
+  }
+
+  .pie-cta:hover,
+  .pie-cta:hover :deep(*) {
+    color: #fff !important;
+  }
+
+  /* ---- Columnas ---- */
+  .pie-grilla {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+    padding-top: 44px;
+    padding-bottom: 40px;
+  }
+
+  .pie-grupo {
+    min-width: 0;
+  }
+
+  .pie-rot {
+    margin: 0 0 16px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .pie-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 19px;
+    line-height: 1.4;
+  }
+
+  .pie-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--a11y-toque, 44px);
+    color: #fff;
+    text-decoration: none;
+    text-underline-offset: 4px;
+    transition: color 0.18s ease;
+  }
+
+  .pie-link:hover {
+    text-decoration: underline;
+  }
+
+  .pie-mail {
+    overflow-wrap: anywhere;
+  }
+
+  .pie-dato {
+    padding: 8px 0;
+  }
+
+  /* Sucursales: cada una es un enlace al mapa, nombre arriba y dirección
+     abajo, sin tarjeta (el pie de PSJ no usa cajas). */
+  .pie-lista-suc {
+    gap: 14px;
+  }
+
+  .pie-suc {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: var(--a11y-toque, 44px);
+    padding: 4px 0;
+    text-decoration: none;
+    text-underline-offset: 4px;
+  }
+
+  .pie-suc-nombre {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+  }
+
+  .pie-suc-dir {
+    font-size: 17px;
+    line-height: 1.45;
+  }
+
+  .pie-suc:hover .pie-suc-nombre,
+  .pie-suc:hover .pie-suc-dir {
+    text-decoration: underline;
+  }
+
+  .pie-redes {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  /* Igual que .pie-red de PSJ (borde al 45 %, se invierte al pasar el
+     mouse), pero redondeado y con el nombre de la red escrito. */
+  .pie-red {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 50px;
+    padding: 0 20px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 999px;
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+
+  .pie-red:hover {
+    background: #fff;
+    border-color: #fff;
+  }
+
+  .pie-red:hover,
+  .pie-red:hover :deep(*) {
+    color: rgb(var(--v-theme-primary)) !important;
+  }
+
+  /* ---- Banda inferior ---- */
+  .pie-legal {
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .pie-legal-fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding-top: 22px;
+    padding-bottom: 28px;
+    /* el botón flotante de WhatsApp (fijo abajo a la derecha) tapaba
+       "Volver arriba" cuando la caja llega al borde de la ventana */
+    padding-right: max(32px, calc(104px - (100vw - 1304px) / 2));
+  }
+
+  .pie-legal-id {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .pie-arriba {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 999px;
+    background: transparent;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+
+  .pie-arriba:hover {
+    background: #fff;
+    border-color: #fff;
+  }
+
+  .pie-arriba:hover,
+  .pie-arriba:hover :deep(*) {
+    color: rgb(var(--v-theme-primary)) !important;
+  }
+}
+
+/* Cuatro columnas cuando entra el mail a 19 px sin cortarse. */
+@media (min-width: 1200px) {
+  .pie-grilla {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.35fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pie-esc * {
+    transition: none !important;
   }
 }
 </style>
