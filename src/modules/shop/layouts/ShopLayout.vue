@@ -155,7 +155,10 @@ const navidad = ref(false);
 onMounted(() => {
   navidad.value = navidadActiva();
   applyShopThemeFromServer();
-  montarBurbuja();
+  // Burbuja del asistente apagada en la tienda (pedido del usuario, 2026-12-04):
+  // en el teléfono tapaba contenido junto a la barra inferior. Para volver a
+  // prenderla, llamar montarBurbuja() acá.
+  desmontarBurbuja();
 });
 // Al salir de la tienda (por ejemplo a /app) la burbuja se va con ella.
 onBeforeUnmount(desmontarBurbuja);
