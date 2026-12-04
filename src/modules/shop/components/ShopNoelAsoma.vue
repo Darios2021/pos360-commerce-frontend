@@ -1,9 +1,9 @@
 <!-- src/modules/shop/components/ShopNoelAsoma.vue
      Modo navidad: Papá Noel se asoma por la esquina inferior derecha del banner,
-     saluda unos segundos y se vuelve a esconder. Ciclo de 30 s, desfasado de la
-     estrella fugaz (ShopEstrellaFugaz) para que no coincidan. Mismo dibujo que el
-     de los márgenes (ShopNavidadFlotantes), con ids propios (prefijo xma): aquel
-     se oculta en pantallas angostas y sus degradés dejarían de pintarse.
+     saluda unos segundos y se vuelve a esconder. Aparece a los 3,5 s, justo
+     después del estallido de la estrella fugaz (ShopEstrellaFugaz), y se repite
+     cada 20 s. Es el dibujo que antes flotaba en el margen izquierdo, con ids
+     propios (prefijo xma).
      Lo monta ShopNavidad dentro de su zona recortada: no recibe clics. -->
 <template>
   <div class="xma" aria-hidden="true">
@@ -156,8 +156,8 @@
   width: 118px;
   pointer-events: none;
   transform: translateY(105%);
-  animation: xma-asoma 30s ease-in-out infinite;
-  animation-delay: 15s;
+  animation: xma-asoma 20s ease-in-out infinite;
+  animation-delay: 3.5s;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
 }
 
@@ -167,13 +167,13 @@
   height: auto;
 }
 
-/* Sube en 1,2 s, se queda unos 6 s saludando y baja. */
+/* Aparece a los 3,5 s, después del estallido de la estrella: sube en 0,8 s, saluda unos 6 s y baja. */
 @keyframes xma-asoma {
   0%   { transform: translateY(105%); }
   4%   { transform: translateY(14%) rotate(-4deg); }
-  6%   { transform: translateY(16%) rotate(-2deg); }
-  24%  { transform: translateY(14%) rotate(-4deg); }
-  29%  { transform: translateY(105%); }
+  7%   { transform: translateY(16%) rotate(-2deg); }
+  35%  { transform: translateY(14%) rotate(-4deg); }
+  40%  { transform: translateY(105%); }
   100% { transform: translateY(105%); }
 }
 
