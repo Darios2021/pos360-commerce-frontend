@@ -347,6 +347,26 @@ export async function getShopPaymentConfig() {
   };
 }
 
+/**
+ * BANNER PRINCIPAL
+ * GET /api/v1/public/shop/hero
+ * Devuelve los slides activos y vigentes, ya ordenados. Timeout corto: si la
+ * API tarda, la home usa las imágenes de respaldo en lugar de esperar.
+ */
+export async function getShopHero({ timeout = 3500 } = {}) {
+  const r = await api.get("/shop/hero", { timeout });
+  const list = Array.isArray(r.data?.slides) ? r.data.slides : [];
+  return list
+    .map((s) => ({
+      id: String(s?.id || ""),
+      image: s?.image ? absUrl(s.image) : "",
+      imageMobile: s?.image_mobile ? absUrl(s.image_mobile) : "",
+      alt: String(s?.alt || ""),
+      link: s?.link && typeof s.link === "object" ? s.link : { type: "shop" },
+    }))
+    .filter((s) => s.image);
+}
+
 // ========================================
 // default in_stock configurable (por defecto TODOS)
 // ========================================

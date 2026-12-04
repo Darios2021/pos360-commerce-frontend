@@ -28,6 +28,7 @@ export const ROUTE_TREE = {
   users:                    { label: "Usuarios",        section: "Configuración" },
   profile:                  { label: "Perfil" },
   shopBranding:             { label: "Marca",           section: "Tienda" },
+  shopHero:                 { label: "Banner principal", section: "Tienda" },
   shopBrandingContact:      { label: "Contacto",        section: "Tienda" },
   shopBrandingSocial:       { label: "Redes",           section: "Tienda" },
   shopBrandingShare:        { label: "Vista al compartir", section: "Tienda" },

@@ -3,10 +3,15 @@
 <template>
   <section class="ml-hero">
     <div class="ml-hero-inner">
-      <v-window v-model="idx" class="ml-window" :show-arrows="false" :touch="true">
-        <v-window-item v-for="(s, i) in slidesSafe" :key="i">
-          <div class="ml-slide" :style="slideRatioStyle(i, s)" @click="emitClick(s)">
-            <img class="ml-bg" :src="getSlideImage(s)" :alt="s.title || 'slide'" loading="eager" />
+      <!-- Mientras llega el banner: hueco con la proporción de siempre (sin salto de página) -->
+      <div v-if="!fuente" class="ml-window">
+        <div class="ml-slide ml-slide--espera" :style="placeholderStyle" aria-hidden="true" />
+      </div>
+
+      <v-window v-else v-model="idx" class="ml-window" :show-arrows="false" :touch="true">
+        <v-window-item v-for="s in slidesSafe" :key="s.id || getSlideImage(s)">
+          <div class="ml-slide" :style="slideRatioStyle(s)" @click="emitClick(s)">
+            <img class="ml-bg" :src="getSlideImage(s)" :alt="s.alt || s.title || 'Banner'" loading="eager" />
 
             <!-- ✅ overlay por slide -->
             <div v-if="showOverlay && !s.noOverlay" class="ml-overlay" />
@@ -76,6 +81,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from "vue";
 import { useRouter } from "vue-router";
 import { useDisplay } from "vuetify";
+import { getShopHero } from "@/modules/shop/service/shop.public.api";
 
 const router = useRouter();
 
@@ -83,7 +89,7 @@ const router = useRouter();
 const { xs } = useDisplay();
 
 const props = defineProps({
-  slides: { type: Array, default: () => [] }, // (no se usa en desktop en esta versión)
+  slides: { type: Array, default: () => [] }, // (no se usa: los slides salen de la API o del respaldo)
   autoplay: { type: Boolean, default: true },
   interval: { type: Number, default: 6500 },
   branchId: { type: [Number, String], default: 3 },
@@ -95,61 +101,50 @@ const props = defineProps({
 
 const emit = defineEmits(["goShop", "clickSlide"]);
 
-/* ✅ MOBILE: SOLO ESTOS 4 SLIDES (orden fijo) */
+/* ===========================
+   RESPALDO: las 8 imágenes de siempre.
+   Se usan si la API falla, tarda o no hay slides activos.
+   El banner se administra en Tienda > Banner principal (shop_settings.hero).
+   =========================== */
 const MOBILE_ONLY_SLIDES = [
-  {
-    imageMobile: "https://storage-files.cingulado.org/pos360/media/1770903361128-e181e4da4c3a662d.webp",
-    noText: true,
-    noOverlay: true,
-    action: { type: "shop" },
-  },
-  {
-    imageMobile: "https://storage-files.cingulado.org/pos360/media/1770903354672-fc7932f140df70df.webp",
-    noText: true,
-    noOverlay: true,
-    action: { type: "shop" },
-  },
-  {
-    imageMobile: "https://storage-files.cingulado.org/pos360/media/1770903349299-716cc26c9ef934fa.webp",
-    noText: true,
-    noOverlay: true,
-    action: { type: "shop" },
-  },
-  {
-    imageMobile: "https://storage-files.cingulado.org/pos360/media/1770903342999-ce655b383b8f5793.webp",
-    noText: true,
-    noOverlay: true,
-    action: { type: "shop" },
-  },
+  "https://storage-files.cingulado.org/pos360/media/1770903361128-e181e4da4c3a662d.webp",
+  "https://storage-files.cingulado.org/pos360/media/1770903354672-fc7932f140df70df.webp",
+  "https://storage-files.cingulado.org/pos360/media/1770903349299-716cc26c9ef934fa.webp",
+  "https://storage-files.cingulado.org/pos360/media/1770903342999-ce655b383b8f5793.webp",
 ];
 
-/* ✅ DESKTOP: SOLO ESTOS 4 NUEVOS SLIDES */
 const DESKTOP_ONLY_SLIDES = [
-  {
-    image: "https://storage-files.cingulado.org/pos360/media/1772940300994-b27df50809df4046.webp",
-    noText: true,
-    noOverlay: true,
-    action: { type: "shop" },
-  },
-  {
-    image: "https://storage-files.cingulado.org/pos360/media/1772940323537-24e8ab20edd1d7e2.webp",
-    noText: true,
-    noOverlay: true,
-    action: { type: "shop" },
-  },
-  {
-    image: "https://storage-files.cingulado.org/pos360/media/1772940332137-90f5e1e086afaf92.webp",
-    noText: true,
-    noOverlay: true,
-    action: { type: "shop" },
-  },
-  {
-    image: "https://storage-files.cingulado.org/pos360/media/1772940340936-8bab7563cfc89e28.webp",
-    noText: true,
-    noOverlay: true,
-    action: { type: "shop" },
-  },
+  "https://storage-files.cingulado.org/pos360/media/1772940300994-b27df50809df4046.webp",
+  "https://storage-files.cingulado.org/pos360/media/1772940323537-24e8ab20edd1d7e2.webp",
+  "https://storage-files.cingulado.org/pos360/media/1772940332137-90f5e1e086afaf92.webp",
+  "https://storage-files.cingulado.org/pos360/media/1772940340936-8bab7563cfc89e28.webp",
 ];
+
+const FALLBACK_SLIDES = DESKTOP_ONLY_SLIDES.map((image, i) => ({
+  id: `respaldo-${i}`,
+  image,
+  imageMobile: MOBILE_ONLY_SLIDES[i] || "",
+  noText: true,
+  noOverlay: true,
+  link: { type: "shop" },
+}));
+
+/* ===========================
+   Fuente: API una sola vez por vista.
+   null = todavía no se decidió (se muestra el hueco con la proporción de siempre).
+   =========================== */
+const fuente = ref(null);
+
+onMounted(async () => {
+  try {
+    const list = await getShopHero();
+    fuente.value = list.length
+      ? list.map((s) => ({ ...s, noText: true, noOverlay: true }))
+      : FALLBACK_SLIDES;
+  } catch {
+    fuente.value = FALLBACK_SLIDES;
+  }
+});
 
 /* rutas */
 function goToShopCategory(catId, subId = null, q = null) {
@@ -172,9 +167,26 @@ function goToSearch(q) {
   });
 }
 
+function goToUrl(url) {
+  let u = null;
+  try {
+    u = new URL(String(url || ""), window.location.origin);
+  } catch {
+    return;
+  }
+  if (u.protocol !== "http:" && u.protocol !== "https:") return;
+
+  // Misma tienda: navega sin recargar. Afuera: pestaña nueva.
+  if (u.origin === window.location.origin) {
+    router.push(`${u.pathname}${u.search}${u.hash}`).catch(() => {});
+    return;
+  }
+  window.open(u.toString(), "_blank", "noopener");
+}
+
 function emitClick(slide) {
   emit("clickSlide", slide);
-  if (slide?.action) runAction(slide.action);
+  runAction(slide?.link || slide?.action);
 }
 
 /* ✅ Desktop SIEMPRE image, Mobile SOLO XS usa imageMobile */
@@ -184,8 +196,8 @@ function getSlideImage(slide) {
   return xs.value ? mobile || base : base;
 }
 
-/* ✅ Fuente de slides: Mobile(XS)=4 fijos | Desktop=4 fijos */
-const slidesSafe = computed(() => (xs.value ? MOBILE_ONLY_SLIDES : DESKTOP_ONLY_SLIDES));
+/* ✅ Fuente de slides: API o respaldo, solo los que tienen imagen para este modo */
+const slidesSafe = computed(() => (fuente.value || []).filter((s) => !!getSlideImage(s)));
 
 const idx = ref(0);
 
@@ -204,21 +216,24 @@ watch(
 );
 
 /* ===========================
-   ✅ Aspect Ratio REAL por slide
+   ✅ Aspect Ratio REAL por imagen (clave: URL)
    =========================== */
-const ratios = ref({}); // key: `${i}|${mode}` => ratioNumber
+const ratios = ref({}); // key: url => ratioNumber
 
-function ratioKey(i, mode) {
-  return `${i}|${mode}`;
-}
 function currentMode() {
   return xs.value ? "m" : "d";
 }
 
-function ensureRatio(i, url, mode) {
-  if (!url) return;
-  const key = ratioKey(i, mode);
-  if (ratios.value[key]) return;
+function fallbackRatio() {
+  // mobile 4:5 (0.8) | desktop 1920x600 (3.2)
+  return currentMode() === "m" ? 0.8 : 3.2;
+}
+
+const placeholderStyle = computed(() => ({ "--ml-ar": String(fallbackRatio()) }));
+
+function ensureRatio(url) {
+  if (!url || typeof window === "undefined") return;
+  if (ratios.value[url]) return;
 
   const img = new Image();
   img.decoding = "async";
@@ -226,43 +241,43 @@ function ensureRatio(i, url, mode) {
   img.onload = () => {
     const w = Number(img.naturalWidth || 0);
     const h = Number(img.naturalHeight || 0);
-    if (w > 0 && h > 0) ratios.value = { ...ratios.value, [key]: w / h };
+    if (w > 0 && h > 0) ratios.value = { ...ratios.value, [url]: w / h };
   };
   img.src = url;
 }
 
 watchEffect(() => {
-  const mode = currentMode();
-  slidesSafe.value.forEach((s, i) => {
-    const url = mode === "m" ? (s?.imageMobile || s?.mobileImage || s?.image || "") : (s?.image || "");
-    ensureRatio(i, url, mode);
-  });
+  slidesSafe.value.forEach((s) => ensureRatio(getSlideImage(s)));
 });
 
-function slideRatioStyle(i, slide) {
-  const mode = currentMode();
+function slideRatioStyle(slide) {
   const url = getSlideImage(slide);
-
-  // fallbacks: mobile 4:5 (0.8) | desktop 1920x600 (3.2)
-  const fallback = mode === "m" ? 0.8 : 3.2;
-  const key = ratioKey(i, mode);
-  const r = Number(ratios.value[key] || 0) || fallback;
-
-  ensureRatio(i, url, mode);
-
+  const r = Number(ratios.value[url] || 0) || fallbackRatio();
   return {
     "--ml-ar": String(r),
   };
 }
 
-/* acciones */
+/* acciones
+   link (API): { type: "shop" | "category" | "product" | "url", ... }
+   action (formato viejo): { type: "category" | "search", cat, sub, q } */
 function runAction(action) {
   if (!action || typeof action !== "object") {
     emit("goShop");
     return;
   }
   if (action.type === "category") {
-    goToShopCategory(action.cat, action.sub || null, action.q || null);
+    const cat = action.category_id || action.cat;
+    if (!cat) return emit("goShop");
+    goToShopCategory(cat, action.subcategory_id || action.sub || null, action.q || null);
+    return;
+  }
+  if (action.type === "product" && action.product_id) {
+    router.push(`/shop/product/${encodeURIComponent(String(action.product_id))}`);
+    return;
+  }
+  if (action.type === "url" && action.url) {
+    goToUrl(action.url);
     return;
   }
   if (action.type === "search") {
@@ -273,18 +288,22 @@ function runAction(action) {
 }
 
 function goPrimary(slide) {
-  runAction(slide?.primaryAction || slide?.action);
+  runAction(slide?.primaryAction || slide?.link || slide?.action);
 }
 function goSecondary(slide) {
-  runAction(slide?.secondaryAction || slide?.action);
+  runAction(slide?.secondaryAction || slide?.link || slide?.action);
 }
 
 /* nav */
 function next() {
-  idx.value = (idx.value + 1) % slidesSafe.value.length;
+  const n = slidesSafe.value.length;
+  if (!n) return;
+  idx.value = (idx.value + 1) % n;
 }
 function prev() {
-  idx.value = (idx.value - 1 + slidesSafe.value.length) % slidesSafe.value.length;
+  const n = slidesSafe.value.length;
+  if (!n) return;
+  idx.value = (idx.value - 1 + n) % n;
 }
 
 /* autoplay */
@@ -356,6 +375,11 @@ watch(
    SLIDE
    ✅ SIN RECORTE (usa ratio real)
    ========================= */
+.ml-slide.ml-slide--espera {
+  cursor: default;
+  background: rgba(127, 127, 127, 0.08);
+}
+
 .ml-slide {
   position: relative;
   width: 100%;

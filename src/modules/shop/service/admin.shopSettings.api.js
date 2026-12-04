@@ -14,7 +14,8 @@
 
 import http from "@/app/api/http";
 
-const ALLOWED_KEYS = new Set(["orders", "shipping", "pickup", "payments", "notify"]);
+// hero: banner principal de la tienda ({ slides: [...] }).
+const ALLOWED_KEYS = new Set(["orders", "shipping", "pickup", "payments", "notify", "hero"]);
 
 function cleanKey(k) {
   return String(k || "").trim().toLowerCase();

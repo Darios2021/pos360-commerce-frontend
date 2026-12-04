@@ -16,7 +16,6 @@
             :show-ctas="false"
             :show-overlay="false"
             @goShop="scrollToProducts"
-            @clickSlide="onHeroClick"
           />
 
           <div class="hero-float" v-if="allCats.length">
@@ -335,10 +334,6 @@ const heroSlides = ref([
     action: { type: "scroll" },
   },
 ]);
-
-function onHeroClick() {
-  scrollToProducts();
-}
 
 const q = computed(() => String(route.query.q || "").trim());
 const category_id = computed(() => (route.query.category_id ? Number(route.query.category_id) : null));

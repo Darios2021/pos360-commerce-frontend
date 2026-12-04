@@ -523,6 +523,14 @@
                 <v-tooltip v-if="rail" activator="parent" location="right">Marca</v-tooltip>
               </v-list-item>
 
+              <v-list-item v-if="isSuperAdmin && hasRoute('shopHero')" :to="{ name: 'shopHero' }" class="nav-item">
+                <template #prepend>
+                  <v-icon size="18">mdi-view-carousel-outline</v-icon>
+                </template>
+                <v-list-item-title>Banner principal</v-list-item-title>
+                <v-tooltip v-if="rail" activator="parent" location="right">Banner principal</v-tooltip>
+              </v-list-item>
+
               <v-list-item v-if="isSuperAdmin && hasRoute('shopBrandingContact')" :to="{ name: 'shopBrandingContact' }" class="nav-item">
                 <template #prepend>
                   <v-icon size="18">mdi-card-account-phone-outline</v-icon>
@@ -884,7 +892,7 @@ const SECCIONES = {
   gestion: ["products", "suppliers", "costsMissing", "budgets", "serviceOrders", "categories", "productsLabels", "transfers", "adminCashRegisters", "reports"],
   crm: ["adminCustomers", "emailPromoBlocks", "adminContenidos"],
   sistema: ["users", "priceSettings", "adminPaymentMethods", "adminFiscal", "adminTelegram"],
-  tienda: ["shopBranding", "shopBrandingContact", "shopBrandingSocial", "shopBrandingShare", "shopOrders", "adminBranches", "shopPaymentsSettings", "shopLinks", "shopQA", "adminGaleriaMultimedia"],
+  tienda: ["shopBranding", "shopHero", "shopBrandingContact", "shopBrandingSocial", "shopBrandingShare", "shopOrders", "adminBranches", "shopPaymentsSettings", "shopLinks", "shopQA", "adminGaleriaMultimedia"],
 };
 const seccionActiva = computed(() => {
   const p = route.path;
