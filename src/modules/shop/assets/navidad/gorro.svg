@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 170">
+  <defs>
+    <!-- rojo base, saturado -->
+    <linearGradient id="rojo" x1="0.1" y1="0.1" x2="0.95" y2="0.9">
+      <stop offset="0" stop-color="#ff4a3d"/>
+      <stop offset=".35" stop-color="#ec0f1c"/>
+      <stop offset=".7" stop-color="#b8000f"/>
+      <stop offset="1" stop-color="#6a0008"/>
+    </linearGradient>
+    <!-- volumen del cono: oscurece los bordes, deja el centro lleno -->
+    <radialGradient id="volumen" cx=".42" cy=".55" r=".62">
+      <stop offset=".45" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#3a0004" stop-opacity=".6"/>
+    </radialGradient>
+    <!-- luz principal arriba a la izquierda -->
+    <radialGradient id="luz" cx=".36" cy=".34" r=".42">
+      <stop offset="0" stop-color="#ff9a8a" stop-opacity=".75"/>
+      <stop offset=".5" stop-color="#ff5a4a" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#ff5a4a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pliegue" x1="0" y1="0" x2="1" y2=".3">
+      <stop offset="0" stop-color="#4a0006" stop-opacity="0"/>
+      <stop offset=".6" stop-color="#4a0006" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#2a0003" stop-opacity=".8"/>
+    </linearGradient>
+    <linearGradient id="reflejo" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#ffd2cc" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <!-- sombra que la piel proyecta sobre el rojo -->
+    <linearGradient id="sombraPiel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a0004" stop-opacity="0"/>
+      <stop offset="1" stop-color="#3a0004" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="piel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".45" stop-color="#f4f6f9"/>
+      <stop offset=".8" stop-color="#cfd7e1"/>
+      <stop offset="1" stop-color="#9eabba"/>
+    </linearGradient>
+    <radialGradient id="pompon" cx=".36" cy=".32" r=".75">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".45" stop-color="#f1f4f8"/>
+      <stop offset=".8" stop-color="#c3cdd9"/>
+      <stop offset="1" stop-color="#8e9cad"/>
+    </radialGradient>
+    <filter id="esponja" x="-20%" y="-30%" width="140%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="3" seed="4" result="r"/>
+      <feDisplacementMap in="SourceGraphic" in2="r" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".35"/>
+    </filter>
+    <filter id="terciopelo" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="9" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .16 0" result="g"/>
+      <feComposite in="g" in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="difuso" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <filter id="sombra" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="1" dy="4" stdDeviation="3.5" flood-color="#000" flood-opacity=".45"/>
+    </filter>
+    <clipPath id="cuerpoClip">
+      <path id="cuerpo" d="M22 128 C 26 78 58 34 104 24 C 140 16 168 34 178 72 C 181 84 180 96 176 104 C 168 84 152 70 136 70 C 128 70 120 74 116 80 C 124 96 134 112 146 128 Z"/>
+    </clipPath>
+  </defs>
+
+  <g filter="url(#sombra)">
+    <!-- cuerpo -->
+    <use href="#cuerpo" fill="url(#rojo)"/>
+    <g clip-path="url(#cuerpoClip)">
+      <rect width="200" height="170" fill="url(#volumen)"/>
+      <rect width="200" height="170" fill="url(#luz)"/>
+      <!-- pliegue que cae hacia el pompón -->
+      <path d="M104 24 C 140 16 168 34 178 72 C 181 84 180 96 176 104 C 168 84 152 70 136 70 C 128 70 120 74 116 80 C 112 60 110 40 104 24 Z" fill="url(#pliegue)"/>
+      <!-- canto del pliegue, con luz -->
+      <path d="M116 80 C 120 74 128 70 136 70 C 152 70 166 82 174 98" stroke="#ff6a5c" stroke-width="2.2" fill="none" opacity=".8" stroke-linecap="round"/>
+      <path d="M116 82 C 112 62 108 42 102 26" stroke="#5a0008" stroke-width="5" fill="none" opacity=".35" filter="url(#difuso)"/>
+      <!-- reflejo sobre la curva -->
+      <path d="M44 96 C 52 66 74 44 104 34" stroke="url(#reflejo)" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7" filter="url(#difuso)"/>
+      <path d="M52 88 C 60 66 76 50 98 40" stroke="#ffe3de" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".3"/>
+      <!-- sombra de la piel sobre el rojo -->
+      <rect x="0" y="100" width="200" height="18" fill="url(#sombraPiel)"/>
+      <!-- sombra del pompón sobre el pliegue -->
+      <ellipse cx="166" cy="96" rx="16" ry="10" fill="#2a0003" opacity=".55" filter="url(#difuso)"/>
+      <rect width="200" height="170" filter="url(#terciopelo)" fill="#000"/>
+    </g>
+
+    <!-- pompón -->
+    <circle cx="176" cy="110" r="18" fill="url(#pompon)" filter="url(#esponja)"/>
+    <ellipse cx="170" cy="103" rx="6" ry="4" fill="#fff" opacity=".9" filter="url(#difuso)"/>
+
+    <!-- borde de piel -->
+    <g fill="url(#piel)" filter="url(#esponja)">
+      <rect x="12" y="116" width="146" height="30" rx="15"/>
+      <circle cx="24" cy="131" r="16"/><circle cx="42" cy="128" r="17"/><circle cx="62" cy="127" r="17.5"/>
+      <circle cx="82" cy="127" r="17.5"/><circle cx="102" cy="127" r="17.5"/><circle cx="122" cy="128" r="17"/>
+      <circle cx="142" cy="130" r="16"/>
+    </g>
+    <path d="M18 141 Q 85 152 152 141" stroke="#8796a8" stroke-width="4" stroke-linecap="round" fill="none" opacity=".55" filter="url(#difuso)"/>
+    <path d="M28 118 Q 85 109 142 118" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".9" filter="url(#difuso)"/>
+  </g>
+</svg>
