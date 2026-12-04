@@ -1,7 +1,7 @@
 <!-- src/modules/shop/components/ShopNoelAsoma.vue
      Modo navidad: Papá Noel se asoma por la esquina inferior derecha del banner,
-     saluda unos segundos y se vuelve a esconder. Aparece a los 3,5 s, justo
-     después del estallido de la estrella fugaz (ShopEstrellaFugaz), y se repite
+     saluda unos segundos y se vuelve a esconder. Aparece a los 4,6 s, justo
+     después del estallido de la tercera estrella fugaz (ShopEstrellaFugaz), y se repite
      cada 20 s. Es el dibujo que antes flotaba en el margen izquierdo, con ids
      propios (prefijo xma).
      Lo monta ShopNavidad dentro de su zona recortada: no recibe clics. -->
@@ -157,7 +157,7 @@
   pointer-events: none;
   transform: translateY(105%);
   animation: xma-asoma 20s ease-in-out infinite;
-  animation-delay: 3.5s;
+  animation-delay: 4.6s;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
 }
 
@@ -167,7 +167,7 @@
   height: auto;
 }
 
-/* Aparece a los 3,5 s, después del estallido de la estrella: sube en 0,8 s, saluda unos 6 s y baja. */
+/* Aparece a los 4,6 s, después del último estallido: sube en 0,8 s, saluda unos 6 s y baja. */
 @keyframes xma-asoma {
   0%   { transform: translateY(105%); }
   4%   { transform: translateY(14%) rotate(-4deg); }

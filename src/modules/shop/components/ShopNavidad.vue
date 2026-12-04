@@ -1,7 +1,8 @@
 <!-- src/modules/shop/components/ShopNavidad.vue
-     Decoración de navidad del header de la tienda: estrellitas de luz blancas que
-     nacen del estallido de la estrella fugaz (ShopEstrellaFugaz) y después
-     caen por detrás del header y aparecen al salir por su borde inferior, sobre
+     Decoración de navidad del header de la tienda: tres estrellas fugaces
+     (ShopEstrellaFugaz) estallan en zonas del banner y de cada estallido salen
+     estrellitas blancas que flotan, caen de a poco y se apagan antes de 10 s;
+     se dibujan por debajo del header y aparecen al salir por su borde inferior, sobre
      el banner principal
      (.ml-hero) que tiene debajo; ahí también cruza la estrella fugaz
      (ShopEstrellaFugaz) y se asoma Papá Noel (ShopNoelAsoma).
@@ -51,9 +52,9 @@ let ancho = 0;
 let alto = 0;
 let altoHeader = 0; // las estrellas solo se ven por debajo: salen de atrás del header
 let hero = null;
-// La lluvia arranca apagada: la enciende el estallido de la estrella fugaz.
-let encendida = false;
-let respaldo = 0;
+// No hay lluvia fija: las estrellitas nacen de los estallidos de las estrellas
+// fugaces, flotan, caen de a poco y se apagan antes de los 10 s.
+const POR_ESTALLIDO = 10;
 let ultimaBusqueda = 0;
 const quieto =
   typeof window !== "undefined" &&
@@ -145,30 +146,6 @@ function ajustarRecorte(t) {
   zona.value.style.height = `${Math.round(visible)}px`;
 }
 
-function nueva(enCualquierAltura) {
-  return {
-    x: Math.random() * ancho,
-    y: enCualquierAltura ? Math.random() * alto : -12,
-    t: 4 + Math.random() * 5.5,          // tamaño en px
-    v: 8 + Math.random() * 12,           // caída, px por segundo
-    fase: Math.random() * Math.PI * 2,   // titileo
-    ritmo: 0.8 + Math.random() * 1.4,
-    giro: Math.random() * Math.PI,
-    vg: (Math.random() - 0.5) * 0.4,
-    deriva: Math.random() * Math.PI * 2,
-    vx: 0, // empuje del estallido, se frena solo
-    vy: 0,
-    aparece: 1, // 0 a 1: fundido de entrada
-    s: sprites[Math.floor(Math.random() * sprites.length)],
-  };
-}
-
-function sembrar() {
-  // Una estrellita cada ~16000 px² de zona, con techo.
-  const n = Math.min(50, Math.max(10, Math.round((ancho * alto) / 16000)));
-  luces = Array.from({ length: n }, () => nueva(true));
-}
-
 function medir() {
   const c = lienzo.value;
   const h = header();
@@ -188,41 +165,47 @@ function medir() {
   c.style.height = `${alto}px`;
   ctx = c.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  sembrar();
   ajustarRecorte(performance.now());
   dibujar(0, performance.now());
+}
+
+// Movimiento de cada chispa, progresivo como un fuego artificial:
+// 1) sale disparada y frena (freno exponencial);
+// 2) flota un rato propio (1,5 a 4 s) meciéndose;
+// 3) la gravedad entra de a poco (suavizado) y cae cada vez más rápido;
+// 4) se achica y se apaga a su ritmo, entre los 7 y los 10 s.
+function suave(x) {
+  const k = Math.min(1, Math.max(0, x));
+  return k * k * (3 - 2 * k);
 }
 
 function dibujar(dt, t) {
   if (!ctx) return;
   ctx.clearRect(0, 0, ancho, alto);
-  if (!encendida) return;
-  // Recorte en el borde inferior del header: caen por detrás y aparecen al salir.
+  if (!luces.length) return;
+  // Recorte en el borde inferior del header: nada se dibuja encima de él.
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, altoHeader, ancho, Math.max(0, alto - altoHeader));
   ctx.clip();
   for (const p of luces) {
-    if (p.vx || p.vy) {
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      const freno = Math.exp(-2.4 * dt);
-      p.vx *= freno;
-      p.vy *= freno;
-      if (Math.abs(p.vx) + Math.abs(p.vy) < 2) p.vx = p.vy = 0;
-    }
-    if (p.aparece < 1) p.aparece = Math.min(1, p.aparece + dt * 3);
-    p.y += p.v * dt;
-    p.deriva += dt * 0.7;
-    p.x += Math.sin(p.deriva) * 5 * dt;
+    p.edad += dt;
+    const freno = Math.exp(-2.6 * dt);
+    p.vx *= freno;
+    p.vy *= freno;
+    // gravedad: 0 mientras flota, sube suave durante 2,5 s hasta su máximo
+    const g = p.gravedad * suave((p.edad - p.flota) / 2.5);
+    p.cae = Math.min(p.cae + g * dt, 90);
+    p.x += (p.vx + Math.sin(p.deriva) * 6) * dt;
+    p.y += (p.vy + p.cae + Math.sin(p.deriva * 1.3) * 2) * dt;
+    p.deriva += dt * 0.9;
     p.giro += p.vg * dt;
-    if (p.y - p.t > alto) Object.assign(p, nueva(false));
-    if (p.x < -10) p.x = ancho + 10;
-    if (p.x > ancho + 10) p.x = -10;
 
-    const brillo = 0.3 + 0.65 * Math.abs(Math.sin(p.fase + (t / 1000) * p.ritmo));
-    const tam = p.t * (0.8 + 0.35 * brillo) * 2.2; // el sprite incluye el halo
-    ctx.globalAlpha = brillo * p.aparece;
+    const entra = Math.min(1, p.edad * 4);
+    const vida = 1 - suave((p.edad - (p.vida - 3)) / 3); // se apaga en sus últimos 3 s
+    const brillo = 0.45 + 0.55 * Math.abs(Math.sin(p.fase + (t / 1000) * p.ritmo));
+    const tam = p.t * (0.55 + 0.45 * vida) * (0.85 + 0.3 * brillo) * 2.2; // el sprite incluye el halo
+    ctx.globalAlpha = brillo * entra * vida;
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(p.giro);
@@ -231,27 +214,38 @@ function dibujar(dt, t) {
   }
   ctx.restore();
   ctx.globalAlpha = 1;
+  luces = luces.filter((p) => p.edad < p.vida && p.y - p.t < alto);
 }
 
-// Estallido de la estrella fugaz (coordenadas de la ventana). La primera vez
-// salen de ahí todas las estrellitas; las siguientes, una tanda de 12.
+// Estallido de una estrella fugaz (coordenadas de la ventana): 10 chispas
+// repartidas en círculo, con velocidad, tamaño y tiempos propios.
 function explosion({ x, y }) {
-  if (!zona.value || !luces.length) return;
+  if (!zona.value || !sprites.length) return;
   const r = zona.value.getBoundingClientRect();
   const cx = x - r.left;
   const cy = y - r.top;
-  const tanda = encendida ? luces.slice().sort(() => Math.random() - 0.5).slice(0, 12) : luces;
-  for (const p of tanda) {
-    const ang = Math.random() * Math.PI * 2;
-    const vel = 60 + Math.random() * (encendida ? 180 : 340);
-    p.x = cx;
-    p.y = cy;
-    p.vx = Math.cos(ang) * vel * 1.4; // más abierto a los costados
-    p.vy = Math.sin(ang) * vel;
-    p.aparece = 0;
+  for (let i = 0; i < POR_ESTALLIDO; i++) {
+    const ang = (i / POR_ESTALLIDO) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;
+    const vel = 45 + Math.random() * 110;
+    luces.push({
+      x: cx,
+      y: cy,
+      vx: Math.cos(ang) * vel * 1.3, // más abierto a los costados
+      vy: Math.sin(ang) * vel,
+      cae: 0,
+      edad: 0,
+      flota: 1.5 + Math.random() * 2.5,
+      gravedad: 14 + Math.random() * 16,
+      vida: 7 + Math.random() * 3,
+      t: 3.5 + Math.random() * 4.5, // tamaño en px
+      fase: Math.random() * Math.PI * 2,
+      ritmo: 1 + Math.random() * 1.6,
+      giro: Math.random() * Math.PI,
+      vg: (Math.random() - 0.5) * 0.6,
+      deriva: Math.random() * Math.PI * 2,
+      s: sprites[Math.floor(Math.random() * sprites.length)],
+    });
   }
-  encendida = true;
-  clearTimeout(respaldo);
 }
 
 function cuadro(t) {
@@ -288,13 +282,10 @@ let remedir = 0;
 
 onMounted(() => {
   sprites = COLORES.map(hacerSprite);
-  // Sin animaciones o si el estallido no llega (pestaña oculta, sin banner): se enciende igual.
-  if (quieto) encendida = true;
   esperaCargador = setInterval(() => {
     if (document.querySelector(".srl-mask")) return;
     clearInterval(esperaCargador);
     listo.value = true;
-    if (!encendida) respaldo = setTimeout(() => (encendida = true), 8000);
   }, 150);
   medir();
   remedir = setInterval(medir, 1500);
@@ -309,7 +300,6 @@ onBeforeUnmount(() => {
   parar();
   ro?.disconnect();
   clearInterval(remedir);
-  clearTimeout(respaldo);
   clearInterval(esperaCargador);
   window.removeEventListener("resize", medir);
   document.removeEventListener("visibilitychange", alCambiarVisibilidad);
