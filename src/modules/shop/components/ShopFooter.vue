@@ -195,7 +195,7 @@
           <ul class="pie-lista">
             <li><router-link :to="{ name: 'shopLandingSeguridad' }" class="pie-link">San Juan Seguridad</router-link></li>
             <li><router-link :to="{ name: 'shopLandingSistemas' }" class="pie-link">San Juan Sistemas</router-link></li>
-            <li><router-link :to="{ name: 'shopLandingServicioTecnico' }" class="pie-link">Servicio Técnico</router-link></li>
+            <li><router-link :to="{ name: 'shopLandingServicioTecnico' }" class="pie-link">San Juan Servicio Técnico</router-link></li>
           </ul>
         </nav>
 
@@ -995,7 +995,7 @@ onMounted(async () => {
     padding-bottom: 28px;
     /* el botón flotante de WhatsApp (fijo abajo a la derecha) tapaba
        "Volver arriba" cuando la caja llega al borde de la ventana */
-    padding-right: max(32px, calc(104px - (100vw - 1304px) / 2));
+    padding-right: max(32px, calc(104px - max(0px, (100vw - 1304px) / 2)));
   }
 
   .pie-legal-id {
@@ -1019,6 +1019,12 @@ onMounted(async () => {
     font-weight: 600;
     cursor: pointer;
     transition: background 0.18s ease, border-color 0.18s ease;
+  }
+
+  /* shop.css oscurece con !important todo lo que tenga "arrow" en la clase
+     (pensado para flechas de carrusel sobre blanco); mdi-arrow-up cae ahí. */
+  .pie-arriba :deep(.v-icon) {
+    color: #fff !important;
   }
 
   .pie-arriba:hover {
