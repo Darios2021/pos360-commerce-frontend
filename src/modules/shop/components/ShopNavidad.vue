@@ -1,93 +1,211 @@
 <!-- src/modules/shop/components/ShopNavidad.vue
-     Decoración de navidad del header de la tienda: nieve que cae dentro de la
-     franja del header, por detrás del logo y el buscador.
-     Se monta como último hijo de <header class="ml-header"> (sticky, z-index 60), así
-     que viaja con el header y queda por debajo de diálogos, menús y el carrito.
+     Decoración de navidad del header de la tienda: estrellitas de luz que
+     titilan y caen por el header y, en la home, por todo el banner principal
+     (.ml-hero) que tiene debajo.
+     Se monta como último hijo de <header class="ml-header"> (sticky, z-index 60).
+     La capa va con z-index -1 dentro del header: en la franja del header queda
+     por detrás de logo y buscador, y la parte que baja sobre el hero queda por
+     encima de él (todo el header está por encima del contenido). Hoy el header se
+     va con la página y la zona baja junto con el hero; si quedara fijo (sticky),
+     la zona se recorta hasta el borde inferior del hero. Sin hero, solo el header.
      No recibe clics. Sin movimiento si el sistema pide reducir animaciones.
      Cuándo se muestra: utils/navidad.js. -->
 <template>
-  <div class="xm" aria-hidden="true">
-    <canvas ref="lienzo" class="xm-nieve" />
+  <div ref="zona" class="xm" aria-hidden="true">
+    <canvas ref="lienzo" class="xm-luces" />
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from "vue";
 
+const zona = ref(null);
 const lienzo = ref(null);
 
-/* ── Nieve ─────────────────────────────────────────────────────────────── */
+// Colores de las estrellitas: dorado y blanco cálido, con algún rojo.
+const COLORES = ["#ffd76a", "#ffe9a8", "#ffffff", "#fff4d6", "#ffd76a", "#ff6b6b"];
+const SPRITE = 48; // px del sprite de cada color (estrella + halo)
+
 let ctx = null;
-let copos = [];
+let sprites = [];
+let luces = [];
 let raf = 0;
 let ro = null;
 let ultimo = 0;
+let ancho = 0;
+let alto = 0;
+let hero = null;
+let ultimaBusqueda = 0;
 const quieto =
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-function sembrar(w, h) {
-  // Pocos copos: uno cada ~28 px de ancho, con techo para pantallas grandes.
-  const n = Math.min(70, Math.max(14, Math.round(w / 28)));
-  copos = Array.from({ length: n }, () => ({
-    x: Math.random() * w,
-    y: Math.random() * h,
-    r: 0.8 + Math.random() * 1.7,
-    v: 10 + Math.random() * 18,        // px por segundo
-    fase: Math.random() * Math.PI * 2,
-    a: 0.45 + Math.random() * 0.45,
-  }));
+/* ── Sprites: una estrella de cuatro puntas con halo, por color ─────────── */
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+function hacerSprite(color) {
+  const c = document.createElement("canvas");
+  c.width = c.height = SPRITE;
+  const g = c.getContext("2d");
+  const m = SPRITE / 2;
+
+  // halo
+  const halo = g.createRadialGradient(m, m, 0, m, m, m);
+  halo.addColorStop(0, hexA(color, 0.55));
+  halo.addColorStop(0.35, hexA(color, 0.18));
+  halo.addColorStop(1, hexA(color, 0));
+  g.fillStyle = halo;
+  g.fillRect(0, 0, SPRITE, SPRITE);
+
+  // estrella de cuatro puntas, lados curvos
+  const r = SPRITE * 0.34;
+  const k = SPRITE * 0.05;
+  g.beginPath();
+  g.moveTo(m, m - r);
+  g.quadraticCurveTo(m + k, m - k, m + r, m);
+  g.quadraticCurveTo(m + k, m + k, m, m + r);
+  g.quadraticCurveTo(m - k, m + k, m - r, m);
+  g.quadraticCurveTo(m - k, m - k, m, m - r);
+  g.closePath();
+  g.shadowColor = color;
+  g.shadowBlur = 6;
+  g.fillStyle = color;
+  g.fill();
+
+  // centro blanco
+  const centro = g.createRadialGradient(m, m, 0, m, m, SPRITE * 0.09);
+  centro.addColorStop(0, "rgba(255,255,255,1)");
+  centro.addColorStop(1, "rgba(255,255,255,0)");
+  g.shadowBlur = 0;
+  g.fillStyle = centro;
+  g.fillRect(0, 0, SPRITE, SPRITE);
+  return c;
+}
+
+/* ── Zona: header + hero ──────────────────────────────────────────────── */
+function header() {
+  return zona.value?.parentElement || null;
+}
+
+function buscarHero(t) {
+  // Cambia con la ruta: se vuelve a buscar cada segundo.
+  if (!hero || !hero.isConnected || t - ultimaBusqueda > 1000) {
+    hero = document.querySelector(".scope-shop .ml-hero");
+    ultimaBusqueda = t;
+  }
+  return hero;
+}
+
+// Alto de la zona completa: del borde superior del header al inferior del hero.
+function altoCompleto() {
+  const h = header();
+  if (!h) return 0;
+  const rh = h.getBoundingClientRect();
+  const he = buscarHero(performance.now());
+  if (!he) return Math.round(rh.height);
+  const re = he.getBoundingClientRect();
+  // El header arranca en el borde superior de la página: el alto completo es
+  // dónde termina el hero en la página, no en la ventana.
+  return Math.round(Math.max(rh.height, re.bottom + window.scrollY));
+}
+
+// Alto visible ahora: hasta el borde inferior del hero, nunca menos que el header.
+function ajustarRecorte(t) {
+  const h = header();
+  if (!h || !zona.value) return;
+  const rh = h.getBoundingClientRect();
+  const he = buscarHero(t);
+  let visible = rh.height;
+  if (he) {
+    const re = he.getBoundingClientRect();
+    visible = Math.max(rh.height, Math.min(alto, re.bottom - rh.top));
+  }
+  zona.value.style.height = `${Math.round(visible)}px`;
+}
+
+function nueva(enCualquierAltura) {
+  return {
+    x: Math.random() * ancho,
+    y: enCualquierAltura ? Math.random() * alto : -12,
+    t: 5 + Math.random() * 9,            // tamaño en px
+    v: 14 + Math.random() * 22,          // caída, px por segundo
+    fase: Math.random() * Math.PI * 2,   // titileo
+    ritmo: 1.6 + Math.random() * 2.6,
+    giro: Math.random() * Math.PI,
+    vg: (Math.random() - 0.5) * 0.8,
+    deriva: Math.random() * Math.PI * 2,
+    s: sprites[Math.floor(Math.random() * sprites.length)],
+  };
+}
+
+function sembrar() {
+  // Una estrellita cada ~9000 px² de zona, con techo.
+  const n = Math.min(90, Math.max(18, Math.round((ancho * alto) / 9000)));
+  luces = Array.from({ length: n }, () => nueva(true));
 }
 
 function medir() {
   const c = lienzo.value;
-  if (!c) return;
-  const caja = c.parentElement.getBoundingClientRect();
-
+  const h = header();
+  if (!c || !h) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.round(caja.width);
-  const h = Math.round(caja.height);
-  c.width = w * dpr;
-  c.height = h * dpr;
-  c.style.width = `${w}px`;
-  c.style.height = `${h}px`;
+  const nuevoAncho = Math.round(h.getBoundingClientRect().width);
+  const nuevoAlto = altoCompleto();
+  if (nuevoAncho === ancho && nuevoAlto === alto && ctx) return;
+  ancho = nuevoAncho;
+  alto = nuevoAlto;
+  c.width = ancho * dpr;
+  c.height = alto * dpr;
+  c.style.width = `${ancho}px`;
+  c.style.height = `${alto}px`;
   ctx = c.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  sembrar(w, h);
-  dibujar(0);
+  sembrar();
+  ajustarRecorte(performance.now());
+  dibujar(0, performance.now());
 }
 
-function dibujar(dt) {
-  if (!ctx || !lienzo.value) return;
-  const w = lienzo.value.width / Math.min(window.devicePixelRatio || 1, 2);
-  const h = lienzo.value.height / Math.min(window.devicePixelRatio || 1, 2);
-  ctx.clearRect(0, 0, w, h);
-  for (const p of copos) {
+function dibujar(dt, t) {
+  if (!ctx) return;
+  ctx.clearRect(0, 0, ancho, alto);
+  for (const p of luces) {
     p.y += p.v * dt;
-    p.fase += dt * 0.9;
-    p.x += Math.sin(p.fase) * 6 * dt;
-    if (p.y - p.r > h) {
-      p.y = -p.r;
-      p.x = Math.random() * w;
-    }
-    if (p.x < -4) p.x = w + 4;
-    if (p.x > w + 4) p.x = -4;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255,255,255,${p.a})`;
-    ctx.fill();
+    p.deriva += dt * 0.7;
+    p.x += Math.sin(p.deriva) * 8 * dt;
+    p.giro += p.vg * dt;
+    if (p.y - p.t > alto) Object.assign(p, nueva(false));
+    if (p.x < -10) p.x = ancho + 10;
+    if (p.x > ancho + 10) p.x = -10;
+
+    const brillo = 0.35 + 0.65 * Math.abs(Math.sin(p.fase + (t / 1000) * p.ritmo));
+    const tam = p.t * (0.8 + 0.35 * brillo) * 2.2; // el sprite incluye el halo
+    ctx.globalAlpha = brillo;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.giro);
+    ctx.drawImage(p.s, -tam / 2, -tam / 2, tam, tam);
+    ctx.restore();
   }
+  ctx.globalAlpha = 1;
 }
 
 function cuadro(t) {
   const dt = ultimo ? Math.min((t - ultimo) / 1000, 0.05) : 0;
   ultimo = t;
-  dibujar(dt);
+  ajustarRecorte(t);
+  dibujar(dt, t);
   raf = requestAnimationFrame(cuadro);
 }
 
 function arrancar() {
-  if (quieto || raf) return;
+  if (raf) return;
+  if (quieto) {
+    ajustarRecorte(performance.now());
+    return;
+  }
   ultimo = 0;
   raf = requestAnimationFrame(cuadro);
 }
@@ -102,10 +220,17 @@ function alCambiarVisibilidad() {
   else arrancar();
 }
 
+// El hero carga su imagen después y cambia con la ruta: se vuelve a medir
+// cada 1,5 s (sin costo si nada cambió) y al cambiar el tamaño de la ventana.
+let remedir = 0;
+
 onMounted(() => {
+  sprites = COLORES.map(hacerSprite);
   medir();
+  remedir = setInterval(medir, 1500);
   ro = new ResizeObserver(() => medir());
-  ro.observe(lienzo.value.parentElement);
+  ro.observe(header());
+  window.addEventListener("resize", medir, { passive: true });
   document.addEventListener("visibilitychange", alCambiarVisibilidad);
   arrancar();
 });
@@ -113,24 +238,31 @@ onMounted(() => {
 onBeforeUnmount(() => {
   parar();
   ro?.disconnect();
+  clearInterval(remedir);
+  window.removeEventListener("resize", medir);
   document.removeEventListener("visibilitychange", alCambiarVisibilidad);
 });
 </script>
 
 <style scoped>
-/* Ocupa el header entero; z-index -1 dentro del contexto del header (z 60):
-   queda sobre su fondo y debajo de logo, buscador y menús. */
+/* Arranca arriba del header y baja hasta el final del hero (alto por JS).
+   z-index -1 dentro del contexto del header (z 60): sobre su fondo y debajo
+   de logo, buscador y menús; lo que sobresale queda por encima del hero. */
 .xm {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
 }
 
-.xm-nieve {
+.xm-luces {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   display: block;
 }
 </style>
