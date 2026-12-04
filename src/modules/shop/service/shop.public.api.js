@@ -353,14 +353,37 @@ export async function getShopPaymentConfig() {
  * Devuelve los slides activos y vigentes, ya ordenados. Timeout corto: si la
  * API tarda, la home usa las imágenes de respaldo en lugar de esperar.
  */
+/* Diseño nuevo de los banners (2026-12-04). Mientras el backoffice siga
+   apuntando a las imágenes anteriores de rubro, la tienda muestra las nuevas;
+   si se carga otra imagen en el editor, esa gana. "?v=" fuerza a bajar la
+   versión nueva de las que conservaron el nombre. */
+const BANNER_VERSION = "v=20261204";
+const BANNERS_NUEVOS = {
+  "1772940300994-b27df50809df4046": "rubro-electro-hogar-desktop",
+  "1770903361128-e181e4da4c3a662d": "rubro-electro-hogar-mobile",
+  "1772940323537-24e8ab20edd1d7e2": "rubro-telefonos-desktop",
+  "1770903354672-fc7932f140df70df": "rubro-telefonos-mobile",
+  "1772940332137-90f5e1e086afaf92": "rubro-audio-desktop",
+  "1770903349299-716cc26c9ef934fa": "rubro-audio-mobile",
+  "1772940340936-8bab7563cfc89e28": "rubro-seguridad-desktop",
+  "1770903342999-ce655b383b8f5793": "rubro-seguridad-mobile",
+};
+function bannerVigente(url) {
+  if (!url) return url;
+  const k = Object.keys(BANNERS_NUEVOS).find((x) => url.includes(x));
+  if (k) return `/shop/banners/${BANNERS_NUEVOS[k]}.webp?${BANNER_VERSION}`;
+  if (/\/shop\/banners\/[^?]+\.webp$/.test(url)) return `${url}?${BANNER_VERSION}`;
+  return url;
+}
+
 export async function getShopHero({ timeout = 3500 } = {}) {
   const r = await api.get("/shop/hero", { timeout });
   const list = Array.isArray(r.data?.slides) ? r.data.slides : [];
   const out = list
     .map((s) => ({
       id: String(s?.id || ""),
-      image: s?.image ? absUrl(s.image) : "",
-      imageMobile: s?.image_mobile ? absUrl(s.image_mobile) : "",
+      image: s?.image ? bannerVigente(absUrl(s.image)) : "",
+      imageMobile: s?.image_mobile ? bannerVigente(absUrl(s.image_mobile)) : "",
       alt: String(s?.alt || ""),
       link: s?.link && typeof s.link === "object" ? s.link : { type: "shop" },
     }))
