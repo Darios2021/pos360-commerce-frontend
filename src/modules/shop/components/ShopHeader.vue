@@ -156,7 +156,7 @@
 
     <!-- ================= ROW 2 (BOTTOM): links + actions (DESKTOP) ================= -->
     <div class="ml-row ml-row-bottom">
-      <div class="ml-container ml-bottom-grid">
+      <div class="ml-container ml-bottom-grid" :class="{ 'ml-bottom-grid--logged': auth.isLogged }">
         <button class="ml-loc" type="button">
           <v-icon size="16" class="ml-loc-ico ml-icon-white">mdi-map-marker-outline</v-icon>
           <span class="ml-loc-text">
@@ -626,7 +626,7 @@ watch(
 
 .ml-bottom-grid {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
 }
@@ -679,8 +679,17 @@ watch(
 .ml-nav {
   display: flex;
   align-items: center;
-  gap: 12px;
-  overflow: hidden;
+  gap: 6px;
+  min-width: 0;
+  /* Con la letra a 15 px los links no siempre entran (tablet, o logueado):
+     en vez de cortarlos, la franja se desliza de costado. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.ml-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .ml-nav-soft {
@@ -703,6 +712,33 @@ watch(
 
 .ml-nav-sep {
   opacity: 0.35;
+}
+
+/* Logueado, la franja suma cuenta, Mis compras, Favoritos y campana: se quita
+   "Enviar a San Juan" (es solo informativo, no hace nada) para que entren los links. */
+.ml-bottom-grid--logged {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.ml-bottom-grid--logged .ml-loc {
+  display: none;
+}
+
+/* Por debajo del ancho máximo del contenedor no entran: Mis compras y Favoritos
+   ya están en el menú de la cuenta */
+@media (max-width: 1279px) {
+  .ml-bottom-actions .ml-top-link-ghost {
+    display: none;
+  }
+}
+
+/* Tablet: "Enviar a San Juan" (informativo) cede su lugar a los links */
+@media (max-width: 1100px) {
+  .ml-bottom-grid {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .ml-loc {
+    display: none;
+  }
 }
 
 /* =========================
@@ -809,6 +845,9 @@ watch(
   font-size: var(--a11y-fs-body, 15px);
   font-weight: 400;
   white-space: nowrap;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   letter-spacing: 0.005em;
 }
 

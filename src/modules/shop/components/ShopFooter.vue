@@ -394,7 +394,9 @@ onMounted(async () => {
   font-weight: 540;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  /* Celeste claro: el rgba(116,172,223) daba 2,1:1 sobre el azul */
+  /* Hoy shop.css fuerza blanco en todo el footer (con !important) y este color
+     no se ve; queda celeste claro por si se quita ese blindaje (el celeste
+     anterior daba 2,1:1 sobre el azul). */
   color: #d6e8fb;
   margin-bottom: 18px;
   position: relative;
