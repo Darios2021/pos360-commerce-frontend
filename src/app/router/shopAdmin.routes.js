@@ -5,6 +5,8 @@ const BrandMarcaView = () => import("@/modules/admin/pages/BrandMarcaView.vue");
 const BrandingShareView = () => import("@/modules/admin/pages/BrandingShareView.vue");
 const BrandingContactView = () => import("@/modules/admin/pages/BrandingContactView.vue");
 const BrandingSocialView = () => import("@/modules/admin/pages/BrandingSocialView.vue");
+// Banner principal de la home (shop_settings.hero)
+const BannerPrincipalView = () => import("@/modules/admin/pages/BannerPrincipalView.vue");
 
 // ✅ LISTADO / BANDEJA de pedidos (TU VISTA)
 const ShopOrdersView = () => import("@/modules/admin/pages/ShopOrdersView.vue");
@@ -54,6 +56,12 @@ export const shopAdminRoutes = [
     path: "admin/shop/branding/social",
     name: "shopBrandingSocial",
     component: BrandingSocialView,
+    meta: { requiresAuth: true, roles: ["admin", "super_admin"] },
+  },
+  {
+    path: "admin/shop/banner",
+    name: "shopHero",
+    component: BannerPrincipalView,
     meta: { requiresAuth: true, roles: ["admin", "super_admin"] },
   },
 

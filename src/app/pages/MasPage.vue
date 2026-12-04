@@ -183,6 +183,7 @@ const grupos = computed(() => {
             it("shopOrders", "Pedidos", "mdi-receipt-text-outline", true, pedidos.value),
             it("shopQA", "Consultas web", "mdi-message-question-outline"),
             it("shopBranding", "Marca", "mdi-palette-outline"),
+            it("shopHero", "Banner principal", "mdi-view-carousel-outline"),
             it("shopBrandingContact", "Contacto", "mdi-card-account-phone-outline"),
             it("shopBrandingSocial", "Redes", "mdi-share-variant-outline"),
             it("adminBranches", "Sucursales", "mdi-map-marker-multiple-outline"),
