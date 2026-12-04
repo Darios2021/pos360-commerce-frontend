@@ -31,3 +31,29 @@ export function navidadActiva(ahora = new Date()) {
 
   return enFecha(ahora);
 }
+
+// Espera el estallido de los fuegos artificiales (evento "xm-estallido" que
+// dispara ShopNavidad tras el tercer fuego) y llama a `cb` una sola vez.
+// En páginas sin banner no hay fuegos: llama enseguida (a los 2 s, cuando ya
+// se sabe si hay banner). Respaldo: a los 11 s llama igual.
+// Devuelve una función para cancelar (llamarla al desmontar).
+export function alEstallido(cb) {
+  let hecho = false;
+  const una = () => {
+    if (hecho) return;
+    hecho = true;
+    cancelar();
+    cb();
+  };
+  const mirar = setTimeout(() => {
+    if (!document.querySelector(".scope-shop .ml-hero")) una();
+  }, 2000);
+  const respaldo = setTimeout(una, 11000);
+  window.addEventListener("xm-estallido", una);
+  function cancelar() {
+    clearTimeout(mirar);
+    clearTimeout(respaldo);
+    window.removeEventListener("xm-estallido", una);
+  }
+  return cancelar;
+}

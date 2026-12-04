@@ -103,6 +103,7 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from "vue";
+import { alEstallido } from "@/modules/shop/utils/navidad";
 
 // largo: cuánto cuelga el hilo desde el borde superior de la ventana (el header
 // mide ~122 px, así que todo lo que cuelga menos queda tapado por él).
@@ -123,32 +124,15 @@ const adornos = {
 };
 
 // Los colgantes esperan escondidos detrás del header y caen después de los tres
-// fuegos artificiales y de Papá Noel (evento "xm-estallido" de ShopNavidad, ~6,5 s). En páginas
-// sin banner no hay fuegos: caen enseguida. Respaldo: a los 11 s caen igual.
+// fuegos artificiales y de Papá Noel (utils/navidad.js: alEstallido).
 const caidos = ref(false);
-let respaldo = 0;
-let mirar = 0;
-
-function caer() {
-  caidos.value = true;
-  clearTimeout(respaldo);
-  clearTimeout(mirar);
-  window.removeEventListener("xm-estallido", caer);
-}
+let cancelar = null;
 
 onMounted(() => {
-  window.addEventListener("xm-estallido", caer);
-  mirar = setTimeout(() => {
-    if (!document.querySelector(".scope-shop .ml-hero")) caer();
-  }, 2000);
-  respaldo = setTimeout(caer, 11000);
+  cancelar = alEstallido(() => (caidos.value = true));
 });
 
-onBeforeUnmount(() => {
-  clearTimeout(respaldo);
-  clearTimeout(mirar);
-  window.removeEventListener("xm-estallido", caer);
-});
+onBeforeUnmount(() => cancelar?.());
 </script>
 
 <style scoped>
