@@ -10,7 +10,7 @@
     <!-- Header -->
     <div class="cd-head">
       <div class="cd-title">Mi carrito</div>
-      <v-btn icon variant="text" @click="cart.closeDrawer()" aria-label="Cerrar carrito">
+      <v-btn icon variant="text" size="small" class="cd-close" @click="cart.closeDrawer()" aria-label="Cerrar carrito">
         <v-icon>mdi-close</v-icon>
       </v-btn>
     </div>
@@ -187,6 +187,12 @@ function goCheckout() {
   font-size: 18px;
   font-weight: 600;
   color: rgba(17, 24, 39, 0.94);
+}
+
+/* Cerrar: ícono chico de siempre, zona táctil de 44px */
+.cd-close {
+  width: var(--a11y-toque, 44px) !important;
+  height: var(--a11y-toque, 44px) !important;
 }
 
 /* ===== Hairline reusable ===== */

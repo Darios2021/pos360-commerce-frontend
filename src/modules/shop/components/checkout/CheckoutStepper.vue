@@ -867,8 +867,25 @@ function fmtMoney(v) {
   width: 28px !important;
   height: 28px !important;
 }
-.cs-card :deep(.v-alert.text-warning) {
-  color: #8a4b00 !important;
+/* pasos no activos: sin la transparencia de Vuetify, número blanco sobre gris oscuro */
+.cs-card :deep(.v-stepper-item) {
+  opacity: 1 !important;
+}
+.cs-card :deep(.v-stepper-item:not(.v-stepper-item--selected) .v-stepper-item__avatar.v-avatar) {
+  background: #6b7280 !important;
+  color: #fff !important;
+}
+.cs-card :deep(.v-stepper-item:not(.v-stepper-item--selected) .v-stepper-item__title) {
+  color: var(--a11y-gris, #5f6368);
+}
+.cs-card :deep(.v-alert--variant-tonal.text-warning) { color: #8a4b00 !important; }
+.cs-card :deep(.v-alert--variant-tonal.text-success) { color: #1b5e20 !important; }
+.cs-card :deep(.v-alert--variant-tonal.text-info) { color: #0d47a1 !important; }
+.cs-card :deep(.v-alert--variant-tonal.text-error) { color: #8e0019 !important; }
+/* Mensajes de ayuda/error de los campos: no bajan de 13px y sin atenuar */
+.cs-input :deep(.v-messages) {
+  font-size: var(--a11y-fs-min, 13px);
+  opacity: 1;
 }
 /* =========================
    INTER + base
@@ -1010,10 +1027,7 @@ function fmtMoney(v) {
   font-weight: 400;
   color: var(--a11y-gris, #5f6368);
   line-height: 1.35;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  /* sin recorte: la frase completa, la tarjeta crece */
 }
 /* "Seleccionado" pill — el borde + fondo ya comunican el estado activo,
    pero dejamos un check sutil en mobile escondiendo el texto */
@@ -1549,7 +1563,6 @@ function fmtMoney(v) {
   }
   .cs-mode-sub {
     font-size: var(--a11y-fs-sec, 14px);
-    -webkit-line-clamp: 2;
   }
   /* "Seleccionado" se sobreentiende por el borde — esconder en mobile
      ahorra una línea entera y la card queda más compacta */
@@ -1636,10 +1649,7 @@ function fmtMoney(v) {
   .cs-mode {
     padding: 8px 10px;
   }
-  .cs-mode-sub {
-    /* a 420px o menos el subtítulo va en dos renglones: cortarlo en uno dejaba la frase a medias */
-    -webkit-line-clamp: 2;
-  }
+  /* a 420px o menos el subtítulo ya no se recorta: cortarlo dejaba la frase a medias */
   /* esconder la badge en pantallas muy chicas: el ícono y título alcanzan */
   .cs-mode-badge {
     display: none;

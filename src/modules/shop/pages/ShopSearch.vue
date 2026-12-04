@@ -72,6 +72,7 @@
               closable
               color="primary"
               variant="tonal"
+              size="small"
               @click:close="onCat(null)"
             >
               {{ catNameSelected }}
@@ -82,6 +83,7 @@
               closable
               color="primary"
               variant="tonal"
+              size="small"
               @click:close="removeBrand(b)"
             >
               {{ b }}
@@ -91,6 +93,7 @@
               closable
               color="primary"
               variant="tonal"
+              size="small"
               @click:close="onPrice({ min: null, max: null })"
             >
               Precio:
@@ -530,6 +533,10 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.srp :deep(.v-alert--variant-tonal.text-warning) { color: #8a4b00 !important; }
+.srp :deep(.v-alert--variant-tonal.text-success) { color: #1b5e20 !important; }
+.srp :deep(.v-alert--variant-tonal.text-info) { color: #0d47a1 !important; }
+.srp :deep(.v-alert--variant-tonal.text-error) { color: #8e0019 !important; }
 .srp {
   background: #f5f5f5;
   min-height: 100vh;
@@ -658,6 +665,9 @@ onMounted(() => {
   margin-bottom: 14px;
 }
 .srp-chips :deep(.v-chip) { font-size: var(--a11y-fs-sec, 14px); }
+/* la cruz del chip queda chica, pero su zona de toque llega a 44px */
+.srp-chips :deep(.v-chip__close) { position: relative; }
+.srp-chips :deep(.v-chip__close)::after { content: ""; position: absolute; inset: -14px; }
 .srp-clear-all {
   border: 0;
   background: transparent;
@@ -699,6 +709,10 @@ onMounted(() => {
   font-size: var(--a11y-fs-body, 15px);
   color: var(--a11y-gris, #5f6368);
   margin-bottom: 12px;
+}
+.srp-empty :deep(.v-btn) {
+  min-height: var(--a11y-cta-h, 44px);
+  font-size: var(--a11y-fs-cta, 15px);
 }
 .srp-empty-tips {
   font-size: var(--a11y-fs-sec, 14px);

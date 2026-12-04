@@ -207,9 +207,10 @@ const canContinue = computed(() => {
 
 <style scoped>
 /* Accesibilidad: aviso tonal de advertencia con contraste */
-.ml-step :deep(.v-alert.text-warning) {
-  color: #8a4b00 !important;
-}
+.ml-step :deep(.v-alert--variant-tonal.text-warning) { color: #8a4b00 !important; }
+.ml-step :deep(.v-alert--variant-tonal.text-success) { color: #1b5e20 !important; }
+.ml-step :deep(.v-alert--variant-tonal.text-info) { color: #0d47a1 !important; }
+.ml-step :deep(.v-alert--variant-tonal.text-error) { color: #8e0019 !important; }
 /* =========================
    INTER + base
 ========================= */

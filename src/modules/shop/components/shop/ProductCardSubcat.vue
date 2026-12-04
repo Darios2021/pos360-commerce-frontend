@@ -86,7 +86,7 @@ const metaText = computed(() => {
   const parts = [];
   if (cat) parts.push(cat);
   if (sub) parts.push(sub);
-  return parts.length ? parts.join(" · ") : "—";
+  return parts.length ? parts.join(" · ") : "";
 });
 
 const finalPrice = computed(() => {

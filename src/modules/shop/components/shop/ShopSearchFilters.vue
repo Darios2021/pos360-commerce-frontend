@@ -359,13 +359,13 @@ function applyPreset(r) {
   color: rgb(var(--v-theme-primary));
   font-size: var(--a11y-fs-sec, 14px);
   font-weight: 500;
-  min-height: 36px;
+  min-height: var(--a11y-toque, 44px);
   padding: 4px 12px 4px 14px;
   cursor: pointer;
   transition: background 0.12s;
 }
 .mlf-chip:hover { background: rgba(var(--v-theme-primary), 0.16); }
-.mlf-chip-x { font-size: 18px; line-height: 1; margin-top: -1px; }
+.mlf-chip-x { font-size: 15px; line-height: 1; margin-top: -1px; }
 .mlf-clear-all {
   border: 0;
   background: transparent;
@@ -495,8 +495,8 @@ function applyPreset(r) {
 
 /* Checkbox custom ── */
 .mlf-cb {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 3px;
   border: 1.5px solid #8a8f96;
   flex: 0 0 auto;

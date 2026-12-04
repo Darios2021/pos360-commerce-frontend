@@ -71,7 +71,7 @@
 
             <div class="sc-kv">
               <div class="sc-k">ID de pedido</div>
-              <div class="sc-v">{{ receipt.order_id || "—" }}</div>
+              <div class="sc-v">{{ receipt.order_id || "Sin dato" }}</div>
             </div>
 
             <div class="sc-kv" v-if="receipt.code">
@@ -81,12 +81,12 @@
 
             <div class="sc-kv">
               <div class="sc-k">Fecha</div>
-              <div class="sc-v">{{ receipt.created_at_fmt || "—" }}</div>
+              <div class="sc-v">{{ receipt.created_at_fmt || "Sin dato" }}</div>
             </div>
 
             <div class="sc-kv">
               <div class="sc-k">Método de pago</div>
-              <div class="sc-v">{{ receipt.payment_label || "—" }}</div>
+              <div class="sc-v">{{ receipt.payment_label || "Sin dato" }}</div>
             </div>
 
             <div class="sc-kv" v-if="receipt.status_label">
@@ -123,7 +123,7 @@
             <div class="sc-kv">
               <div class="sc-k">{{ isPickup ? "Sucursal" : "Modalidad" }}</div>
               <div class="sc-v">
-                {{ isPickup ? (receipt.pickup_branch_name || "—") : "A domicilio" }}
+                {{ isPickup ? (receipt.pickup_branch_name || "Sin dato") : "A domicilio" }}
               </div>
             </div>
 
@@ -185,7 +185,7 @@
             <!-- ✅ SHIPPING -->
             <v-alert v-else type="info" variant="tonal" class="rounded-lg mt-3">
               <div class="sc-alert-title">Dirección de envío</div>
-              <div class="sc-addr">{{ receipt.shipping_address || "—" }}</div>
+              <div class="sc-addr">{{ receipt.shipping_address || "Sin dato" }}</div>
             </v-alert>
          
           </div>
@@ -907,7 +907,7 @@ onMounted(async () => {
   display: grid;
   place-items: center;
   background: linear-gradient(180deg, rgba(0, 153, 102, 0.12) 0%, rgba(0, 153, 102, 0.18) 100%);
-  color: #009966;
+  color: var(--a11y-verde, #00803c);
   flex: 0 0 auto;
   box-shadow: 0 0 0 4px rgba(0, 153, 102, 0.06);
 }
@@ -916,11 +916,11 @@ onMounted(async () => {
   min-width: 0;
 }
 .sc-kicker {
-  font-size: 11px;
+  font-size: var(--a11y-fs-min, 13px);
   font-weight: 460;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(17, 24, 39, 0.5);
+  color: var(--a11y-gris, #5f6368);
   margin-bottom: 4px;
 }
 
@@ -933,8 +933,8 @@ onMounted(async () => {
 }
 
 .sc-sub {
-  color: rgba(17, 24, 39, 0.6);
-  font-size: 13px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
   margin-top: 6px;
   max-width: 640px;
@@ -948,6 +948,23 @@ onMounted(async () => {
   flex-wrap: wrap;
 }
 
+/* Accesibilidad: botones de 44px, chip de estado legible, verde de WhatsApp
+   con contraste para el texto blanco y avisos tonales oscurecidos */
+.sc-page :deep(.v-btn) {
+  min-height: var(--a11y-cta-h, 44px);
+  font-size: var(--a11y-fs-cta, 15px);
+}
+.sc-page :deep(.v-chip) {
+  font-size: var(--a11y-fs-sec, 14px);
+}
+/* chip de estado: el color de Vuetify (naranja, ámbar) no llega a 4,5:1; texto oscuro sobre su fondo tonal */
+.sc-page :deep(.v-chip--variant-tonal) { color: #1f2937 !important; }
+.sc-page :deep(.v-btn.bg-success) { background-color: #1b7a3a !important; }
+.sc-page :deep(.v-alert--variant-tonal.text-warning) { color: #8a4b00 !important; }
+.sc-page :deep(.v-alert--variant-tonal.text-success) { color: #1b5e20 !important; }
+.sc-page :deep(.v-alert--variant-tonal.text-info) { color: #0d47a1 !important; }
+.sc-page :deep(.v-alert--variant-tonal.text-error) { color: #8e0019 !important; }
+
 .sc-btn {
   text-transform: none !important;
   font-weight: 460 !important;
@@ -960,11 +977,11 @@ onMounted(async () => {
 }
 .sc-partial-title {
   font-weight: 500;
-  font-size: 13.5px;
+  font-size: var(--a11y-fs-body, 15px);
 }
 .sc-partial-text {
-  font-size: 12.5px;
-  color: rgba(17, 24, 39, 0.7);
+  font-size: var(--a11y-fs-sec, 14px);
+  color: var(--a11y-gris, #5f6368);
   font-weight: 400;
   margin-top: 2px;
 }
@@ -989,11 +1006,11 @@ onMounted(async () => {
 }
 
 .sc-panel-kicker {
-  font-size: 10.5px;
+  font-size: var(--a11y-fs-min, 13px);
   font-weight: 460;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(17, 24, 39, 0.5);
+  color: var(--a11y-gris, #5f6368);
   margin-bottom: 4px;
 }
 
@@ -1014,13 +1031,13 @@ onMounted(async () => {
 }
 
 .sc-k {
-  color: rgba(17, 24, 39, 0.55);
-  font-size: 12.5px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
 }
 
 .sc-v {
-  font-size: 13px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 460;
   color: rgba(17, 24, 39, 0.92);
   min-width: 0;
@@ -1029,7 +1046,7 @@ onMounted(async () => {
 
 .sc-code {
   font-family: "SF Mono", Menlo, Consolas, monospace;
-  font-size: 12.5px;
+  font-size: var(--a11y-fs-sec, 14px);
   background: rgba(17, 24, 39, 0.04);
   padding: 2px 7px;
   border-radius: 6px;
@@ -1049,18 +1066,18 @@ onMounted(async () => {
   letter-spacing: 0.005em !important;
 }
 .sc-share--ghost {
-  color: rgba(17, 24, 39, 0.7) !important;
+  color: var(--a11y-gris, #5f6368) !important;
 }
 
 .sc-mini {
-  color: rgba(17, 24, 39, 0.55);
-  font-size: 12px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-sec, 14px);
   word-break: break-word;
 }
 
 .sc-alert-title {
   font-weight: 500;
-  font-size: 12.8px;
+  font-size: var(--a11y-fs-body, 15px);
   margin-bottom: 4px;
 }
 
@@ -1071,8 +1088,8 @@ onMounted(async () => {
   padding: 14px 16px;
   background: rgba(17, 24, 39, 0.03);
   border-radius: 10px;
-  color: rgba(17, 24, 39, 0.6);
-  font-size: 13px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 400;
 }
 
@@ -1100,14 +1117,14 @@ onMounted(async () => {
 
 .sc-pickup-title {
   font-weight: 500;
-  font-size: 13.5px;
+  font-size: var(--a11y-fs-body, 15px);
   color: rgba(17, 24, 39, 0.92);
   letter-spacing: -0.005em;
 }
 
 .sc-addr {
   line-height: 1.45;
-  font-size: 12.5px;
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
   color: rgba(17, 24, 39, 0.78);
   margin-top: 4px;
@@ -1162,7 +1179,7 @@ onMounted(async () => {
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(0, 0, 0, 0.06);
   color: #0f172a;
-  font-size: 12.5px;
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 500;
 }
 
@@ -1216,7 +1233,7 @@ onMounted(async () => {
   height: 100%;
   display: grid;
   place-items: center;
-  color: rgba(17, 24, 39, 0.4);
+  color: var(--a11y-gris, #5f6368);
 }
 
 .sc-item-info {
@@ -1230,7 +1247,7 @@ onMounted(async () => {
 }
 
 .sc-item-name {
-  font-size: 13px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 460;
   line-height: 1.32;
   color: rgba(17, 24, 39, 0.88);
@@ -1243,15 +1260,15 @@ onMounted(async () => {
 }
 
 .sc-item-sub {
-  color: rgba(17, 24, 39, 0.55);
-  font-size: 12px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
   margin-top: 2px;
 }
 
 .sc-item-right {
   font-weight: 500;
-  font-size: 13.5px;
+  font-size: var(--a11y-fs-body, 15px);
   color: rgba(17, 24, 39, 0.92);
   white-space: nowrap;
   flex: 0 0 auto;
@@ -1268,7 +1285,7 @@ onMounted(async () => {
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
-  font-size: 13px;
+  font-size: var(--a11y-fs-body, 15px);
   font-weight: 400;
   color: rgba(17, 24, 39, 0.78);
 }
@@ -1281,7 +1298,7 @@ onMounted(async () => {
 }
 
 .sc-free {
-  color: #009966 !important;
+  color: var(--a11y-verde, #00803c) !important;
   font-weight: 500 !important;
 }
 
@@ -1333,14 +1350,14 @@ onMounted(async () => {
 
 .sc-help-title {
   font-weight: 500;
-  font-size: 14px;
+  font-size: var(--a11y-fs-body, 15px);
   color: rgba(17, 24, 39, 0.92);
   letter-spacing: -0.005em;
 }
 
 .sc-help-sub {
-  color: rgba(17, 24, 39, 0.6);
-  font-size: 12.5px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
   margin-top: 3px;
 }
@@ -1359,8 +1376,8 @@ onMounted(async () => {
 }
 
 .sc-foot-note {
-  color: rgba(17, 24, 39, 0.5);
-  font-size: 11.5px;
+  color: var(--a11y-gris, #5f6368);
+  font-size: var(--a11y-fs-sec, 14px);
   font-weight: 400;
 }
 
@@ -1434,7 +1451,7 @@ onMounted(async () => {
     padding: 10px;
   }
   .sc-total {
-    font-size: 14.5px;
+    font-size: var(--a11y-fs-body, 15px);
   }
   .sc-map-preview iframe {
     height: 145px;

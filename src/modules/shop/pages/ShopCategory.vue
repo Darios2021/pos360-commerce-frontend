@@ -432,6 +432,10 @@ watch(
 
 <style scoped>
 .category-page { background: #f5f5f5; }
+.category-page :deep(.v-alert--variant-tonal.text-warning) { color: #8a4b00 !important; }
+.category-page :deep(.v-alert--variant-tonal.text-success) { color: #1b5e20 !important; }
+.category-page :deep(.v-alert--variant-tonal.text-info) { color: #0d47a1 !important; }
+.category-page :deep(.v-alert--variant-tonal.text-error) { color: #8e0019 !important; }
 
 .section {
   max-width: 1200px;
