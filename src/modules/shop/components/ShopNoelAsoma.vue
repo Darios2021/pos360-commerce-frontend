@@ -1,8 +1,8 @@
 <!-- src/modules/shop/components/ShopNoelAsoma.vue
      Modo navidad: Papá Noel con un regalo aparece en la esquina inferior
      derecha del banner al final de la secuencia (8,3 s: estrellas fugaces,
-     fuegos y caída de los colgantes), entra con un salto, saluda y se vuelve
-     a esconder; se repite cada 32 s.
+     fuegos y caída de los colgantes), entra con un salto y se queda saludando
+     (pedido del usuario: no desaparece).
      El saludo es un video de verdad (generado desde el render 3D elegido por
      el usuario, recortado cuadro por cuadro, 248x400, 5 s en loop):
        - assets/navidad/papa-noel-saluda.webm: VP9 con alfa, 200 KB.
@@ -15,6 +15,7 @@
   <div class="xma" aria-hidden="true">
     <video
       v-if="conVideo"
+      ref="elVideo"
       class="xma-figura"
       :src="video"
       autoplay
@@ -29,6 +30,7 @@
 </template>
 
 <script setup>
+import { ref, onMounted, onBeforeUnmount } from "vue";
 import video from "@/modules/shop/assets/navidad/papa-noel-saluda.webm";
 import animacion from "@/modules/shop/assets/navidad/papa-noel-saluda.webp";
 
@@ -39,12 +41,25 @@ const conVideo =
   !esSafari &&
   typeof document !== "undefined" &&
   !!document.createElement("video").canPlayType?.('video/webm; codecs="vp9"');
+
+// Con el banner fuera de la pantalla (página bajada) el video se pausa: no
+// gasta batería en el teléfono. Al volver sigue saludando.
+const elVideo = ref(null);
+let io = null;
+onMounted(() => {
+  if (!elVideo.value || typeof IntersectionObserver === "undefined") return;
+  io = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) elVideo.value?.play?.().catch(() => {});
+    else elVideo.value?.pause?.();
+  });
+  io.observe(elVideo.value);
+});
+onBeforeUnmount(() => io?.disconnect());
 </script>
 
 <style scoped>
-/* Entra al final de la secuencia (8,3 s, cuando ya cayeron los colgantes),
-   se muestra entero y saluda (el movimiento viene del video). Ciclo de 32 s, el
-   mismo de las estrellas fugaces. */
+/* Entra una sola vez al final de la secuencia (8,3 s, cuando ya cayeron los
+   colgantes) y se queda saludando (el movimiento viene del video). */
 .xma {
   position: absolute;
   right: 6%;
@@ -52,7 +67,7 @@ const conVideo =
   height: 200px;
   pointer-events: none;
   transform: translateY(110%);
-  animation: xma-asoma 32s ease-in-out infinite;
+  animation: xma-asoma 1.4s ease-in-out forwards;
   animation-delay: 8.3s;
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
 }
@@ -66,17 +81,13 @@ const conVideo =
   background: transparent;
 }
 
-/* Salto de entrada con rebote, unos 7 s a la vista y baja. */
+/* Salto de entrada con rebote y queda a la vista. */
 @keyframes xma-asoma {
-  0%    { transform: translateY(110%); }
-  2%    { transform: translateY(-12%) rotate(-5deg); }
-  2.9%  { transform: translateY(3%) rotate(3deg); }
-  3.6%  { transform: translateY(-3%) rotate(-1deg); }
-  4.2%  { transform: translateY(0) rotate(0); }
-  23%   { transform: translateY(0) rotate(0); }
-  24%   { transform: translateY(-6%) rotate(3deg); }
-  26.5% { transform: translateY(110%) rotate(0); }
-  100%  { transform: translateY(110%); }
+  0%   { transform: translateY(110%); }
+  48%  { transform: translateY(-12%) rotate(-5deg); }
+  69%  { transform: translateY(3%) rotate(3deg); }
+  86%  { transform: translateY(-3%) rotate(-1deg); }
+  100% { transform: translateY(0) rotate(0); }
 }
 
 @media (max-width: 600px) {
