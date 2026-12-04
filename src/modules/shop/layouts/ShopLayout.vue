@@ -26,6 +26,9 @@
              completó su perfil. Hasta que no complete (o cierre sesión)
              no puede operar normalmente con el shop. -->
         <ShopCompleteProfileDialog v-model="showCompleteProfile" />
+
+        <!-- Modo navidad: adornos flotantes en los márgenes (1/12 al 6/1) -->
+        <ShopNavidadFlotantes v-if="navidad" />
       </v-layout>
     </v-theme-provider>
   </div>
@@ -39,6 +42,8 @@ import ShopHeader from "@/modules/shop/components/ShopHeader.vue";
 import ShopBottomNav from "@/modules/shop/components/ShopBottomNav.vue";
 import ShopRouteRestoreOverlay from "@/modules/shop/components/ShopRouteRestoreOverlay.vue";
 import ShopCompleteProfileDialog from "@/modules/shop/components/auth/ShopCompleteProfileDialog.vue";
+import ShopNavidadFlotantes from "@/modules/shop/components/ShopNavidadFlotantes.vue";
+import { navidadActiva } from "@/modules/shop/utils/navidad";
 import { routeOverlayActive } from "@/modules/shop/service/routeOverlay.state";
 import { useShopAuthStore } from "@/modules/shop/service/shopAuth.store";
 import { useShopFavoritesStore } from "@/modules/shop/service/shopFavorites.store";
@@ -141,7 +146,11 @@ function desmontarBurbuja() {
   try { delete window.__mostrador; } catch { window.__mostrador = undefined; }
 }
 
+// Solo en el navegador (el prerender no la hornea): ver utils/navidad.js
+const navidad = ref(false);
+
 onMounted(() => {
+  navidad.value = navidadActiva();
   applyShopThemeFromServer();
   montarBurbuja();
 });

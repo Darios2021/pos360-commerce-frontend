@@ -1,7 +1,7 @@
 <!-- ✅ COPY-PASTE FINAL COMPLETO -->
 <!-- src/modules/shop/components/ShopHeader.vue -->
 <template>
-  <header class="ml-header" :class="{ 'ml-header--navidad': navidad }">
+  <header class="ml-header">
     <!-- ================= ROW 1 (TOP): brand + search ================= -->
     <div class="ml-row ml-row-top">
       <div class="ml-container ml-top-grid" :class="{ 'is-mobile': isMobile }">
@@ -446,11 +446,6 @@ watch(
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   letter-spacing: 0.005em;
-}
-
-/* Modo navidad: rojo navideño en lugar del primary de la marca, solo en el header. */
-.ml-header.ml-header--navidad {
-  background: #b3141c !important;
 }
 
 .ml-header,
