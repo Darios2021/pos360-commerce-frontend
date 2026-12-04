@@ -356,7 +356,7 @@ export async function getShopPaymentConfig() {
 export async function getShopHero({ timeout = 3500 } = {}) {
   const r = await api.get("/shop/hero", { timeout });
   const list = Array.isArray(r.data?.slides) ? r.data.slides : [];
-  return list
+  const out = list
     .map((s) => ({
       id: String(s?.id || ""),
       image: s?.image ? absUrl(s.image) : "",
@@ -365,6 +365,9 @@ export async function getShopHero({ timeout = 3500 } = {}) {
       link: s?.link && typeof s.link === "object" ? s.link : { type: "shop" },
     }))
     .filter((s) => s.image);
+  // true si el banner navideño ya está en el backoffice (visible o pausado)
+  out.navidadCargado = !!r.data?.navidadCargado;
+  return out;
 }
 
 // ========================================

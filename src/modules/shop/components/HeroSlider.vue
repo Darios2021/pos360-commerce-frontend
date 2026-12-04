@@ -111,7 +111,7 @@ const { xs } = useDisplay();
 const props = defineProps({
   slides: { type: Array, default: () => [] }, // (no se usa: los slides salen de la API o del respaldo)
   autoplay: { type: Boolean, default: true },
-  interval: { type: Number, default: 6500 },
+  interval: { type: Number, default: 8000 },
   branchId: { type: [Number, String], default: 3 },
 
   showText: { type: Boolean, default: true },
@@ -154,10 +154,12 @@ const FALLBACK_SLIDES = DESKTOP_ONLY_SLIDES.map((image, i) => ({
    null = todavía no se decidió (se muestra el hueco con la proporción de siempre).
    =========================== */
 const fuente = ref(null);
+const navidadCargado = ref(false);
 
 onMounted(async () => {
   try {
     const list = await getShopHero();
+    navidadCargado.value = !!list.navidadCargado;
     fuente.value = list.length
       ? list.map((s) => ({ ...s, noText: true, noOverlay: true }))
       : FALLBACK_SLIDES;
@@ -219,9 +221,10 @@ function getSlideImage(slide) {
 /* Modo navidad: "Promos navideñas" va primero (1920x600 y 1080x900, productos
    reales de la tienda recortados; fuente en
    ~/Documentos/Productos/2026/navidad-sanjuantecnologia-2026-12-03/editables/).
-   Sale solo con el modo navidad (utils/navidad.js: 1/12 al 6/1) y solo delante
-   del respaldo: con slides del backoffice, el navideño se carga ahí como uno
-   más (botón "Agregar Promos navideñas" en /admin/shop/banner). */
+   Sale con el modo navidad (utils/navidad.js: 1/12 al 6/1) delante de lo que
+   haya, mientras no esté cargado en el backoffice. Cuando se carga ahí (botón
+   "Agregar Promos navideñas" en /admin/shop/banner) manda el backoffice: se
+   edita, se pausa o se quita como cualquier slide. */
 const SLIDE_NAVIDAD = {
   id: "navidad",
   image: bannerNavidadDesktop,
@@ -240,7 +243,7 @@ onMounted(() => {
    (+ navidad primero) */
 const slidesSafe = computed(() => {
   const base = (fuente.value || []).filter((s) => !!getSlideImage(s));
-  return conNavidad.value && fuente.value === FALLBACK_SLIDES ? [SLIDE_NAVIDAD, ...base] : base;
+  return conNavidad.value && fuente.value && !navidadCargado.value ? [SLIDE_NAVIDAD, ...base] : base;
 });
 
 const idx = ref(0);
@@ -372,17 +375,28 @@ function manual(accion) {
   accion();
 }
 
+// Cuánto queda cada slide (pedido del usuario: duraban poco). El navideño,
+// más que el resto.
+function duracion(slide) {
+  const base = Math.max(2500, Number(props.interval) || 8000);
+  const navidad = slide?.id === "navidad" || /promos-navidenas/.test(slide?.image || "");
+  return navidad ? Math.round(base * 1.5) : base;
+}
+
 function startAuto() {
   stopAuto();
   if (pausado || detenido || quieto) return;
   if (!props.autoplay || slidesSafe.value.length <= 1) return;
-  t = window.setInterval(() => {
-    if (!pausado && !detenido) next();
-  }, Math.max(2500, Number(props.interval) || 6500));
+  t = window.setTimeout(() => {
+    t = null;
+    if (pausado || detenido) return;
+    next();
+    startAuto();
+  }, duracion(slidesSafe.value[idx.value]));
 }
 function stopAuto() {
   if (t) {
-    clearInterval(t);
+    clearTimeout(t);
     t = null;
   }
 }
