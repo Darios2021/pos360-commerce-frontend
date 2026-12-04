@@ -1136,7 +1136,7 @@ watch(
 
 /* =========================================================
    Escala de PSJ en el header (pedido del usuario, 2026-12-03):
-   texto de 17-18 px, controles de 48 px o más y buscador de 56 px.
+   texto de 17-18 px con el peso original (la negrita no gustó), controles de 48 px o más y buscador de 56 px.
    Va al final para ganarle a las medidas de arriba.
    ========================================================= */
 @media (min-width: 761px) {
@@ -1147,7 +1147,6 @@ watch(
   .ml-nav-soft,
   .ml-top-link-btn {
     font-size: 18px !important;
-    font-weight: 600 !important;
     min-height: 48px;
     letter-spacing: 0;
   }
@@ -1168,7 +1167,6 @@ watch(
   }
   .ml-loc-bottom {
     font-size: 17px !important;
-    font-weight: 600 !important;
   }
   .ml-loc :deep(.v-icon) {
     font-size: 22px !important;
