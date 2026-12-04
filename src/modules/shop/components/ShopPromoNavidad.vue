@@ -216,11 +216,13 @@ onMounted(async () => {
   background-size: 120px 140px; animation: xpd-cae 14s linear infinite; }
 .xpd-copos--2 { background-size: 190px 140px; opacity: .55; animation-duration: 22s; filter: blur(.6px); }
 @keyframes xpd-cae { from { transform: translateY(0); } to { transform: translateY(140px); } }
-.xpn--d :deep(.spb-title) { color: #fff; font-size: 24px; }
-.xpn--d :deep(.spb-subtitle) { color: #f0cf7a; }
-.xpn--d :deep(.spb-icon--mdi) { color: #f0cf7a; }
-.xpn--d :deep(.spb-dot) { background: rgba(255,255,255,.4); }
-.xpn--d :deep(.spb-dot.is-active) { background: #f0cf7a; }
+/* Cabecera más grande y toda en blanco (pedido del usuario, 2026-12-04). */
+.xpn--d :deep(.spb-title) { color: #fff; font-size: 32px; line-height: 1.15; }
+.xpn--d :deep(.spb-subtitle) { color: #fff; font-size: 18px; margin-top: 2px; }
+.xpn--d :deep(.spb-icon--mdi) { color: #fff; font-size: 34px !important; width: 34px; height: 34px; }
+.xpn--d :deep(.spb-dot) { background: rgba(255,255,255,.45); width: 12px; height: 12px; }
+.xpn--d :deep(.spb-dot.is-active) { background: #fff; }
+.xpn--d .xpn-estrellas { width: 126px; height: 56px; top: 12px; right: 112px; }
 
 @media (prefers-reduced-motion: reduce) { .xpb-luz, .xpd-copos { animation: none; } }
 
@@ -234,5 +236,8 @@ onMounted(async () => {
   .xpn--b :deep(.spb-title), .xpn--c :deep(.spb-title) { font-size: 21px; }
   .xpc-etiqueta { right: 14px; top: -10px; min-width: 70px; font-size: 12px; padding: 14px 10px 8px; }
   .xpn--d .xpn-estrellas { display: none; }
+  .xpn--d :deep(.spb-title) { font-size: 24px; }
+  .xpn--d :deep(.spb-subtitle) { font-size: 16px; }
+  .xpn--d :deep(.spb-icon--mdi) { font-size: 28px !important; width: 28px; height: 28px; }
 }
 </style>
