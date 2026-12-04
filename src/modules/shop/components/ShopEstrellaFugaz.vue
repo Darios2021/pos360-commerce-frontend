@@ -1,7 +1,7 @@
 <!-- src/modules/shop/components/ShopEstrellaFugaz.vue
      Modo navidad: tres estrellas fugaces doradas entran por la izquierda, una
-     detrás de otra, con cola de chispas, y cada una estalla (destello y
-     esquirlas) en una zona distinta del banner: izquierda, arriba al centro y
+     detrás de otra, con cola de chispas, y cada una estalla (destello; el
+     anillo de chispas lo dibuja ShopNavidad) en una zona distinta del banner: izquierda, arriba al centro y
      derecha. Cada estallido avisa con el evento "explota" y su posición en la
      página: ShopNavidad hace salir de ahí las estrellitas que flotan y caen.
      Primera a los 0,5 s, se repite cada 20 s.
@@ -39,12 +39,6 @@
       <!-- estallido, donde termina el recorrido de esta estrella -->
       <div :ref="(el) => (booms[i] = el)" class="xmz-boom">
         <i class="xmz-destello"></i>
-        <i
-          v-for="(q, j) in ESQUIRLAS"
-          :key="j"
-          class="xmz-esquirla"
-          :style="{ '--dx': `${q.dx}px`, '--dy': `${q.dy}px` }"
-        ></i>
       </div>
     </div>
   </div>
@@ -62,11 +56,6 @@ const estrellas = [
   { fx: "82%", fy: 150, d: 1.7 },
 ];
 const COLA = 10;
-const ESQUIRLAS = Array.from({ length: 8 }, (_, j) => {
-  const a = (j / 8) * Math.PI * 2 + 0.3 * (j % 2);
-  const d = 34 + (j % 3) * 14;
-  return { dx: Math.round(Math.cos(a) * d), dy: Math.round(Math.sin(a) * d) };
-});
 const CRUCE_MS = 2500; // 12,5 % del ciclo de 20 s
 const booms = [];
 const esperas = [];
@@ -170,30 +159,9 @@ onBeforeUnmount(() => esperas.forEach(clearTimeout));
 
 @keyframes xmz-destello {
   0%, 12.4% { opacity: 0; transform: scale(0.2); }
-  13%  { opacity: 1; transform: scale(1); }
-  16%  { opacity: 0; transform: scale(2); }
+  12.8% { opacity: 1; transform: scale(0.8); }
+  14.5% { opacity: 0; transform: scale(1.6); }
   100% { opacity: 0; transform: scale(2); }
-}
-
-.xmz-esquirla {
-  position: absolute;
-  left: -2px;
-  top: -2px;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #fff3c4;
-  box-shadow: 0 0 5px 2px #ffd76a;
-  opacity: 0;
-  animation: xmz-esquirla 20s cubic-bezier(0.1, 0.8, 0.3, 1) infinite;
-  animation-delay: var(--d);
-}
-
-@keyframes xmz-esquirla {
-  0%, 12.4% { opacity: 0; transform: translate(0, 0) scale(1); }
-  12.6% { opacity: 1; }
-  17%  { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); }
-  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); }
 }
 
 @media (max-width: 600px) {

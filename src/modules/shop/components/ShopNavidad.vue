@@ -55,6 +55,9 @@ let hero = null;
 // No hay lluvia fija: las estrellitas nacen de los estallidos de las estrellas
 // fugaces, flotan, caen de a poco y se apagan antes de los 10 s.
 const POR_ESTALLIDO = 10;
+// Chispas doradas del fuego artificial: anillo que se expande y se apaga en ~2 s.
+const CHISPAS = 26;
+let chispas = [];
 let ultimaBusqueda = 0;
 const quieto =
   typeof window !== "undefined" &&
@@ -182,7 +185,7 @@ function suave(x) {
 function dibujar(dt, t) {
   if (!ctx) return;
   ctx.clearRect(0, 0, ancho, alto);
-  if (!luces.length) return;
+  if (!luces.length && !chispas.length) return;
   // Recorte en el borde inferior del header: nada se dibuja encima de él.
   ctx.save();
   ctx.beginPath();
@@ -190,7 +193,7 @@ function dibujar(dt, t) {
   ctx.clip();
   for (const p of luces) {
     p.edad += dt;
-    const freno = Math.exp(-2.6 * dt);
+    const freno = Math.exp(-2.4 * dt);
     p.vx *= freno;
     p.vy *= freno;
     // gravedad: 0 mientras flota, sube suave durante 2,5 s hasta su máximo
@@ -212,25 +215,78 @@ function dibujar(dt, t) {
     ctx.drawImage(p.s, -tam / 2, -tam / 2, tam, tam);
     ctx.restore();
   }
+  dibujarChispas(dt);
   ctx.restore();
   ctx.globalAlpha = 1;
   luces = luces.filter((p) => p.edad < p.vida && p.y - p.t < alto);
 }
 
-// Estallido de una estrella fugaz (coordenadas de la ventana): 10 chispas
-// repartidas en círculo, con velocidad, tamaño y tiempos propios.
+// Fuego artificial: las chispas salen todas casi a la misma velocidad desde el
+// punto, así forman un anillo que se expande; frenan, la gravedad las curva y
+// se apagan. Se dibujan como trazos en la dirección del movimiento (estela).
+function dibujarChispas(dt) {
+  if (!chispas.length) return;
+  ctx.lineCap = "round";
+  for (const c of chispas) {
+    c.edad += dt;
+    const freno = Math.exp(-2.3 * dt);
+    c.vx *= freno;
+    c.vy = c.vy * freno + 55 * dt; // gravedad
+    c.x += c.vx * dt;
+    c.y += c.vy * dt;
+    const vida = 1 - c.edad / c.vida;
+    if (vida <= 0) continue;
+    const largo = 0.07; // s de estela
+    const x0 = c.x - c.vx * largo;
+    const y0 = c.y - c.vy * largo;
+    // halo y núcleo
+    ctx.globalAlpha = vida * 0.35;
+    ctx.strokeStyle = "#ffcf4d";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(c.x, c.y);
+    ctx.stroke();
+    ctx.globalAlpha = Math.min(1, vida * 1.4) * (c.titila ? 0.6 + 0.4 * Math.sin(c.edad * 40) : 1);
+    ctx.strokeStyle = vida > 0.55 ? "#fffbe6" : "#ffe08a";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(c.x, c.y);
+    ctx.stroke();
+  }
+  chispas = chispas.filter((c) => c.edad < c.vida);
+}
+
+// Estallido de una estrella fugaz (coordenadas de la ventana): un anillo de
+// chispas doradas y 10 estrellitas blancas que quedan flotando donde termina.
 function explosion({ x, y }) {
   if (!zona.value || !sprites.length) return;
   const r = zona.value.getBoundingClientRect();
   const cx = x - r.left;
   const cy = y - r.top;
+  // radio final ≈ fuerza / 2,3: ~115 px en escritorio, menos en el teléfono
+  const fuerza = (240 + Math.random() * 50) * Math.min(1, Math.max(0.55, ancho / 1100));
+  for (let i = 0; i < CHISPAS; i++) {
+    const ang = (i / CHISPAS) * Math.PI * 2 + (Math.random() - 0.5) * 0.15;
+    const vel = fuerza * (0.9 + Math.random() * 0.15);
+    chispas.push({
+      x: cx,
+      y: cy,
+      vx: Math.cos(ang) * vel,
+      vy: Math.sin(ang) * vel,
+      edad: 0,
+      vida: 1.5 + Math.random() * 0.7,
+      titila: Math.random() < 0.4,
+    });
+  }
   for (let i = 0; i < POR_ESTALLIDO; i++) {
-    const ang = (i / POR_ESTALLIDO) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;
-    const vel = 45 + Math.random() * 110;
+    const ang = (i / POR_ESTALLIDO) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+    const vel = fuerza * (0.55 + Math.random() * 0.4);
     luces.push({
       x: cx,
       y: cy,
-      vx: Math.cos(ang) * vel * 1.3, // más abierto a los costados
+      vx: Math.cos(ang) * vel,
       vy: Math.sin(ang) * vel,
       cae: 0,
       edad: 0,
