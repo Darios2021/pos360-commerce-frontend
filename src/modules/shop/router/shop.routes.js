@@ -26,6 +26,14 @@ const ShopMore = () => import("@/modules/shop/pages/ShopMore.vue");
 import shopAccountRoutes from "@/modules/shop/router/shop.account.routes";
 
 export const shopRoutes = [
+  // Papá Noel que habla: videollamada a pantalla completa, SIN ShopLayout
+  // (sin header, footer ni burbujas). Va antes de /shop para que no la tome el layout.
+  {
+    path: "/shop/papa-noel",
+    name: "shopPapaNoel",
+    component: () => import("@/modules/shop/pages/ShopPapaNoel.vue"),
+    meta: { public: true, title: "Videollamada con Papá Noel" },
+  },
   {
     path: "/shop",
     component: ShopLayout,
@@ -159,14 +167,6 @@ export const shopRoutes = [
         name: "shopLandingServicioTecnico",
         component: () => import("@/modules/shop/pages/ShopLandingServicioTecnico.vue"),
         meta: { public: true },
-      },
-
-      // Papá Noel que habla: charla por voz y carta para los padres
-      {
-        path: "papa-noel",
-        name: "shopPapaNoel",
-        component: () => import("@/modules/shop/pages/ShopPapaNoel.vue"),
-        meta: { public: true, title: "Hablá con Papá Noel" },
       },
 
       // ✅ MI CUENTA (MIS COMPRAS / FAVORITOS)

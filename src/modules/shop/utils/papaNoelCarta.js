@@ -9,6 +9,7 @@ const MAX_NOMBRE = 30;
 // Texto plano, una línea, sin caracteres de control ni marcas HTML.
 export function limpiarTexto(v, max) {
   return String(v ?? "")
+    .replace(/<[^>]*>/g, " ")
     .replace(/[\u0000-\u001f\u007f<>{}[\]\\`]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
