@@ -2,7 +2,7 @@
      /shop/papa-noel: videollamada con Papá Noel a pantalla completa (ruta sin el
      layout de la tienda: sin header, footer ni burbujas).
      - Lobby: la sala de fondo y el aviso para el adulto (es la vista, no un modal).
-     - Sala: Papá Noel animado (PapaNoelAvatar) habla con el agente de ElevenLabs,
+     - Sala: el Papá Noel 3D de la tienda (PapaNoel3D) habla con el agente de ElevenLabs,
        manos libres: el chico habla cuando quiere y puede interrumpirlo. Arriba
        "En vivo · Polo Norte" y la cuenta regresiva; abajo micrófono y Terminar.
      - Cámara del chico en un recuadro: solo en pantalla, no se envía a ningún lado.
@@ -17,7 +17,7 @@
 
     <!-- Papá Noel en su sillón -->
     <div class="pn-noel" :class="{ 'pn-noel--lado': paso === 'lobby' || paso === 'carta' }">
-      <PapaNoelAvatar :modo="modoAvatar" :leer-volumen="leerVolumen" />
+      <PapaNoel3D :modo="modoAvatar" :leer-volumen="leerVolumen" :saludar="paso === 'sala' && conectado" />
     </div>
 
     <!-- Barra de arriba -->
@@ -143,7 +143,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from "vue";
 import PapaNoelSala from "@/modules/shop/components/papaNoel/PapaNoelSala.vue";
-import PapaNoelAvatar from "@/modules/shop/components/papaNoel/PapaNoelAvatar.vue";
+import PapaNoel3D from "@/modules/shop/components/papaNoel/PapaNoel3D.vue";
 import PapaNoelCamara from "@/modules/shop/components/papaNoel/PapaNoelCamara.vue";
 import gorro from "@/modules/shop/assets/navidad/gorro.svg";
 import noelPdf from "@/modules/shop/assets/navidad/papa-noel-saluda.webp";
@@ -481,18 +481,21 @@ onBeforeUnmount(() => {
 }
 
 /* Papá Noel */
+/* Plano de videollamada: de la cintura para arriba, apoyado en el borde inferior */
 .pn-noel {
   position: absolute;
   left: 50%;
-  bottom: 6dvh;
-  height: min(80dvh, 820px);
-  aspect-ratio: 400 / 500;
+  bottom: 0;
+  height: min(86dvh, 980px);
+  max-width: 100vw;
+  aspect-ratio: 1280 / 1120;
   transform: translateX(-50%);
-  transition: left 0.6s ease, height 0.6s ease, bottom 0.6s ease;
+  transition: left 0.6s ease, height 0.6s ease;
   pointer-events: none;
 }
 .pn-noel--lado {
-  left: 27%;
+  left: 28%;
+  height: min(78dvh, 880px);
 }
 
 /* Barra superior */
@@ -872,13 +875,15 @@ onBeforeUnmount(() => {
   .pn-noel {
     left: 50%;
     bottom: auto;
-    top: 8dvh;
-    height: min(64dvh, 118vw);
+    top: 14dvh;
+    height: auto;
+    width: 118vw;
+    max-width: none;
   }
   .pn-noel--lado {
     left: 50%;
-    top: 6dvh;
-    height: 34dvh;
+    top: 7dvh;
+    width: 84vw;
   }
   /* lobby y carta: la página entera scrollea y el panel va debajo de Papá Noel */
   .pn--lobby {
