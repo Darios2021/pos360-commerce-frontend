@@ -17,7 +17,12 @@
 
     <!-- Papá Noel en su sillón -->
     <div class="pn-noel" :class="{ 'pn-noel--lado': paso === 'lobby' || paso === 'carta' }">
-      <PapaNoel3D :modo="modoAvatar" :leer-volumen="leerVolumen" :saludar="paso === 'sala' && conectado" />
+      <PapaNoel3D
+        :modo="modoAvatar"
+        :leer-volumen="leerVolumen"
+        :saludar="paso === 'sala' && conectado"
+        :gesto="gesto"
+      />
     </div>
 
     <!-- Barra de arriba -->
@@ -180,6 +185,24 @@ const fecha = fechaCarta();
 
 const carta = reactive({ nombre: "", pedidos: [] });
 const herramientas = crearHerramientas(carta);
+// Expresiones de Papá Noel (PapaNoel3D): risa al anotar un regalo o con "jo jo" en su
+// respuesta, alegría al saber el nombre, pensando entre que el chico termina y él habla,
+// despedida al cortar.
+const gesto = ref(null);
+const despidiendo = ref(false);
+function gesticular(tipo) {
+  gesto.value = { tipo, n: (gesto.value?.n || 0) + 1 };
+}
+const herramientasConGestos = {
+  anotar_pedido: (p) => {
+    gesticular("risa");
+    return herramientas.anotar_pedido(p);
+  },
+  anotar_nombre: (p) => {
+    gesticular("sorpresa");
+    return herramientas.anotar_nombre(p);
+  },
+};
 
 let sesion = null;
 let reloj = 0;
@@ -196,6 +219,7 @@ const relojTexto = computed(() => {
 });
 
 const textoEstado = computed(() => {
+  if (despidiendo.value) return "Papá Noel te saluda";
   if (!conectado.value) return "Conectando con el Polo Norte...";
   if (mudo.value) return "Tu micrófono está silenciado";
   if (modo.value === "speaking") return "Papá Noel está hablando";
@@ -282,13 +306,18 @@ async function empezar() {
     sesion = await Conversation.startSession({
       signedUrl,
       connectionType: "websocket",
-      clientTools: herramientas,
+      clientTools: herramientasConGestos,
       onConnect: () => {
         conectado.value = true;
         arrancarReloj();
       },
       onModeChange: ({ mode }) => {
         modo.value = mode;
+      },
+      onMessage: ({ role, source, message }) => {
+        const quien = role || (source === "ai" ? "agent" : source);
+        if (quien === "user" && modo.value !== "speaking") gesticular("pensando");
+        else if (quien === "agent" && /jo[,!.\s]*jo/i.test(String(message || ""))) gesticular("risa");
       },
       onDisconnect: () => alCortar(),
       onError: (msg) => {
@@ -343,7 +372,18 @@ async function terminar() {
   if (paso.value === "sala") irACarta();
 }
 
-function irACarta() {
+function irACarta(yaSaludo = false) {
+  // Papá Noel saluda antes de pasar a la carta
+  if (!yaSaludo) {
+    if (despidiendo.value || paso.value !== "sala") return;
+    despidiendo.value = true;
+    gesticular("despedida");
+    setTimeout(() => {
+      despidiendo.value = false;
+      if (paso.value === "sala") irACarta(true);
+    }, 4500);
+    return;
+  }
   soltarCamara();
   conectado.value = false;
   nombreEditable.value = carta.nombre;
@@ -422,14 +462,15 @@ function simular() {
   const pasos = [
     [800, () => { conectado.value = true; arrancarReloj(); hablar(true); }],
     [4200, () => hablar(false)],
-    [6200, () => herramientas.anotar_nombre({ nombre: "martina" })],
+    [5000, () => gesticular("pensando")],
+    [6200, () => herramientasConGestos.anotar_nombre({ nombre: "martina" })],
     [6600, () => hablar(true)],
     [9000, () => hablar(false)],
-    [10500, () => herramientas.anotar_pedido({ regalo: "una bicicleta roja" })],
-    [11000, () => herramientas.anotar_pedido({ regalo: "un perrito de peluche que ladre" })],
+    [10500, () => herramientasConGestos.anotar_pedido({ regalo: "una bicicleta roja" })],
+    [11000, () => herramientasConGestos.anotar_pedido({ regalo: "un perrito de peluche que ladre" })],
     [11300, () => hablar(true)],
     [14500, () => hablar(false)],
-    [16000, () => herramientas.anotar_pedido({ regalo: "un libro de dinosaurios" })],
+    [16000, () => herramientasConGestos.anotar_pedido({ regalo: "un libro de dinosaurios" })],
     [16400, () => hablar(true)],
     [19000, () => hablar(false)],
     [60000, () => terminar()],
@@ -488,7 +529,7 @@ onBeforeUnmount(() => {
   bottom: 0;
   height: min(86dvh, 980px);
   max-width: 100vw;
-  aspect-ratio: 1280 / 1120;
+  aspect-ratio: 656 / 544;
   transform: translateX(-50%);
   transition: left 0.6s ease, height 0.6s ease;
   pointer-events: none;
