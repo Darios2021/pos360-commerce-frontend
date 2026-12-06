@@ -654,3 +654,28 @@ export async function getSimilarProducts({
       };
     });
 }
+
+// ========================================
+// Papá Noel que habla (/shop/papa-noel)
+// La clave de ElevenLabs no viaja al navegador: la API devuelve una signed URL
+// de un solo uso por conversación (con límite por IP).
+// ========================================
+export async function getPapaNoelEstado() {
+  const r = await api.get("/papa-noel/estado", { timeout: 6000 });
+  return { disponible: !!r.data?.disponible };
+}
+
+// Devuelve { signedUrl } o lanza un Error con .code: NO_DISPONIBLE | LIMITE | SERVICIO_DE_VOZ | RED
+export async function pedirSesionPapaNoel() {
+  try {
+    const r = await api.post("/papa-noel/sesion", null, { timeout: 12000 });
+    if (!r.data?.signedUrl) throw Object.assign(new Error("sin signedUrl"), { code: "SERVICIO_DE_VOZ" });
+    return { signedUrl: r.data.signedUrl };
+  } catch (e) {
+    if (e?.code && !e?.response && ["NO_DISPONIBLE", "LIMITE", "SERVICIO_DE_VOZ"].includes(e.code)) throw e;
+    const status = e?.response?.status;
+    const code =
+      e?.response?.data?.code || (status === 429 ? "LIMITE" : status === 503 ? "NO_DISPONIBLE" : status ? "SERVICIO_DE_VOZ" : "RED");
+    throw Object.assign(new Error(code), { code });
+  }
+}

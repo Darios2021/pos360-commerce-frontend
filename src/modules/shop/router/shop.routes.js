@@ -161,6 +161,14 @@ export const shopRoutes = [
         meta: { public: true },
       },
 
+      // Papá Noel que habla: charla por voz y carta para los padres
+      {
+        path: "papa-noel",
+        name: "shopPapaNoel",
+        component: () => import("@/modules/shop/pages/ShopPapaNoel.vue"),
+        meta: { public: true, title: "Hablá con Papá Noel" },
+      },
+
       // ✅ MI CUENTA (MIS COMPRAS / FAVORITOS)
       ...shopAccountRoutes,
     ],
