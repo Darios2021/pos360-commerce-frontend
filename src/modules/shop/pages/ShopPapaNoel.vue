@@ -444,6 +444,7 @@ function alSalir() {
 }
 
 onMounted(async () => {
+  document.title = "Videollamada con Papá Noel · San Juan Tecnología";
   window.addEventListener("pagehide", alSalir);
   if (typeof navigator !== "undefined" && navigator.webdriver) return;
   if (simulado) return;
@@ -879,19 +880,23 @@ onBeforeUnmount(() => {
     top: 6dvh;
     height: 34dvh;
   }
-  .pn-panel {
-    left: 12px;
-    right: 12px;
+  /* lobby y carta: la página entera scrollea y el panel va debajo de Papá Noel */
+  .pn--lobby {
+    overflow-y: auto;
+  }
+  .pn-panel,
+  .pn--carta .pn-panel--carta {
+    position: relative;
+    left: auto;
+    right: auto;
     top: auto;
-    bottom: 12px;
+    bottom: auto;
     transform: none;
     width: auto;
-    max-height: 58dvh;
+    max-height: none;
+    overflow: visible;
+    margin: 41dvh 12px 24px;
     padding: 20px 16px;
-  }
-  .pn--carta .pn-panel--carta {
-    margin: 40dvh 12px 24px;
-    width: auto;
   }
   .pn-titulo {
     font-size: 23px;
