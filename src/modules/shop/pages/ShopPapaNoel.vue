@@ -151,7 +151,7 @@ import PapaNoelSala from "@/modules/shop/components/papaNoel/PapaNoelSala.vue";
 import PapaNoel3D from "@/modules/shop/components/papaNoel/PapaNoel3D.vue";
 import PapaNoelCamara from "@/modules/shop/components/papaNoel/PapaNoelCamara.vue";
 import gorro from "@/modules/shop/assets/navidad/gorro.svg";
-import noelPdf from "@/modules/shop/assets/navidad/papa-noel-saluda.webp";
+import noelPdf from "@/modules/shop/assets/navidad/papa-noel-medallon.png";
 import { getPapaNoelEstado, pedirSesionPapaNoel } from "@/modules/shop/service/shop.public.api";
 import {
   crearHerramientas,
@@ -405,7 +405,7 @@ function agregar() {
 
 async function armarPdf() {
   fijarNombre();
-  return crearPdfCarta({ nombre: carta.nombre, pedidos: [...carta.pedidos] }, { gorro, noel: noelPdf });
+  return crearPdfCarta({ nombre: carta.nombre, pedidos: [...carta.pedidos] }, { medallon: noelPdf });
 }
 
 async function descargar() {
