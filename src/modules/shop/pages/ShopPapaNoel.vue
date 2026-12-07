@@ -185,7 +185,7 @@ const fecha = fechaCarta();
 
 const carta = reactive({ nombre: "", pedidos: [] });
 const herramientas = crearHerramientas(carta);
-// Expresiones de Papá Noel (PapaNoel3D): risa al anotar un regalo o con "jo jo" en su
+// Expresiones de Papá Noel (PapaNoel3D): risa al anotar un regalo o con [laughs] o "jo jo" en su
 // respuesta, alegría al saber el nombre, pensando entre que el chico termina y él habla,
 // despedida al cortar.
 const gesto = ref(null);
@@ -317,7 +317,7 @@ async function empezar() {
       onMessage: ({ role, source, message }) => {
         const quien = role || (source === "ai" ? "agent" : source);
         if (quien === "user" && modo.value !== "speaking") gesticular("pensando");
-        else if (quien === "agent" && /jo[,!.\s]*jo/i.test(String(message || ""))) gesticular("risa");
+        else if (quien === "agent" && /\[laughs\]|jo[,!.\s]*jo/i.test(String(message || ""))) gesticular("risa");
       },
       onDisconnect: () => alCortar(),
       onError: (msg) => {
