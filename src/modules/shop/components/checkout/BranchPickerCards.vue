@@ -921,4 +921,12 @@ onBeforeUnmount(() => {
   margin: 6px !important;
   background-color: rgba(17, 24, 39, 0.55) !important;
 }
+
+/* Rediseño 2026-12-08: en escritorio el mapa más bajo; en celular las
+   sucursales primero (son lo que se elige) y el mapa chico debajo. */
+.bp-map-wrap { height: 280px; }
+@media (max-width: 599px) {
+  .bp-map-wrap { order: 2; height: 180px; }
+  .bp-map-hint { display: none; }
+}
 </style>

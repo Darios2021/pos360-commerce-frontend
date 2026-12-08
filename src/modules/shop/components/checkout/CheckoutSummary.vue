@@ -17,6 +17,18 @@
         </div>
       </div>
 
+      <!-- Productos: foto, nombre y cantidad -->
+      <div class="cs-summary-items">
+        <div v-for="it in items.slice(0, 4)" :key="it.product_id || it.id" class="cs-summary-it">
+          <div class="cs-summary-ph">
+            <img v-if="it.image_url || it.image" :src="it.image_url || it.image" :alt="it.name || ''" />
+          </div>
+          <div class="cs-summary-nm">{{ it.name || "Producto" }}</div>
+          <div class="cs-summary-q">× {{ it.qty || 1 }}</div>
+        </div>
+        <div v-if="items.length > 4" class="cs-summary-mas">y {{ items.length - 4 }} más</div>
+      </div>
+
       <v-divider class="cs-summary-divider" />
 
       <!-- Filas -->
@@ -27,14 +39,11 @@
 
       <div class="cs-summary-row">
         <span>Envío</span>
-        <span class="cs-summary-row-free" v-if="deliveryMode === 'pickup' || shippingAmount === 0">Gratis</span>
-        <span v-else>$ {{ fmtMoney(shippingAmount) }}</span>
+        <span class="cs-summary-row-free" v-if="deliveryMode === 'pickup' || (shippingQuoted && shippingAmount === 0)">Gratis</span>
+        <span v-else-if="shippingQuoted">$ {{ fmtMoney(shippingAmount) }}</span>
+        <span v-else class="cs-summary-row--muted">Falta tu dirección</span>
       </div>
 
-      <div v-if="taxesEstimated > 0" class="cs-summary-row cs-summary-row--muted">
-        <span>Impuestos estimados</span>
-        <span>$ {{ fmtMoney(taxesEstimated) }}</span>
-      </div>
 
       <v-divider class="cs-summary-divider" />
 
@@ -62,13 +71,13 @@ const props = defineProps({
   shippingAmount: { type: Number, default: 0 },
   total: { type: Number, required: true },
   deliveryMode: { type: String, default: "pickup" },
+  shippingQuoted: { type: Boolean, default: false },
 });
 
 function fmtMoney(v) {
   return new Intl.NumberFormat("es-AR").format(Math.round(Number(v || 0)));
 }
 
-const taxesEstimated = computed(() => Math.round(props.subtotal * 0.035));
 
 const modeIcon = computed(() =>
   props.deliveryMode === "delivery" ? "mdi-truck-fast-outline" : "mdi-storefront-outline"
@@ -222,4 +231,18 @@ const modeSub = computed(() =>
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.cs-summary-items { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.cs-summary-it { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.cs-summary-ph {
+  width: 40px; height: 40px; flex: none; border-radius: 8px; overflow: hidden;
+  background: var(--m-variante); border: 1px solid var(--m-linea2);
+}
+.cs-summary-ph img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.cs-summary-nm {
+  flex: 1; min-width: 0; color: var(--m-tinta);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cs-summary-q { color: var(--m-suave); flex: none; }
+.cs-summary-mas { font-size: 13px; color: var(--m-suave); }
 </style>

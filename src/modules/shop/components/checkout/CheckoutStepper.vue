@@ -12,13 +12,58 @@
   <v-card class="cs-card" variant="flat">
     <v-card-text class="cs-card-text">
       <v-stepper v-model="localStep" :alt-labels="true">
-        <v-stepper-header>
-          <v-stepper-item :value="1" title="Envío" />
-          <v-divider />
-          <v-stepper-item :value="2" title="Pago" />
-          <v-divider />
-          <v-stepper-item :value="3" title="Revisión" />
+        <!-- v-stepper necesita sus items para manejar la ventana: quedan ocultos
+             y el progreso visible es el de abajo -->
+        <v-stepper-header class="cs-oculto" aria-hidden="true">
+          <v-stepper-item :value="1" />
+          <v-stepper-item :value="2" />
+          <v-stepper-item :value="3" />
         </v-stepper-header>
+
+        <!-- Progreso compacto: reemplaza al encabezado de v-stepper -->
+        <ol class="cs-prog" aria-label="Pasos de la compra">
+          <li
+            v-for="(p, i) in PASOS"
+            :key="p"
+            class="cs-prog-i"
+            :class="{ 'is-on': step === i + 1, 'is-done': step > i + 1 }"
+            :aria-current="step === i + 1 ? 'step' : undefined"
+          >
+            <span class="cs-prog-n">
+              <v-icon v-if="step > i + 1" size="14">mdi-check</v-icon>
+              <template v-else>{{ i + 1 }}</template>
+            </span>
+            <span class="cs-prog-t">{{ p }}</span>
+          </li>
+        </ol>
+
+        <!-- Celular: el resumen va plegado arriba (en escritorio está al costado) -->
+        <div v-if="cartItems.length" class="cs-mini">
+          <button type="button" class="cs-mini-h" :aria-expanded="miniAbierto" @click="miniAbierto = !miniAbierto">
+            <span>Tu compra · {{ cartItems.length }} {{ cartItems.length === 1 ? "producto" : "productos" }}</span>
+            <b class="m-num">$ {{ fmtMoney(grandTotal) }}</b>
+            <v-icon size="20">{{ miniAbierto ? "mdi-chevron-up" : "mdi-chevron-down" }}</v-icon>
+          </button>
+          <div v-if="miniAbierto" class="cs-mini-b">
+            <div v-for="it in cartItems" :key="itKey(it)" class="cs-line">
+              <div class="cs-line-thumb">
+                <img v-if="it.image_url || it.image" :src="it.image_url || it.image" :alt="it.name || ''" />
+                <v-icon v-else size="18" color="grey-lighten-1">mdi-image-off-outline</v-icon>
+              </div>
+              <div class="cs-line-info">
+                <div class="cs-line-title">{{ it.name || it.title || "Producto" }}</div>
+                <div class="cs-line-sub">{{ toNum(it.qty, 1) }} × $ {{ fmtMoney(unitPrice(it)) }}</div>
+              </div>
+              <div class="cs-line-right">$ {{ fmtMoney(lineTotal(it)) }}</div>
+            </div>
+            <div class="cs-mini-tot">
+              <span>Envío</span>
+              <span v-if="delivery?.mode === 'pickup'" class="cs-total-free">Gratis</span>
+              <span v-else-if="shippingQuote?.status === 'ok'">$ {{ fmtMoney(shippingAmount) }}</span>
+              <span v-else>Se calcula con tu dirección</span>
+            </div>
+          </div>
+        </div>
 
         <v-stepper-window>
           <!-- =========================
@@ -26,7 +71,6 @@
                ========================= -->
           <v-stepper-window-item :value="1">
             <div class="cs-step-pad">
-              <div class="cs-kicker">Paso 1 de 3</div>
               <div class="cs-title">¿Cómo querés recibir tu pedido?</div>
               <div class="cs-sub">Retirá gratis en sucursal o pedí envío a tu domicilio.</div>
 
@@ -221,17 +265,9 @@
                   </div>
                 </v-alert>
 
-                <div class="d-flex justify-end mt-3">
-                  <v-btn
-                    variant="tonal"
-                    color="primary"
-                    class="cs-quote-btn"
-                    :disabled="!canQuoteShipping"
-                    @click="$emit('quote-shipping')"
-                  >
-                    <v-icon start>mdi-truck-fast-outline</v-icon>
-                    Calcular envío
-                  </v-btn>
+                <div v-if="shippingQuote?.status !== 'ok'" class="cs-hint">
+                  <v-icon size="14">mdi-truck-fast-outline</v-icon>
+                  El costo del envío aparece al completar calle, código postal, ciudad y provincia.
                 </div>
               </div>
 
@@ -315,7 +351,13 @@
               </div>
 
               <div class="cs-actions">
-                <div />
+                <div class="cs-pie-tot">
+                  <span>Total</span>
+                  <b class="m-num">$ {{ fmtMoney(grandTotal) }}</b>
+                </div>
+                <div v-if="!canGoPayment && faltanPaso1.length" class="cs-falta">
+                  Falta: {{ faltanPaso1.join(", ") }}
+                </div>
                 <v-btn color="primary" class="cs-cta" size="large" :disabled="!canGoPayment" @click="$emit('next-from-delivery')">
                   Continuar a pago
                   <v-icon end>mdi-arrow-right</v-icon>
@@ -333,6 +375,8 @@
                 v-model="paymentModel"
                 :mp-enabled="mpEnabled"
                 :transfer="transferInfo"
+                :total="grandTotal"
+                :entrega="delivery?.mode === 'pickup' ? 'pickup' : 'delivery'"
                 @prev="$emit('prev')"
                 @next="$emit('next-from-payment')"
               />
@@ -348,7 +392,10 @@
                ========================= -->
           <v-stepper-window-item :value="3">
             <div class="cs-step-pad">
-              <div class="cs-kicker">Paso 3 de 3</div>
+              <button type="button" class="cs-volver" @click="$emit('prev')">
+                <v-icon size="18">mdi-arrow-left</v-icon>
+                Volver al pago
+              </button>
               <div class="cs-title">Revisá tu compra</div>
               <div class="cs-sub">Verificá los datos antes de confirmar.</div>
 
@@ -385,7 +432,7 @@
                 <section class="cs-section">
                   <header class="cs-section-row">
                     <h4 class="cs-section-title">Comprador</h4>
-                    <button type="button" class="cs-edit-link" @click="$emit('prev')">
+                    <button type="button" class="cs-edit-link" @click="$emit('go', 1)">
                       <v-icon size="14">mdi-pencil-outline</v-icon>
                       Editar
                     </button>
@@ -415,7 +462,7 @@
                 <section class="cs-section">
                   <header class="cs-section-row">
                     <h4 class="cs-section-title">Entrega</h4>
-                    <button type="button" class="cs-edit-link" @click="$emit('prev')">
+                    <button type="button" class="cs-edit-link" @click="$emit('go', 1)">
                       <v-icon size="14">mdi-pencil-outline</v-icon>
                       Editar
                     </button>
@@ -517,17 +564,10 @@
               </v-alert>
 
               <div class="cs-actions">
-                <v-btn
-                  variant="tonal"
-                  color="primary"
-                  class="cs-cta cs-cta--back"
-                  size="large"
-                  @click="$emit('prev')"
-                >
-                  <v-icon start>mdi-arrow-left</v-icon>
-                  Volver al pago
-                </v-btn>
-
+                <div class="cs-pie-tot">
+                  <span>Total</span>
+                  <b class="m-num">$ {{ fmtMoney(grandTotal) }}</b>
+                </div>
                 <v-btn
                   color="primary"
                   variant="flat"
@@ -550,7 +590,7 @@
 </template>
 
 <script setup>
-import { computed, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import CheckoutPaymentStep from "@/modules/shop/components/checkout/CheckoutPaymentStep.vue";
 import BranchPickerCards from "@/modules/shop/components/checkout/BranchPickerCards.vue";
 import { useShopCartStore } from "@/modules/shop/store/shopCart.store";
@@ -591,6 +631,7 @@ const emit = defineEmits([
   "next-from-delivery",
   "next-from-payment",
   "prev",
+  "go",
   "submit",
 ]);
 
@@ -784,6 +825,39 @@ watch(
 );
 
 const cartItems = computed(() => (Array.isArray(cart.items) ? cart.items : []));
+
+const PASOS = ["Entrega", "Pago", "Confirmar"];
+const miniAbierto = ref(false);
+
+// Lo que falta para habilitar "Continuar a pago", dicho en el pie
+const faltanPaso1 = computed(() => {
+  const f = [];
+  if (deliveryMode.value === "pickup") {
+    if (!props.delivery?.pickup_branch_id) f.push("sucursal");
+  } else {
+    const d = props.delivery || {};
+    if (!toStr(d.contact_name)) f.push("quién recibe");
+    if (!toStr(d.ship_phone)) f.push("teléfono de quien recibe");
+    if (!toStr(d.address1) || !toStr(d.zip) || !toStr(d.city) || !toStr(d.province)) f.push("dirección");
+  }
+  for (const e of props.buyerErrors || []) f.push(e.toLowerCase());
+  return f;
+});
+
+// El envío se cotiza solo cuando la dirección está completa (antes había que tocar "Calcular envío")
+watch(
+  () => [
+    props.canQuoteShipping,
+    props.delivery?.zip,
+    props.delivery?.province,
+    props.delivery?.city,
+    props.delivery?.address1,
+  ],
+  ([ok]) => {
+    if (ok) emit("quote-shipping");
+  },
+  { immediate: true }
+);
 
 function toNum(v, d = 0) {
   const n = Number(v);
@@ -1576,13 +1650,6 @@ function fmtMoney(v) {
     flex-direction: column;
     align-items: stretch;
   }
-  .cs-line {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .cs-line-right {
-    text-align: left;
-  }
 
   /* mobile: padding más justo para no comer ancho del viewport.
      Antes el chain (shell 10 + step-pad 12 + box 14 = 36px/lado) dejaba
@@ -1655,4 +1722,140 @@ function fmtMoney(v) {
     display: none;
   }
 }
+
+/* =========================
+   Rediseño 2026-12-08: progreso, resumen plegable, pie fijo en celular
+========================= */
+.cs-prog {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 18px 24px 0;
+}
+.cs-prog-i {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid var(--m-linea2);
+  color: var(--m-suave);
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+}
+.cs-prog-i.is-on { border-bottom-color: var(--m-accion); color: var(--m-tinta); }
+.cs-prog-i.is-done { border-bottom-color: var(--m-r3); color: var(--m-tinta); }
+.cs-prog-n {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--m-variante);
+  color: var(--m-suave);
+}
+.cs-prog-i.is-on .cs-prog-n { background: var(--m-accion); color: #fff; }
+.cs-prog-i.is-done .cs-prog-n { background: var(--m-accion-tinte); color: var(--m-accion-txt); }
+.cs-prog-i.is-done .cs-prog-n .v-icon { color: var(--m-accion-txt); }
+.cs-prog-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.cs-mini { display: none; }
+.cs-mini-h {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--m-accion-tinte);
+  color: var(--m-tinta);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+.cs-mini-h span { flex: 1; min-width: 0; }
+.cs-mini-h b { font-size: 16px; font-weight: 800; }
+.cs-mini-h .v-icon { color: var(--m-accion-txt); }
+.cs-mini-b { display: flex; flex-direction: column; gap: 10px; padding: 12px 4px 4px; }
+.cs-mini-tot {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--m-linea2);
+  font-size: 14px;
+  color: var(--m-suave);
+}
+
+.cs-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 6px 0;
+  color: var(--m-accion-txt);
+  font-size: 15px;
+  font-weight: 600;
+}
+.cs-volver .v-icon { color: var(--m-accion-txt); }
+
+.cs-actions { justify-content: flex-end; flex-wrap: wrap; }
+.cs-pie-tot { display: none; }
+.cs-falta {
+  flex: 1 1 100%;
+  text-align: right;
+  font-size: 13px;
+  color: var(--m-suave);
+}
+.cs-cta {
+  min-height: 52px !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+  background: var(--m-accion) !important;
+  color: #fff !important;
+}
+.cs-cta.v-btn--disabled { opacity: 0.45; }
+
+@media (max-width: 959px) {
+  .cs-mini { display: block; padding: 14px 16px 0; }
+}
+
+@media (max-width: 599px) {
+  .cs-prog { padding: 12px 12px 0; gap: 6px; }
+  .cs-prog-i { font-size: 13px; gap: 6px; padding-bottom: 10px; }
+  .cs-prog-n { width: 22px; height: 22px; font-size: 12px; }
+  .cs-mini { padding: 12px 6px 0; }
+
+  /* Pie fijo: total + lo que falta + un botón. La tienda no muestra barra
+     inferior ni WhatsApp en el checkout, así que nada lo tapa. */
+  .cs-step-pad { padding-bottom: 170px !important; }
+  .cs-actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    margin: 0;
+    display: block;
+    background: var(--m-pieza);
+    border-top: 1px solid var(--m-linea);
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .cs-pie-tot {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+  .cs-pie-tot span { font-size: 14px; color: var(--m-suave); }
+  .cs-pie-tot b { font-size: 22px; font-weight: 800; color: var(--m-tinta); }
+  .cs-falta { text-align: left; margin-bottom: 8px; }
+  .cs-cta { width: 100%; }
+}
+.cs-card :deep(.cs-oculto) { display: none !important; }
 </style>

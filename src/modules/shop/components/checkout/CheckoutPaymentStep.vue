@@ -9,9 +9,11 @@
 <template>
   <div class="ml-step">
     <div class="ml-step-head">
-      <div class="ml-kicker">Paso 2 de 3</div>
+      <button type="button" class="ml-volver" @click="$emit('prev')">
+        <v-icon size="18">mdi-arrow-left</v-icon>
+        Volver a entrega
+      </button>
       <div class="ml-step-title">¿Cómo querés pagar?</div>
-      <div class="ml-step-sub">Elegí el método y completá los datos si corresponde.</div>
     </div>
 
     <div class="ml-pay-grid">
@@ -62,20 +64,33 @@
             <v-icon v-if="local.method_code === m.code" size="14">mdi-check</v-icon>
           </div>
         </button>
+
+        <!-- Datos de la transferencia, en la página (no en un modal) -->
+        <div v-if="m.code === 'transfer' && local.method_code === 'transfer' && hayDatosTransfer" class="ml-pay-det">
+          <dl>
+            <div v-if="transfer.bank"><dt>Banco</dt><dd>{{ transfer.bank }}</dd></div>
+            <div v-if="transfer.alias">
+              <dt>Alias</dt>
+              <dd>
+                <b>{{ transfer.alias }}</b>
+                <button type="button" class="ml-copiar" @click="copiar(transfer.alias)">
+                  {{ copiado ? "Copiado" : "Copiar" }}
+                </button>
+              </dd>
+            </div>
+            <div v-if="transfer.cbu"><dt>CBU</dt><dd>{{ transfer.cbu }}</dd></div>
+            <div v-if="transfer.holder"><dt>Titular</dt><dd>{{ transfer.holder }}</dd></div>
+          </dl>
+          <p v-if="transfer.instructions">{{ transfer.instructions }}</p>
+        </div>
       </template>
     </div>
 
     <div class="ml-actions">
-      <v-btn
-        variant="tonal"
-        color="primary"
-        class="ml-cta ml-cta--back"
-        @click="$emit('prev')"
-      >
-        <v-icon start>mdi-arrow-left</v-icon>
-        Volver a entrega
-      </v-btn>
-
+      <div class="ml-pie-tot">
+        <span>Total</span>
+        <b class="m-num">$ {{ fmtMoney(total) }}</b>
+      </div>
       <v-btn
         color="primary"
         variant="flat"
@@ -91,7 +106,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, watch } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 
 const props = defineProps({
   modelValue: {
@@ -101,7 +116,22 @@ const props = defineProps({
   },
   mpEnabled: { type: Boolean, default: false },
   transfer: { type: Object, default: () => ({ alias: "", cbu: "", holder: "" }) },
+  total: { type: Number, default: 0 },
+  entrega: { type: String, default: "pickup" },
 });
+
+const hayDatosTransfer = computed(() => !!(props.transfer?.alias || props.transfer?.cbu));
+const copiado = ref(false);
+async function copiar(txt) {
+  try {
+    await navigator.clipboard.writeText(String(txt || ""));
+    copiado.value = true;
+    setTimeout(() => (copiado.value = false), 2000);
+  } catch {}
+}
+function fmtMoney(v) {
+  return Number(v || 0).toLocaleString("es-AR", { maximumFractionDigits: 0 });
+}
 
 const emit = defineEmits(["update:modelValue", "prev", "next"]);
 
@@ -164,7 +194,7 @@ const methods = computed(() => [
   {
     code: "transfer",
     title: "Transferencia bancaria",
-    subtitle: "Desde tu home banking, te damos alias y CBU",
+    subtitle: "Desde tu banco o billetera, al alias de la tienda",
     chip: null,
     chipClass: "",
     icon: "mdi-bank-outline",
@@ -173,7 +203,7 @@ const methods = computed(() => [
   {
     code: "cash",
     title: "Efectivo",
-    subtitle: "Pagás al retirar o cuando recibas el pedido",
+    subtitle: props.entrega === "pickup" ? "Pagás al retirar en la sucursal" : "Pagás al recibir el pedido (envíos dentro de San Juan)",
     chip: null,
     chipClass: "",
     icon: "mdi-cash-multiple",
@@ -461,5 +491,65 @@ const canContinue = computed(() => {
   .ml-pay-ico { width: 36px; height: 36px; }
   .ml-pay-brands { gap: 4px; }
   .ml-brand-pill { min-width: 30px; height: 22px; font-size: var(--a11y-fs-min, 13px); }
+}
+
+/* =========================
+   Rediseño 2026-12-08
+========================= */
+.ml-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 6px 0;
+  color: var(--m-accion-txt);
+  font-size: 15px;
+  font-weight: 600;
+}
+.ml-volver .v-icon { color: var(--m-accion-txt); }
+.ml-pay-det {
+  margin: -2px 0 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--m-accion-tinte);
+  font-size: 14px;
+  color: var(--m-tinta);
+}
+.ml-pay-det dl { margin: 0; display: grid; gap: 6px; }
+.ml-pay-det dl > div { display: flex; gap: 12px; align-items: baseline; }
+.ml-pay-det dt { width: 64px; flex: none; color: var(--m-suave); }
+.ml-pay-det dd { margin: 0; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; min-width: 0; word-break: break-word; }
+.ml-pay-det p { margin: 10px 0 0; color: var(--m-suave); }
+.ml-copiar { color: var(--m-accion-txt); font-weight: 700; font-size: 14px; }
+.ml-actions { justify-content: flex-end !important; }
+.ml-pie-tot { display: none; }
+.ml-cta {
+  min-height: 52px !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+  background: var(--m-accion) !important;
+  color: #fff !important;
+}
+.ml-cta.v-btn--disabled { opacity: 0.45; }
+
+@media (max-width: 599px) {
+
+  .ml-actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    margin: 0 !important;
+    display: block !important;
+    background: var(--m-pieza);
+    border-top: 1px solid var(--m-linea);
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .ml-pie-tot { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .ml-pie-tot span { font-size: 14px; color: var(--m-suave); }
+  .ml-pie-tot b { font-size: 22px; font-weight: 800; color: var(--m-tinta); }
+  .ml-cta { width: 100%; }
 }
 </style>

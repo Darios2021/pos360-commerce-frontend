@@ -195,12 +195,23 @@
               </v-btn>
 
               <div class="ml-hint ml-muted">
-                Podés revisar envío y pago en el checkout.
+                Envío y pago se eligen en el paso siguiente.
               </div>
             </v-card-text>
           </v-card>
         </v-col>
       </v-row>
+    </div>
+
+    <!-- Celular: total y botón fijos abajo (el carrito no lleva barra inferior) -->
+    <div v-if="items.length" class="cart-pie m-pie">
+      <div class="res">
+        <span>Subtotal ({{ selectedItems.length }} {{ selectedItems.length === 1 ? "producto" : "productos" }})</span>
+        <b class="m-num">$ {{ fmtMoney(subtotalSelected) }}</b>
+      </div>
+      <button type="button" class="m-btn" :disabled="!canCheckout" @click="goCheckout">
+        Continuar compra
+      </button>
     </div>
   </v-container>
 </template>
@@ -649,5 +660,21 @@ function goCheckout() {
     text-align: right;
     padding-right: 14px;
   }
+}
+
+/* Pie fijo del celular: reemplaza al botón del resumen */
+.cart-pie { display: none; }
+@media (max-width: 599px) {
+  .cart-pie {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+  }
+  .ml-summary { display: none; }
+  .cart-shell { padding-bottom: 130px; }
 }
 </style>

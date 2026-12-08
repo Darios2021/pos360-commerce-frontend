@@ -377,7 +377,8 @@ const waMessage = computed(() => {
 
 const waHref = computed(() => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMessage.value)}`);
 
-const showWaFab = computed(() => String(route.name || "") !== "shopClips");
+// Sin FAB en Clips ni en el flujo de compra (tapaba botones y precios; la confirmación trae su propio WhatsApp).
+const showWaFab = computed(() => !["shopClips", "shopCart", "shopCheckout", "shopCheckoutSuccess"].includes(String(route.name || "")));
 
 function goLogin() {
   router

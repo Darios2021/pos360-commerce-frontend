@@ -15,12 +15,12 @@
           <ShopHeader />
         </div>
 
-        <v-main class="shop-main" :class="{ 'has-bottom-nav': isMobile }">
+        <v-main class="shop-main" :class="{ 'has-bottom-nav': conBarra }">
           <router-view />
         </v-main>
 
         <!-- ✅ Bottom nav SOLO acá (NO en páginas) -->
-        <ShopBottomNav v-if="isMobile" />
+        <ShopBottomNav v-if="conBarra" />
 
         <!-- Modal bloqueante: aparece si el cliente está logueado pero no
              completó su perfil. Hasta que no complete (o cierre sesión)
@@ -41,6 +41,7 @@ import { computed, onMounted, onBeforeUnmount, nextTick, ref, watch } from "vue"
 import { useDisplay } from "vuetify";
 
 import ShopHeader from "@/modules/shop/components/ShopHeader.vue";
+import { useRoute } from "vue-router";
 import ShopBottomNav from "@/modules/shop/components/ShopBottomNav.vue";
 import ShopRouteRestoreOverlay from "@/modules/shop/components/ShopRouteRestoreOverlay.vue";
 import ShopCompleteProfileDialog from "@/modules/shop/components/auth/ShopCompleteProfileDialog.vue";
@@ -57,8 +58,13 @@ import { setVuetifyThemeColors } from "@/modules/shop/utils/setVuetifyThemeColor
 
 import "@/modules/shop/styles/shop.css";
 
+const route = useRoute();
 const { xs } = useDisplay();
 const isMobile = computed(() => !!xs.value);
+// Carrito y checkout son un flujo cerrado: sin barra inferior, cada pantalla
+// lleva su propia barra con el total y el botón (rediseño 2026-12-08).
+const RUTAS_COMPRA = new Set(["shopCart", "shopCheckout"]);
+const conBarra = computed(() => isMobile.value && !RUTAS_COMPRA.has(String(route.name || "")));
 
 /* ── Bloqueo por perfil incompleto ──────────────────────────────────────
    El dialog se abre apenas detectamos que hay sesión activa con

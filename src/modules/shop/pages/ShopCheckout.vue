@@ -49,6 +49,7 @@
             @next-from-delivery="step = 2"
             @next-from-payment="step = 3"
             @prev="step = Math.max(1, step - 1)"
+            @go="step = $event"
             @submit="submitOrder"
           />
         </v-col>
@@ -62,6 +63,7 @@
               :shipping-amount="shippingAmount"
               :total="totalWithShipping"
               :delivery-mode="delivery.mode"
+              :shipping-quoted="shippingQuote.status === 'ok'"
             />
           </div>
         </v-col>
@@ -322,6 +324,22 @@ function getBranchId() {
   return 3;
 }
 
+function pickupBranchReceipt() {
+  if (delivery.value.mode !== "pickup") return {};
+  const bid = Number(delivery.value.pickup_branch_id || 0);
+  const b = (branches.value || []).find((x) => Number(x.id) === bid);
+  if (!b) return {};
+  return {
+    pickup_branch_id: bid,
+    pickup_address: b.address || null,
+    pickup_phone: b.phone || null,
+    pickup_hours: b.hours || null,
+    pickup_maps_url: b.maps_url || null,
+    pickup_lat: b.latitude != null ? Number(b.latitude) : null,
+    pickup_lng: b.longitude != null ? Number(b.longitude) : null,
+  };
+}
+
 function buildBackendPayload() {
   const isPickup = delivery.value.mode === "pickup";
   const branch_id = getBranchId();
@@ -419,6 +437,8 @@ async function submitOrder() {
 
       fulfillment_type: String(payload?.fulfillment_type || "pickup"),
       pickup_branch_name: selectedBranchName.value || null,
+      // Datos de la sucursal elegida para la confirmación (antes la dirección estaba fija en Rivadavia)
+      ...pickupBranchReceipt(),
 
       buyer_name: payload?.buyer?.name || "",
       buyer_email: payload?.buyer?.email || "",

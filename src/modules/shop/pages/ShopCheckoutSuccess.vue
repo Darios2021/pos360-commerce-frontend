@@ -132,17 +132,20 @@
               <div class="sc-pickup-head">
                 <v-icon class="sc-pickup-ico">mdi-map-marker</v-icon>
                 <div class="sc-pickup-text">
-                  <div class="sc-pickup-title">Dirección de retiro (Rivadavia)</div>
+                  <div class="sc-pickup-title">Dónde retirar</div>
                   <div class="sc-addr">
-                    Av. Ignacio de la Roza y Calle Los Jesuistas – Local 1<br />
-                    Barrio CESAP, Dpto. Rivadavia<br />
-                    Frente al supermercado Átomo
+                    <template v-if="receipt.pickup_address">{{ receipt.pickup_address }}<br /></template>
+                    <template v-if="receipt.pickup_hours">Horario: {{ receipt.pickup_hours }}<br /></template>
+                    <template v-if="receipt.pickup_phone">Teléfono: {{ receipt.pickup_phone }}</template>
+                    <template v-if="!receipt.pickup_address && !receipt.pickup_phone">
+                      Te avisamos por WhatsApp o correo cuando esté listo, con la dirección.
+                    </template>
                   </div>
                 </div>
               </div>
 
               <!-- ✅ CTA mapa: intuitivo, limpio -->
-              <div class="sc-map-cta">
+              <div v-if="pickupMapLink" class="sc-map-cta">
                 <v-btn
                   class="sc-map-btn"
                   color="primary"
@@ -170,12 +173,12 @@
 
               <!-- ✅ Mini preview (NO gigante / NO feo).
                    Es clickeable => abre maps. -->
-              <a class="sc-map-preview" :href="pickupMapLink" target="_blank" rel="noopener">
+              <a v-if="pickupMapEmbedSrc" class="sc-map-preview" :href="pickupMapLink" target="_blank" rel="noopener">
                 <iframe
                   :src="pickupMapEmbedSrc"
-                  loading="lazy"
+                  loading="eager"
                   referrerpolicy="no-referrer-when-downgrade"
-                  title="Mapa sucursal Rivadavia"
+                  :title="`Mapa sucursal ${receipt.pickup_branch_name || ''}`"
                 />              
               </a>
 
@@ -207,22 +210,15 @@
                 <!-- ✅ FIX: imagen NO se estira (desktop/mobile).
                      Si no hay imagen, mostramos placeholder -->
                 <div class="sc-thumb">
-                  <v-img
-                    :src="it.image_url || it.image || it.cover_url || ''"
-                    cover
-                    class="sc-thumb-img"
-                  >
-                    <template #error>
-                      <div class="sc-thumb-ph">
-                        <v-icon size="18">mdi-image-off-outline</v-icon>
-                      </div>
-                    </template>
-                    <template #placeholder>
-                      <div class="sc-thumb-ph">
-                        <v-progress-circular indeterminate size="18" width="2" />
-                      </div>
-                    </template>
-                  </v-img>
+                  <img
+                    v-if="it.image_url || it.image || it.cover_url"
+                    :src="it.image_url || it.image || it.cover_url"
+                    :alt="it.name || ''"
+                    class="sc-thumb-img sc-thumb-foto"
+                  />
+                  <div v-else class="sc-thumb-ph">
+                    <v-icon size="18">mdi-image-off-outline</v-icon>
+                  </div>
                 </div>
 
                 <div class="sc-item-info">
@@ -310,14 +306,21 @@ const pdfLoading = ref(false);
 const hydrationSource = ref(""); // 'token' | 'local' | 'session' | 'last' | 'partial'
 const isPartial = ref(false);    // true si solo tenemos código/order_id sin items
 
-// ✅ tu link
-const pickupMapLink = "https://maps.app.goo.gl/Mm7Usiuk75bm9xym9";
-
-// ✅ embed liviano (sin API key). Si querés 100% exacto del pin: reemplazá por el src de "Insertar un mapa".
-const pickupMapEmbedSrc = computed(() => {
-  const q = encodeURIComponent("Av. Ignacio de la Roza y Los Jesuistas, Rivadavia, San Juan, Argentina");
-  return `https://www.google.com/maps?q=${q}&output=embed`;
+// Mapa de la sucursal elegida, con los datos que viajan en el comprobante.
+// Sin coordenadas no se dibuja (antes mostraba Rivadavia para cualquier sucursal).
+const pickupCoords = computed(() => {
+  const lat = Number(receipt.value.pickup_lat);
+  const lng = Number(receipt.value.pickup_lng);
+  return Number.isFinite(lat) && Number.isFinite(lng) && (lat || lng) ? `${lat},${lng}` : "";
 });
+const pickupMapLink = computed(() => {
+  if (receipt.value.pickup_maps_url) return receipt.value.pickup_maps_url;
+  if (pickupCoords.value) return `https://www.google.com/maps/search/?api=1&query=${pickupCoords.value}`;
+  return "";
+});
+const pickupMapEmbedSrc = computed(() =>
+  pickupCoords.value ? `https://www.google.com/maps?q=${pickupCoords.value}&z=16&output=embed` : ""
+);
 
 const receipt = ref({
   order_id: null,
@@ -332,7 +335,7 @@ const receipt = ref({
   payment_label: null,
 
   fulfillment_type: "pickup",
-  pickup_branch_name: "Rivadavia",
+  pickup_branch_name: "",
   shipping_address: null,
 
   items: [],
@@ -566,12 +569,11 @@ async function downloadPdf() {
       kv("Sucursal", receipt.value.pickup_branch_name || "—");
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
-      const addrLines = wrapText(
-        "Dirección: Av. Ignacio de la Roza y Calle Los Jesuistas – Local 1 · Barrio CESAP, Dpto. Rivadavia · Frente al supermercado Átomo",
-        pageW - margin * 2
-      );
-      doc.text(addrLines, margin, y);
-      y += addrLines.length * 5;
+      if (receipt.value.pickup_address) {
+        const addrLines = wrapText(`Dirección: ${receipt.value.pickup_address}`, pageW - margin * 2);
+        doc.text(addrLines, margin, y);
+        y += addrLines.length * 5;
+      }
     } else {
       kv("Tipo", "Envío a domicilio");
       doc.setFont("helvetica", "normal");
@@ -673,7 +675,7 @@ async function downloadPdf() {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
     const foot = wrapText(
-      `Link de compra: ${shareLink.value}\nMapa: ${pickupMapLink}\nSi necesitás ayuda, escribinos por WhatsApp.`,
+      `Link de compra: ${shareLink.value}${isPickup.value && pickupMapLink.value ? `\nMapa: ${pickupMapLink.value}` : ""}\nSi necesitás ayuda, escribinos por WhatsApp.`,
       pageW - margin * 2
     );
     doc.text(foot, margin, pageH - margin);
@@ -1457,4 +1459,5 @@ onMounted(async () => {
     height: 145px;
   }
 }
+.sc-thumb-foto { width: 100%; height: 100%; object-fit: contain; background: #fff; display: block; }
 </style>
