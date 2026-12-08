@@ -133,7 +133,6 @@ function open(s) {
   transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 .bhb-card:hover {
-  transform: translateY(-2px);
   box-shadow: 0 14px 32px rgba(13, 71, 161, 0.18);
   border-color: rgba(13, 71, 161, 0.16);
 }

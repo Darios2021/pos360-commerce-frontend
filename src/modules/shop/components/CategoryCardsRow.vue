@@ -149,7 +149,7 @@ function imgFor(c) {
   flex-direction: column;
 }
 .cat-card:hover {
-  transform: translateY(-2px);
+  border-color: rgba(15, 111, 174, 0.35);
   box-shadow: 0 10px 24px rgba(0,0,0,.08);
 }
 

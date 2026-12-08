@@ -188,9 +188,8 @@ watch(
 }
 
 .tile:hover {
-  transform: translateY(-2px);
   box-shadow: 0 14px 34px rgba(0,0,0,.10);
-  border-color: rgba(0,0,0,.10);
+  border-color: rgba(15, 111, 174, 0.35);
 }
 
 .tile-ava {

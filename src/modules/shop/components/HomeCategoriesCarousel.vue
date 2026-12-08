@@ -315,7 +315,7 @@ function openCategory(c) {
 @media (hover: hover) and (pointer: fine) {
   .hc-item:hover {
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-    transform: translateY(-1px);
+    border-color: rgba(15, 111, 174, 0.35);
   }
 }
 

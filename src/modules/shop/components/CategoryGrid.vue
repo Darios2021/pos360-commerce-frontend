@@ -229,9 +229,8 @@ watch(
 }
 
 .cat-item:hover {
-  transform: translateY(-1px);
   box-shadow: 0 12px 26px rgba(0,0,0,.08);
-  border-color: rgba(0,0,0,.10);
+  border-color: rgba(15, 111, 174, 0.35);
 }
 
 .cat-ico {

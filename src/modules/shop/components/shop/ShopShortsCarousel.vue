@@ -236,19 +236,32 @@ function clamp(n, a, b) {
   return Math.max(a, Math.min(b, n));
 }
 
+// Separacion real entre cards: la del CSS (.shc-strip gap), no un numero fijo.
+function gapPx() {
+  const el = stripEl.value;
+  if (!el || typeof window === "undefined") return 14;
+  const g = parseFloat(window.getComputedStyle(el).columnGap);
+  return Number.isFinite(g) ? g : 14;
+}
+
 function updateSizing() {
   const w = stripEl.value?.clientWidth || 0;
 
-  if (w >= 1200) cardW.value = 240;
-  else if (w >= 900) cardW.value = 232;
-  else if (w >= 700) cardW.value = 224;
-  else cardW.value = clamp(w - 44, 238, 276);
+  if (w > 600) {
+    // Escritorio: entra un numero entero de cards y ninguna queda cortada.
+    // El ancho se reparte entre las que entran a ~232 px cada una.
+    const gap = gapPx();
+    const n = Math.max(1, Math.floor((w + gap) / (232 + gap)));
+    cardW.value = Math.floor((w - (n - 1) * gap) / n);
+  } else {
+    cardW.value = clamp(w - 44, 238, 276);
+  }
 
   videoH.value = clamp(Math.round(cardW.value * (16 / 9)), 360, 490);
 }
 
 function stepPx() {
-  return cardW.value + 10;
+  return cardW.value + gapPx();
 }
 function currentIndex() {
   return Math.round((stripEl.value?.scrollLeft || 0) / stepPx());
@@ -761,7 +774,7 @@ watch(
 
 .shc-item{
   flex:0 0 auto;
-  scroll-snap-align:center;
+  scroll-snap-align:start;
 }
 
 /* CARD DE CADA SHORT */
@@ -778,7 +791,7 @@ watch(
 }
 
 .shc-frame:hover{
-  transform:translateY(-3px);
+  border-color:rgba(15, 111, 174, 0.35);
   box-shadow:
     0 18px 40px rgba(0,0,0,.12),
     0 4px 10px rgba(0,0,0,.08);
@@ -1060,6 +1073,10 @@ watch(
   .shc-strip{
     gap:12px;
     padding:10px 0 6px;
+  }
+
+  .shc-item{
+    scroll-snap-align:center;
   }
 
   .shc-frame{

@@ -403,7 +403,6 @@ watch(
 }
 
 .igs-frame:hover {
-  transform: translateY(-4px);
   box-shadow: var(--igs-shadow-post-hover);
   border-color: rgba(2, 73, 139, 0.16);
 }

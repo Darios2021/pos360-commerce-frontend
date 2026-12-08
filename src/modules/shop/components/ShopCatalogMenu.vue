@@ -759,8 +759,7 @@ function bonito(nombre) {
 }
 
 .scm-group:hover {
-  transform: translateY(-2px);
-  border-color: rgba(21, 101, 192, 0.12);
+  border-color: rgba(15, 111, 174, 0.35);
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
 }
 

@@ -226,7 +226,6 @@ onMounted(load);
 }
 
 .igf-item:hover {
-  transform: translateY(-2px);
   box-shadow: 0 14px 26px rgba(0, 0, 0, 0.1);
 }
 

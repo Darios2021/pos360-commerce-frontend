@@ -177,9 +177,6 @@ function go(){
   max-width:42%;
 }
 
-.pb-card:hover .pb-product{
-  transform: translateY(-2px);
-}
 
 /* tablet */
 

@@ -194,7 +194,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .xsb-ftxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .xsb-flecha { color: #0f6fae !important; }
 
-.xsb-gr:hover, .xsb-fila:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0, 0, 0, .28); }
+.xsb-gr:hover, .xsb-fila:hover { box-shadow: 0 8px 18px rgba(0, 0, 0, .28); }
 .xsb-gr:focus-visible, .xsb-fila:focus-visible, .xsb-ver:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 .xsb-precio { font-size: 20px; font-weight: 700; color: #16202e; }

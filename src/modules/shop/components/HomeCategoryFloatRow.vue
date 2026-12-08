@@ -374,12 +374,8 @@ watch(
 }
 @media (hover: hover) {
   .card:hover {
-    border-color: rgba(0, 0, 0, 0.10);
+    border-color: rgba(15, 111, 174, 0.35);
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.10);
-    transform: translateY(-2px);
-  }
-  .card:hover .media img {
-    transform: scale(1.04);
   }
   .card:hover .cta {
     background: rgb(var(--v-theme-primary));

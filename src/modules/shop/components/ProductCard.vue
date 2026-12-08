@@ -318,10 +318,10 @@ function openProduct(e) {
   transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
   position: relative;
 }
+/* Hover: borde y sombra, sin zoom ni elevacion (pedido del usuario). */
 .mlx:hover {
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.10);
-  border-color: rgba(0, 0, 0, 0.10);
-  transform: translateY(-2px);
+  border-color: rgba(15, 111, 174, 0.35);
 }
 
 /* media — fondo blanco con padding interno (foto centrada estilo ML)
@@ -350,9 +350,6 @@ function openProduct(e) {
   display: block;
   padding: 0;
   transition: transform 0.4s ease;
-}
-.mlx:hover .mlx-media img {
-  transform: scale(1.05);
 }
 
 /* badges apilados (esquina superior izquierda) */
