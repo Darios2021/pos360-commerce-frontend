@@ -12,7 +12,8 @@
         <ShopRouteRestoreOverlay :model-value="routeOverlayActive" />
 
         <div class="shop-header">
-          <ShopHeader />
+          <ShopCheckoutHeader v-if="enCheckout" />
+          <ShopHeader v-else />
         </div>
 
         <v-main class="shop-main" :class="{ 'has-bottom-nav': conBarra }">
@@ -42,6 +43,7 @@ import { useDisplay } from "vuetify";
 
 import ShopHeader from "@/modules/shop/components/ShopHeader.vue";
 import { useRoute } from "vue-router";
+import ShopCheckoutHeader from "@/modules/shop/components/ShopCheckoutHeader.vue";
 import ShopBottomNav from "@/modules/shop/components/ShopBottomNav.vue";
 import ShopRouteRestoreOverlay from "@/modules/shop/components/ShopRouteRestoreOverlay.vue";
 import ShopCompleteProfileDialog from "@/modules/shop/components/auth/ShopCompleteProfileDialog.vue";
@@ -65,6 +67,7 @@ const isMobile = computed(() => !!xs.value);
 // pie con el total y el botón (rediseño 2026-12-08). El carrito la conserva
 // (es una pestaña de la barra) y pone su pie encima.
 const RUTAS_COMPRA = new Set(["shopCheckout"]);
+const enCheckout = computed(() => String(route.name || "") === "shopCheckout");
 const conBarra = computed(() => isMobile.value && !RUTAS_COMPRA.has(String(route.name || "")));
 
 /* ── Bloqueo por perfil incompleto ──────────────────────────────────────

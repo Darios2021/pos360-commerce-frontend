@@ -10,74 +10,42 @@
 -->
 
 <template>
-  <v-container fluid class="checkout-page py-6">
-    <div class="checkout-shell">
-      <!-- Header -->
-      <div class="checkout-head">
-        <div class="checkout-kicker">Checkout</div>
-        <div class="checkout-title">Finalizar compra</div>
-      </div>
-
-      <!-- ✅ no-gutters: elimina el "contraído" lateral en mobile.
-           align="start" para que el summary sticky funcione (sino la
-           col se estira al alto del row y el sticky no tiene espacio). -->
-      <v-row no-gutters class="checkout-row" align="start">
-        <!-- LEFT -->
-        <v-col cols="12" md="8" class="checkout-col checkout-col-left">
-          <CheckoutStepper
-            :step="step"
-            :buyer="buyer"
-            :delivery="delivery"
-            :payment="payment"
-            :shipping-quote="shippingQuote"
-            :pickup-branches="pickupBranches"
-            :buyer-errors="buyerErrors"
-            :can-quote-shipping="canQuoteShipping"
-            :mp-enabled="mpEnabled"
-            :transfer-info="transferInfo"
-            :selected-branch-name="selectedBranchName"
-            :payment-label="paymentLabel"
-            :can-go-review="canGoReview"
-            :can-go-payment="canGoPayment"
-            :can-submit="canSubmit"
-            :submitting="submitting"
-            :submit-error="submitError"
-            @update:buyer="buyer = $event"
-            @update:delivery="delivery = $event"
-            @update:payment="payment = $event"
-            @quote-shipping="quoteShipping"
-            @next-from-delivery="step = 2"
-            @next-from-payment="step = 3"
-            @prev="step = Math.max(1, step - 1)"
-            @go="step = $event"
-            @submit="submitOrder"
-          />
-        </v-col>
-
-        <!-- RIGHT: Summary (SOLO DESKTOP para no duplicar en mobile) -->
-        <v-col cols="12" md="4" class="checkout-col checkout-col-right d-none d-md-block">
-          <div class="checkout-summary-wrap">
-            <CheckoutSummary
-              :items="items"
-              :subtotal="subtotal"
-              :shipping-amount="shippingAmount"
-              :total="totalWithShipping"
-              :delivery-mode="delivery.mode"
-              :shipping-quoted="shippingQuote.status === 'ok'"
-            />
-          </div>
-        </v-col>
-      </v-row>
-    </div>
-  </v-container>
+  <div class="checkout-page">
+    <CheckoutUnaPagina
+      :items="items"
+      :subtotal="subtotal"
+      :shipping-amount="shippingAmount"
+      :total="totalWithShipping"
+      :buyer="buyer"
+      :delivery="delivery"
+      :payment="payment"
+      :shipping-quote="shippingQuote"
+      :pickup-branches="pickupBranches"
+      :buyer-errors="buyerErrors"
+      :can-quote-shipping="canQuoteShipping"
+      :mp-enabled="mpEnabled"
+      :transfer-info="transferInfo"
+      :selected-branch-name="selectedBranchName"
+      :payment-label="paymentLabel"
+      :can-go-payment="canGoPayment"
+      :can-submit="canSubmit"
+      :submitting="submitting"
+      :submit-error="submitError"
+      @update:buyer="buyer = $event"
+      @update:delivery="delivery = $event"
+      @update:payment="payment = $event"
+      @quote-shipping="quoteShipping"
+      @submit="submitOrder"
+    />
+  </div>
 </template>
 
 <script setup>
 import { computed, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
-import CheckoutStepper from "@/modules/shop/components/checkout/CheckoutStepper.vue";
-import CheckoutSummary from "@/modules/shop/components/checkout/CheckoutSummary.vue";
+// Rediseño 2026-12-08: una sola página (maqueta B). CheckoutStepper y CheckoutSummary quedan sin uso.
+import CheckoutUnaPagina from "@/modules/shop/components/checkout/CheckoutUnaPagina.vue";
 
 import { useShopCartStore } from "@/modules/shop/store/shopCart.store";
 import { getBranches, getShopPaymentConfig, getProduct } from "@/modules/shop/service/shop.public.api";
@@ -598,92 +566,13 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-/* ✅ acá estaba el drama: en mobile Vuetify mete padding/gutters y te deja “angosto” */
 .checkout-page {
   width: 100%;
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  letter-spacing: 0.005em;
-}
-
-.checkout-page,
-.checkout-page :deep(*) {
-  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-
-/* contenedor real centrado */
-.checkout-shell {
-  width: 100%;
-  max-width: 1200px;
+  max-width: 1160px;
   margin: 0 auto;
-  padding: 0 16px; /* desktop/tablet */
+  padding: 24px 24px 48px;
 }
-
-.checkout-head {
-  margin-bottom: 18px;
-}
-.checkout-kicker {
-  font-size: var(--a11y-fs-min, 13px);
-  font-weight: 460;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--a11y-gris, #5f6368);
-  margin-bottom: 4px;
-}
-.checkout-title {
-  font-size: 22px;
-  font-weight: 540;
-  letter-spacing: -0.01em;
-  color: rgba(17, 24, 39, 0.92);
-  line-height: 1.18;
-}
-
-.checkout-row {
-  width: 100%;
-}
-
-/* columnas sin padding default (lo controlamos nosotros) */
-.checkout-col {
-  padding: 0 !important;
-}
-
-/* separacion desktop entre left y summary */
-@media (min-width: 960px) {
-  .checkout-col-left {
-    padding-right: 14px !important;
-  }
-  .checkout-col-right {
-    padding-left: 14px !important;
-  }
-
-  /* Summary alineado al top de la columna izquierda y sticky para que
-     el usuario lo vea siempre mientras hace scroll por los pasos. */
-  .checkout-summary-wrap {
-    position: sticky;
-    top: 16px;
-    margin-top: 0;
-  }
-}
-
-/* ✅ mobile: más ancho visual (menos padding lateral) */
-@media (max-width: 600px) {
-  .checkout-shell {
-    padding: 0 6px;
-  }
-  /* el v-container fluid agrega py-6 — bajamos el padding vertical
-     en mobile para que el contenido no quede tan abajo y se aproveche
-     mejor el viewport */
-  .checkout-page {
-    padding-top: 12px !important;
-    padding-bottom: 12px !important;
-  }
-  .checkout-head {
-    margin-bottom: 12px;
-  }
-  .checkout-title {
-    font-size: 19px;
-  }
+@media (max-width: 599px) {
+  .checkout-page { padding: 16px 12px 24px; }
 }
 </style>

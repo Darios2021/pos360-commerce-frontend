@@ -9,287 +9,113 @@
 -->
 
 <template>
-  <v-container class="py-6 sc-page">
-    <div class="sc-shell">
-      <v-card class="sc-card" elevation="0">
-        <!-- HEADER -->
-        <div class="sc-head">
-          <div class="sc-head-left">
-            <div class="sc-check">
-              <v-icon size="22">mdi-check</v-icon>
-            </div>
-            <div class="sc-head-text">
-              <div class="sc-kicker">Compra confirmada</div>
-              <div class="sc-title">¡Gracias por tu compra!</div>
-              <div class="sc-sub">
-                Te enviamos un correo con el comprobante. Si pagás con Mercado Pago,
-                la confirmación final puede demorar unos minutos.
-              </div>
-            </div>
-          </div>
+  <div class="ok-page">
+    <!-- Banda verde: confirmación y número de pedido -->
+    <section class="ok-banda">
+      <div class="ok-banda-in">
+        <span class="ok-check"><v-icon size="30">mdi-check</v-icon></span>
+        <div>
+          <h1>Compra confirmada</h1>
+          <p>
+            <template v-if="receipt.order_id">Pedido N° {{ receipt.order_id }}<template v-if="receipt.code"> · código {{ receipt.code }}</template>. </template>
+            Te mandamos el comprobante por mail<template v-if="receipt.buyer_email"> a {{ receipt.buyer_email }}</template>.
+          </p>
+        </div>
+      </div>
+    </section>
 
-          <div class="sc-head-actions">
-            <v-btn variant="tonal" class="sc-btn" @click="goHome">
-              <v-icon start size="16">mdi-arrow-left</v-icon>
-              Seguir comprando
-            </v-btn>
-
-            <v-btn
-              color="primary"
-              class="sc-btn"
-              prepend-icon="mdi-download"
-              :loading="pdfLoading"
-              @click="downloadPdf"
-            >
-              Descargar PDF
-            </v-btn>
-          </div>
+    <div class="ok-cuerpo">
+      <div class="ok-col">
+        <div v-if="isPartial" class="ok-pz ok-parcial">
+          <b>Comprobante limitado</b>
+          <p>Este enlace trae solo el código del pedido. Pedile al comprador el enlace completo o escribinos por WhatsApp.</p>
         </div>
 
-        <!-- ⚠️ Aviso si solo tenemos info parcial -->
-        <v-alert
-          v-if="isPartial"
-          type="info"
-          variant="tonal"
-          class="rounded-lg sc-partial-alert mt-4"
-        >
-          <div class="sc-partial-title">Comprobante limitado</div>
-          <div class="sc-partial-text">
-            Estamos viendo solo el código del pedido. Si abriste este link en otro
-            dispositivo, pedile al comprador el link completo o consultanos por WhatsApp.
-          </div>
-        </v-alert>
-
-        <v-divider class="my-4" />
-
-        <!-- TOP GRID -->
-        <div class="sc-grid">
-          <!-- Datos del pedido -->
-          <div class="sc-panel">
-            <div class="sc-panel-kicker">Pedido</div>
-            <div class="sc-panel-title">Datos de tu compra</div>
-
-            <div class="sc-kv">
-              <div class="sc-k">ID de pedido</div>
-              <div class="sc-v">{{ receipt.order_id || "Sin dato" }}</div>
-            </div>
-
-            <div class="sc-kv" v-if="receipt.code">
-              <div class="sc-k">Código</div>
-              <div class="sc-v sc-code">{{ receipt.code }}</div>
-            </div>
-
-            <div class="sc-kv">
-              <div class="sc-k">Fecha</div>
-              <div class="sc-v">{{ receipt.created_at_fmt || "Sin dato" }}</div>
-            </div>
-
-            <div class="sc-kv">
-              <div class="sc-k">Método de pago</div>
-              <div class="sc-v">{{ receipt.payment_label || "Sin dato" }}</div>
-            </div>
-
-            <div class="sc-kv" v-if="receipt.status_label">
-              <div class="sc-k">Estado</div>
-              <div class="sc-v">
-                <v-chip size="small" variant="tonal" :color="receipt.status_color || 'primary'">
-                  {{ receipt.status_label }}
-                </v-chip>
-              </div>
-            </div>
-
-            <div class="sc-actions-row">
-              <v-btn class="sc-share" variant="tonal" prepend-icon="mdi-share-variant" @click="sharePurchase">
-                Compartir compra
-              </v-btn>
-              <v-btn
-                class="sc-share sc-share--ghost"
-                variant="text"
-                prepend-icon="mdi-content-copy"
-                @click="copyShareLink"
-              >
-                Copiar link
-              </v-btn>
-            </div>
-          </div>
-
-          <!-- Entrega -->
-          <div class="sc-panel">
-            <div class="sc-panel-kicker">Entrega</div>
-            <div class="sc-panel-title">
-              {{ isPickup ? "Retiro en sucursal" : "Envío a domicilio" }}
-            </div>
-
-            <div class="sc-kv">
-              <div class="sc-k">{{ isPickup ? "Sucursal" : "Modalidad" }}</div>
-              <div class="sc-v">
-                {{ isPickup ? (receipt.pickup_branch_name || "Sin dato") : "A domicilio" }}
-              </div>
-            </div>
-
-            <!-- ✅ PICKUP -->
-            <div v-if="isPickup" class="sc-pickup">
-              <div class="sc-pickup-head">
-                <v-icon class="sc-pickup-ico">mdi-map-marker</v-icon>
-                <div class="sc-pickup-text">
-                  <div class="sc-pickup-title">Dónde retirar</div>
-                  <div class="sc-addr">
-                    <template v-if="receipt.pickup_address">{{ receipt.pickup_address }}<br /></template>
-                    <template v-if="receipt.pickup_hours">Horario: {{ receipt.pickup_hours }}<br /></template>
-                    <template v-if="receipt.pickup_phone">Teléfono: {{ receipt.pickup_phone }}</template>
-                    <template v-if="!receipt.pickup_address && !receipt.pickup_phone">
-                      Te avisamos por WhatsApp o correo cuando esté listo, con la dirección.
-                    </template>
-                  </div>
+        <!-- Qué sigue: depende del medio de pago y la entrega -->
+        <section class="ok-pz">
+          <h2>Qué sigue</h2>
+          <ol class="ok-pasos">
+            <li v-for="(p, i) in pasos" :key="i" :class="{ hecho: p.hecho }">
+              <span class="ok-n"><v-icon v-if="p.hecho" size="16">mdi-check</v-icon><template v-else>{{ i + 1 }}</template></span>
+              <div>
+                <b>{{ p.t }}</b>
+                <small v-if="p.d">{{ p.d }}</small>
+                <div v-if="p.alias" class="ok-alias">
+                  <span>Alias <b>{{ p.alias }}</b></span>
+                  <button type="button" class="ok-lnk" @click="copiarAlias(p.alias)">{{ aliasCopiado ? "Copiado" : "Copiar" }}</button>
                 </div>
+                <a v-if="p.wa" class="ok-lnk" :href="whatsAppLink" target="_blank" rel="noopener">Mandar comprobante por WhatsApp</a>
               </div>
+            </li>
+          </ol>
+        </section>
 
-              <!-- ✅ CTA mapa: intuitivo, limpio -->
-              <div v-if="pickupMapLink" class="sc-map-cta">
-                <v-btn
-                  class="sc-map-btn"
-                  color="primary"
-                  variant="tonal"
-                  :href="pickupMapLink"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  <v-icon start>mdi-map-outline</v-icon>
-                  Ver ubicación
-                </v-btn>
-
-                <v-btn
-                  class="sc-map-icon"
-                  color="primary"
-                  variant="text"
-                  :href="pickupMapLink"
-                  target="_blank"
-                  rel="noopener"
-                  icon
-                >
-                  <v-icon>mdi-open-in-new</v-icon>
-                </v-btn>
-              </div>
-
-              <!-- ✅ Mini preview (NO gigante / NO feo).
-                   Es clickeable => abre maps. -->
-              <a v-if="pickupMapEmbedSrc" class="sc-map-preview" :href="pickupMapLink" target="_blank" rel="noopener">
-                <iframe
-                  :src="pickupMapEmbedSrc"
-                  loading="eager"
-                  referrerpolicy="no-referrer-when-downgrade"
-                  :title="`Mapa sucursal ${receipt.pickup_branch_name || ''}`"
-                />              
-              </a>
-
-           
-            </div>
-
-            <!-- ✅ SHIPPING -->
-            <v-alert v-else type="info" variant="tonal" class="rounded-lg mt-3">
-              <div class="sc-alert-title">Dirección de envío</div>
-              <div class="sc-addr">{{ receipt.shipping_address || "Sin dato" }}</div>
-            </v-alert>
-         
+        <!-- Dónde retirar / a dónde llega -->
+        <section v-if="isPickup" class="ok-pz">
+          <h2>Dónde retirar</h2>
+          <div class="ok-suc">
+            <b>{{ receipt.pickup_branch_name || "Sucursal" }}</b>
+            <span v-if="receipt.pickup_address">{{ receipt.pickup_address }}</span>
+            <span v-if="receipt.pickup_hours">Horario: {{ receipt.pickup_hours }}</span>
+            <span v-if="receipt.pickup_phone">Teléfono: {{ receipt.pickup_phone }}</span>
+            <a v-if="pickupMapLink" class="ok-lnk" :href="pickupMapLink" target="_blank" rel="noopener">Cómo llegar</a>
           </div>
-        </div>
+          <a v-if="pickupMapEmbedSrc" class="ok-mapa" :href="pickupMapLink" target="_blank" rel="noopener">
+            <iframe :src="pickupMapEmbedSrc" loading="eager" referrerpolicy="no-referrer-when-downgrade" :title="`Mapa ${receipt.pickup_branch_name || ''}`" />
+          </a>
+        </section>
+        <section v-else class="ok-pz">
+          <h2>A dónde llega</h2>
+          <div class="ok-suc"><span>{{ receipt.shipping_address || "Sin dato" }}</span></div>
+        </section>
+      </div>
 
-        <!-- PRODUCTOS -->
-        <div class="sc-panel sc-panel-wide">
-          <div class="sc-panel-kicker">Detalle</div>
-          <div class="sc-panel-title">Productos</div>
-
-          <div v-if="!safeItems.length" class="sc-empty">
-            <v-icon size="20">mdi-package-variant-closed</v-icon>
-            <span>{{ isPartial ? "Detalle no disponible en este link." : "No hay productos para mostrar." }}</span>
+      <div class="ok-col">
+        <!-- Lo que compró -->
+        <section class="ok-pz">
+          <h2>Tu compra</h2>
+          <div v-if="!safeItems.length" class="ok-gris">
+            {{ isPartial ? "El detalle no viene en este enlace." : "No hay productos para mostrar." }}
           </div>
-
-          <div v-else class="sc-items">
-            <div v-for="(it, idx) in safeItems" :key="idx" class="sc-item">
-              <div class="sc-item-left">
-                <!-- ✅ FIX: imagen NO se estira (desktop/mobile).
-                     Si no hay imagen, mostramos placeholder -->
-                <div class="sc-thumb">
-                  <img
-                    v-if="it.image_url || it.image || it.cover_url"
-                    :src="it.image_url || it.image || it.cover_url"
-                    :alt="it.name || ''"
-                    class="sc-thumb-img sc-thumb-foto"
-                  />
-                  <div v-else class="sc-thumb-ph">
-                    <v-icon size="18">mdi-image-off-outline</v-icon>
-                  </div>
-                </div>
-
-                <div class="sc-item-info">
-                  <div class="sc-item-name">
-                    <span class="sc-qty">{{ toNum(it.qty, 0) }}×</span>
-                    <span>{{ it.name || "Producto" }}</span>
-                  </div>
-                  <div class="sc-item-sub">
-                    $ {{ fmtMoney(unitPrice(it)) }} c/u
-                  </div>
-                </div>
+          <div v-else class="ok-items">
+            <div v-for="(it, idx) in safeItems" :key="idx" class="ok-it">
+              <div class="ok-foto">
+                <img v-if="it.image_url || it.image || it.cover_url" :src="it.image_url || it.image || it.cover_url" :alt="it.name || ''" />
               </div>
-
-              <div class="sc-item-right">
-                $ {{ fmtMoney(lineTotal(it)) }}
+              <div class="ok-it-tx">
+                <span>{{ it.name || "Producto" }}</span>
+                <small>{{ toNum(it.qty, 0) }} u. × $ {{ fmtMoney(unitPrice(it)) }}</small>
               </div>
-            </div>
-
-            <v-divider class="my-3" />
-
-            <div class="sc-totals">
-              <div class="sc-row">
-                <span>Subtotal</span>
-                <span>$ {{ fmtMoney(subtotalComputed) }}</span>
-              </div>
-
-              <div class="sc-row">
-                <span>Envío</span>
-                <span class="sc-free">
-                  <template v-if="Number(shippingComputed) === 0">Gratis</template>
-                  <template v-else>$ {{ fmtMoney(shippingComputed) }}</template>
-                </span>
-              </div>
-
-              <div class="sc-total">
-                <span>Total</span>
-                <span>$ {{ fmtMoney(totalComputed) }}</span>
-              </div>
+              <b class="m-num">$ {{ fmtMoney(lineTotal(it)) }}</b>
             </div>
           </div>
-        </div>
-
-        <!-- AYUDA / WHATSAPP -->
-        <div class="sc-help">
-          <div class="sc-help-left">
-            <div class="sc-help-title">¿Necesitás ayuda ahora?</div>
-            <div class="sc-help-sub">
-              Contactanos por WhatsApp y te respondemos con tu pedido a mano.
+          <div class="ok-filas">
+            <div><span>Subtotal</span><span class="m-num">$ {{ fmtMoney(subtotalComputed) }}</span></div>
+            <div>
+              <span>{{ isPickup ? "Retiro" : "Envío" }}</span>
+              <span v-if="Number(shippingComputed) === 0" class="ok-verde">Gratis</span>
+              <span v-else class="m-num">$ {{ fmtMoney(shippingComputed) }}</span>
             </div>
+            <div><span>Pago</span><span>{{ receipt.payment_label || "Sin dato" }}</span></div>
           </div>
+          <div class="ok-total"><span>Total</span><b class="m-num">$ {{ fmtMoney(totalComputed) }}</b></div>
+        </section>
 
-          <v-btn
-            color="success"
-            class="sc-wa"
-            :href="whatsAppLink"
-            target="_blank"
-            rel="noopener"
-            prepend-icon="mdi-whatsapp"
-          >
-            WhatsApp
-          </v-btn>
+        <button type="button" class="m-btn" @click="goHome">Seguir comprando</button>
+        <div class="ok-acc">
+          <button type="button" class="ok-lnk" :disabled="pdfLoading" @click="downloadPdf">
+            <v-icon size="18">mdi-download</v-icon> Descargar comprobante
+          </button>
+          <button type="button" class="ok-lnk" @click="sharePurchase">
+            <v-icon size="18">mdi-share-variant</v-icon> Compartir
+          </button>
+          <a class="ok-lnk" :href="whatsAppLink" target="_blank" rel="noopener">
+            <v-icon size="18">mdi-whatsapp</v-icon> Ayuda por WhatsApp
+          </a>
         </div>
-
-        <div class="sc-foot">
-          <div class="sc-foot-note">
-            Si no ves el pedido en tu historial, guardá el código y contactanos.
-          </div>
-        </div>
-      </v-card>
+      </div>
     </div>
-  </v-container>
+  </div>
 </template>
 
 <script setup>
@@ -298,7 +124,7 @@ import { useRoute, useRouter } from "vue-router";
 import { decodeReceiptToken, encodeReceiptToken } from "@/modules/shop/utils/receiptToken";
 import { loadReceiptLocal, loadLastReceipt, saveReceiptLocal } from "@/modules/shop/utils/receiptStorage";
 import httpPublic from "@/app/api/httpPublic";
-import { getBranches } from "@/modules/shop/service/shop.public.api";
+import { getBranches, getShopPaymentConfig } from "@/modules/shop/service/shop.public.api";
 
 const route = useRoute();
 const router = useRouter();
@@ -873,7 +699,42 @@ async function completarSucursal() {
   } catch {}
 }
 
+// "Qué sigue" según el medio de pago y la entrega
+const transfer = ref({});
+const aliasCopiado = ref(false);
+async function copiarAlias(t) {
+  try { await navigator.clipboard.writeText(String(t || "")); aliasCopiado.value = true; setTimeout(() => (aliasCopiado.value = false), 2000); } catch {}
+}
+const pasos = computed(() => {
+  const r = receipt.value;
+  const pago = String(r.payment_method || "").toLowerCase();
+  const suc = r.pickup_branch_name || "la sucursal";
+  const total = `$ ${fmtMoney(totalComputed.value)}`;
+  const final = isPickup.value
+    ? { t: `Retirás en ${suc}`, d: "Te avisamos por WhatsApp cuando esté listo." }
+    : { t: "Te lo enviamos", d: r.shipping_address ? `A ${r.shipping_address}.` : "" };
+  const preparamos = { t: "Preparamos tu pedido", d: "Te avisamos por WhatsApp cuando esté listo." };
+  if (pago === "transfer") {
+    return [
+      { t: `Transferí ${total}`, d: transfer.value.bank ? `${transfer.value.bank}${transfer.value.holder ? ", a nombre de " + transfer.value.holder : ""}.` : "", alias: transfer.value.alias || "" },
+      { t: "Mandanos el comprobante", d: "El pedido se confirma al acreditarse la transferencia.", wa: true },
+      final,
+    ];
+  }
+  if (pago === "mercadopago" || pago === "mercado_pago") {
+    return [{ t: "Pago con Mercado Pago", d: "Si todavía figura pendiente, la acreditación puede demorar unos minutos.", hecho: true }, preparamos, final];
+  }
+  if (pago === "cash") {
+    return [preparamos, { ...final, d: isPickup.value ? `Pagás ${total} en efectivo al retirar.` : `Pagás ${total} en efectivo al recibirlo.` }];
+  }
+  if (pago === "credit_sjt") {
+    return [{ t: `Acercate a ${suc} para el crédito`, d: "Ahí te explican los requisitos y las cuotas." }, preparamos, final];
+  }
+  return [preparamos, final];
+});
+
 onMounted(async () => {
+  getShopPaymentConfig().then((c) => { transfer.value = c?.transfer || {}; }).catch(() => {});
   hydrateFromQueryOrStorage();
   // Si quedamos en modo parcial, intentamos completar via backend (opcional)
   await tryFetchReceiptFromBackend();
@@ -882,609 +743,57 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-/* =========================
-   INTER + base
-========================= */
-.sc-page,
-.sc-page :deep(*) {
-  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+.ok-page { font-family: "Inter", system-ui, sans-serif; color: var(--m-tinta); padding-bottom: 40px; }
+.ok-banda { background: var(--m-verde); color: #fff; }
+.ok-banda-in { max-width: 1080px; margin: 0 auto; padding: 32px 24px; display: flex; gap: 18px; align-items: center; }
+.ok-check { width: 56px; height: 56px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: none; }
+.ok-check .v-icon { color: var(--m-verde); }
+.ok-banda h1 { font-size: 28px; font-weight: 800; margin: 0 0 4px; letter-spacing: -0.01em; }
+.ok-banda p { margin: 0; font-size: 16px; opacity: 0.95; }
+.ok-cuerpo { max-width: 1080px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.ok-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.ok-pz { background: var(--m-pieza); border: 1px solid var(--m-linea2); border-radius: 12px; padding: 20px; }
+.ok-pz h2 { font-size: 18px; font-weight: 800; margin: 0 0 14px; }
+.ok-parcial { background: var(--m-accion-tinte); border-color: var(--m-accion-hover); }
+.ok-parcial p { margin: 4px 0 0; font-size: 14px; color: var(--m-suave); }
+.ok-pasos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.ok-pasos li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; }
+.ok-pasos li b { display: block; font-weight: 600; }
+.ok-pasos li small { display: block; font-size: 14px; color: var(--m-suave); margin-top: 2px; }
+.ok-n { width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 13px; font-weight: 800; border: 2px solid var(--m-accion); color: var(--m-accion-txt); }
+.ok-pasos li.hecho .ok-n { background: var(--m-verde); border-color: var(--m-verde); color: #fff; }
+.ok-pasos li.hecho .ok-n .v-icon { color: #fff; }
+.ok-alias { display: flex; gap: 12px; align-items: baseline; margin-top: 6px; padding: 8px 12px; border-radius: 8px; background: var(--m-variante); font-size: 14px; }
+.ok-lnk { display: inline-flex; align-items: center; gap: 6px; color: var(--m-accion-txt); font-size: 15px; font-weight: 700; text-decoration: none; margin-top: 4px; }
+.ok-lnk .v-icon { color: var(--m-accion-txt); }
+.ok-lnk:hover { text-decoration: underline; }
+.ok-suc { display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.ok-suc span { color: var(--m-suave); }
+.ok-mapa { display: block; margin-top: 14px; height: 200px; border-radius: 10px; overflow: hidden; border: 1px solid var(--m-linea2); }
+.ok-mapa iframe { width: 100%; height: 100%; border: 0; pointer-events: none; }
+.ok-items { display: flex; flex-direction: column; gap: 12px; }
+.ok-it { display: flex; gap: 12px; align-items: center; font-size: 14px; }
+.ok-foto { width: 52px; height: 52px; border-radius: 10px; overflow: hidden; flex: none; background: var(--m-variante); border: 1px solid var(--m-linea2); }
+.ok-foto img { width: 100%; height: 100%; object-fit: contain; background: #fff; display: block; }
+.ok-it-tx { flex: 1; min-width: 0; }
+.ok-it-tx span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; }
+.ok-it-tx small { color: var(--m-suave); }
+.ok-it b { font-weight: 700; flex: none; }
+.ok-filas { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--m-linea2); font-size: 14px; }
+.ok-filas > div { display: flex; justify-content: space-between; gap: 12px; }
+.ok-filas > div > span:first-child { color: var(--m-suave); }
+.ok-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--m-linea2); }
+.ok-total span { font-weight: 700; font-size: 16px; }
+.ok-total b { font-size: 26px; font-weight: 800; }
+.ok-verde { color: var(--m-verde); font-weight: 700; }
+.ok-gris { color: var(--m-suave); font-size: 14px; }
+.ok-acc { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; }
+@media (max-width: 799px) {
+  .ok-banda-in { padding: 24px 16px; align-items: flex-start; }
+  .ok-banda h1 { font-size: 24px; }
+  .ok-banda p { font-size: 15px; }
+  .ok-cuerpo { grid-template-columns: 1fr; padding: 16px 12px; gap: 16px; }
+  .ok-pz { padding: 16px; }
+  .ok-acc { flex-direction: column; align-items: center; }
 }
-.sc-page {
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  letter-spacing: 0.005em;
-}
-
-.sc-shell {
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding-inline: 12px;
-  box-sizing: border-box;
-}
-
-.sc-card {
-  border: 1px solid rgba(17, 24, 39, 0.08);
-  border-radius: 16px;
-  background: #fff;
-  padding: 22px;
-  box-sizing: border-box;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
-/* =========================
-   HEADER
-========================= */
-.sc-head {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-
-.sc-head-left {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  min-width: 0;
-}
-
-.sc-check {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(180deg, rgba(0, 153, 102, 0.12) 0%, rgba(0, 153, 102, 0.18) 100%);
-  color: var(--a11y-verde, #00803c);
-  flex: 0 0 auto;
-  box-shadow: 0 0 0 4px rgba(0, 153, 102, 0.06);
-}
-
-.sc-head-text {
-  min-width: 0;
-}
-.sc-kicker {
-  font-size: var(--a11y-fs-min, 13px);
-  font-weight: 460;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--a11y-gris, #5f6368);
-  margin-bottom: 4px;
-}
-
-.sc-title {
-  font-weight: 540;
-  font-size: 22px;
-  line-height: 1.18;
-  letter-spacing: -0.01em;
-  color: rgba(17, 24, 39, 0.94);
-}
-
-.sc-sub {
-  color: var(--a11y-gris, #5f6368);
-  font-size: var(--a11y-fs-sec, 14px);
-  font-weight: 400;
-  margin-top: 6px;
-  max-width: 640px;
-  line-height: 1.5;
-}
-
-.sc-head-actions {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-/* Accesibilidad: botones de 44px, chip de estado legible, verde de WhatsApp
-   con contraste para el texto blanco y avisos tonales oscurecidos */
-.sc-page :deep(.v-btn) {
-  min-height: var(--a11y-cta-h, 44px);
-  font-size: var(--a11y-fs-cta, 15px);
-}
-.sc-page :deep(.v-chip) {
-  font-size: var(--a11y-fs-sec, 14px);
-}
-/* chip de estado: el color de Vuetify (naranja, ámbar) no llega a 4,5:1; texto oscuro sobre su fondo tonal */
-.sc-page :deep(.v-chip--variant-tonal) { color: #1f2937 !important; }
-.sc-page :deep(.v-btn.bg-success) { background-color: #1b7a3a !important; }
-.sc-page :deep(.v-alert--variant-tonal.text-warning) { color: #8a4b00 !important; }
-.sc-page :deep(.v-alert--variant-tonal.text-success) { color: #1b5e20 !important; }
-.sc-page :deep(.v-alert--variant-tonal.text-info) { color: #0d47a1 !important; }
-.sc-page :deep(.v-alert--variant-tonal.text-error) { color: #8e0019 !important; }
-
-.sc-btn {
-  text-transform: none !important;
-  font-weight: 460 !important;
-  letter-spacing: 0.005em !important;
-  border-radius: 12px !important;
-}
-
-.sc-partial-alert {
-  border-radius: 12px !important;
-}
-.sc-partial-title {
-  font-weight: 500;
-  font-size: var(--a11y-fs-body, 15px);
-}
-.sc-partial-text {
-  font-size: var(--a11y-fs-sec, 14px);
-  color: var(--a11y-gris, #5f6368);
-  font-weight: 400;
-  margin-top: 2px;
-}
-
-.sc-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-
-.sc-panel {
-  border: 1px solid rgba(17, 24, 39, 0.08);
-  border-radius: 14px;
-  padding: 18px;
-  background: #fff;
-  box-sizing: border-box;
-  overflow: hidden;
-}
-
-.sc-panel-wide {
-  margin-top: 14px;
-}
-
-.sc-panel-kicker {
-  font-size: var(--a11y-fs-min, 13px);
-  font-weight: 460;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--a11y-gris, #5f6368);
-  margin-bottom: 4px;
-}
-
-.sc-panel-title {
-  font-weight: 540;
-  font-size: 15.5px;
-  margin-bottom: 12px;
-  color: rgba(17, 24, 39, 0.92);
-  letter-spacing: -0.005em;
-}
-
-.sc-kv {
-  display: grid;
-  grid-template-columns: 140px 1fr;
-  gap: 10px;
-  padding: 7px 0;
-  align-items: start;
-}
-
-.sc-k {
-  color: var(--a11y-gris, #5f6368);
-  font-size: var(--a11y-fs-sec, 14px);
-  font-weight: 400;
-}
-
-.sc-v {
-  font-size: var(--a11y-fs-body, 15px);
-  font-weight: 460;
-  color: rgba(17, 24, 39, 0.92);
-  min-width: 0;
-  word-break: break-word;
-}
-
-.sc-code {
-  font-family: "SF Mono", Menlo, Consolas, monospace;
-  font-size: var(--a11y-fs-sec, 14px);
-  background: rgba(17, 24, 39, 0.04);
-  padding: 2px 7px;
-  border-radius: 6px;
-  display: inline-block;
-}
-
-.sc-actions-row {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 14px;
-}
-.sc-share {
-  text-transform: none !important;
-  font-weight: 460 !important;
-  border-radius: 10px !important;
-  letter-spacing: 0.005em !important;
-}
-.sc-share--ghost {
-  color: var(--a11y-gris, #5f6368) !important;
-}
-
-.sc-mini {
-  color: var(--a11y-gris, #5f6368);
-  font-size: var(--a11y-fs-sec, 14px);
-  word-break: break-word;
-}
-
-.sc-alert-title {
-  font-weight: 500;
-  font-size: var(--a11y-fs-body, 15px);
-  margin-bottom: 4px;
-}
-
-.sc-empty {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 16px;
-  background: rgba(17, 24, 39, 0.03);
-  border-radius: 10px;
-  color: var(--a11y-gris, #5f6368);
-  font-size: var(--a11y-fs-body, 15px);
-  font-weight: 400;
-}
-
-/* =========================
-   ✅ MAPS BLOQUE (más limpio)
-   ========================= */
-.sc-pickup {
-  margin-top: 10px;
-}
-
-.sc-pickup-head {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 14px;
-  border-radius: 12px;
-  background: rgba(21, 101, 192, 0.05);
-  border: 1px solid rgba(21, 101, 192, 0.14);
-}
-
-.sc-pickup-ico {
-  margin-top: 2px;
-  color: rgb(var(--v-theme-primary));
-}
-
-.sc-pickup-title {
-  font-weight: 500;
-  font-size: var(--a11y-fs-body, 15px);
-  color: rgba(17, 24, 39, 0.92);
-  letter-spacing: -0.005em;
-}
-
-.sc-addr {
-  line-height: 1.45;
-  font-size: var(--a11y-fs-sec, 14px);
-  font-weight: 400;
-  color: rgba(17, 24, 39, 0.78);
-  margin-top: 4px;
-  word-break: break-word;
-}
-
-.sc-map-cta {
-  margin-top: 10px;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.sc-map-btn {
-  text-transform: none;
-  font-weight: 500;
-  border-radius: 10px;
-}
-
-.sc-map-icon {
-  border-radius: 10px;
-}
-
-/* ✅ mini preview clickeable */
-.sc-map-preview {
-  margin-top: 10px;
-  position: relative;
-  display: block;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  background: #fff;
-  text-decoration: none;
-}
-
-.sc-map-preview iframe {
-  width: 100%;
-  height: 170px;
-  border: 0;
-  display: block;
-  pointer-events: none; /* ✅ el click lo maneja el <a> */
-}
-
-.sc-map-overlay {
-  position: absolute;
-  inset: auto 10px 10px 10px;
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  color: #0f172a;
-  font-size: var(--a11y-fs-sec, 14px);
-  font-weight: 500;
-}
-
-/* =========================
-   ✅ PRODUCTOS (fix estirado)
-   ========================= */
-.sc-items {
-  display: grid;
-  gap: 10px;
-}
-
-.sc-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 8px 0;
-  border-bottom: 1px dashed rgba(17, 24, 39, 0.08);
-}
-.sc-item:last-of-type {
-  border-bottom: none;
-}
-
-.sc-item-left {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-/* ✅ thumb con tamaño fijo => nunca estira */
-.sc-thumb {
-  width: 56px;
-  height: 56px;
-  border-radius: 10px;
-  overflow: hidden;
-  flex: 0 0 auto;
-  background: rgba(17, 24, 39, 0.03);
-  border: 1px solid rgba(17, 24, 39, 0.06);
-}
-
-.sc-thumb-img {
-  width: 100%;
-  height: 100%;
-}
-
-.sc-thumb-ph {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  color: var(--a11y-gris, #5f6368);
-}
-
-.sc-item-info {
-  min-width: 0;
-}
-
-.sc-qty {
-  font-weight: 500;
-  margin-right: 6px;
-  color: rgb(var(--v-theme-primary));
-}
-
-.sc-item-name {
-  font-size: var(--a11y-fs-body, 15px);
-  font-weight: 460;
-  line-height: 1.32;
-  color: rgba(17, 24, 39, 0.88);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  line-clamp: 2;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  word-break: break-word;
-}
-
-.sc-item-sub {
-  color: var(--a11y-gris, #5f6368);
-  font-size: var(--a11y-fs-sec, 14px);
-  font-weight: 400;
-  margin-top: 2px;
-}
-
-.sc-item-right {
-  font-weight: 500;
-  font-size: var(--a11y-fs-body, 15px);
-  color: rgba(17, 24, 39, 0.92);
-  white-space: nowrap;
-  flex: 0 0 auto;
-}
-
-.sc-totals {
-  display: grid;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.sc-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  font-size: var(--a11y-fs-body, 15px);
-  font-weight: 400;
-  color: rgba(17, 24, 39, 0.78);
-}
-
-.sc-row > span:last-child {
-  text-align: right;
-  white-space: nowrap;
-  font-weight: 460;
-  color: rgba(17, 24, 39, 0.92);
-}
-
-.sc-free {
-  color: var(--a11y-verde, #00803c) !important;
-  font-weight: 500 !important;
-}
-
-.sc-total {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  margin-top: 8px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(17, 24, 39, 0.08);
-  font-weight: 540;
-  font-size: 18px;
-  letter-spacing: -0.01em;
-  color: rgba(17, 24, 39, 0.94);
-}
-
-.sc-total > span:last-child {
-  text-align: right;
-  white-space: nowrap;
-  font-size: 22px;
-}
-
-/* =========================
-   SHARE / HELP
-   ========================= */
-.sc-share-original {
-  text-transform: none;
-  font-weight: 500;
-  border-radius: 10px;
-}
-
-.sc-help {
-  margin-top: 14px;
-  border: 1px solid rgba(0, 153, 102, 0.18);
-  background: linear-gradient(180deg, rgba(0, 153, 102, 0.04) 0%, rgba(0, 153, 102, 0.08) 100%);
-  border-radius: 14px;
-  padding: 16px 18px;
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.sc-help-left {
-  min-width: 0;
-}
-
-.sc-help-title {
-  font-weight: 500;
-  font-size: var(--a11y-fs-body, 15px);
-  color: rgba(17, 24, 39, 0.92);
-  letter-spacing: -0.005em;
-}
-
-.sc-help-sub {
-  color: var(--a11y-gris, #5f6368);
-  font-size: var(--a11y-fs-sec, 14px);
-  font-weight: 400;
-  margin-top: 3px;
-}
-
-.sc-wa {
-  border-radius: 12px !important;
-  font-weight: 500 !important;
-  text-transform: none !important;
-  letter-spacing: 0.005em !important;
-}
-
-.sc-foot {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(17, 24, 39, 0.06);
-}
-
-.sc-foot-note {
-  color: var(--a11y-gris, #5f6368);
-  font-size: var(--a11y-fs-sec, 14px);
-  font-weight: 400;
-}
-
-@media (max-width: 960px) {
-  .sc-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 600px) {
-  .sc-shell {
-    padding-inline: 10px;
-  }
-
-  .sc-card {
-    padding: 12px;
-    border-radius: 12px;
-  }
-
-  .sc-head-actions {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .sc-btn {
-    width: 100%;
-  }
-
-  .sc-panel {
-    padding: 10px;
-  }
-
-  .sc-kv {
-    grid-template-columns: 1fr;
-    gap: 3px;
-    padding: 7px 0;
-  }
-
-  .sc-map-cta {
-    display: grid;
-    grid-template-columns: 1fr auto;
-  }
-
-  .sc-map-btn {
-    width: 100%;
-  }
-
-  .sc-map-preview iframe {
-    height: 160px;
-  }
-
-  .sc-help {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-
-  .sc-wa {
-    width: 100%;
-  }
-
-  .sc-share {
-    width: 100%;
-  }
-}
-
-@media (max-width: 360px) {
-  .sc-card {
-    padding: 10px;
-  }
-  .sc-total {
-    font-size: var(--a11y-fs-body, 15px);
-  }
-  .sc-map-preview iframe {
-    height: 145px;
-  }
-}
-.sc-thumb-foto { width: 100%; height: 100%; object-fit: contain; background: #fff; display: block; }
 </style>
