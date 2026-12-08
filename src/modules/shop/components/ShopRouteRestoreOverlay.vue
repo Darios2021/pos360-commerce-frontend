@@ -1,20 +1,37 @@
 <!--
   ShopRouteRestoreOverlay
-  Loader OPACO con kill-switch automático.
-  - Oculta el contenido durante el restore de scroll
-  - Solo barra de progreso fina arriba (sin texto, sin spinner)
-  - Auto-cierre por timeout de seguridad: NUNCA queda visible más de 4s
-  - Auto-cierre cuando cambia la ruta (escucha popstate / pushstate)
+  Loader con esqueleto (elegido por el usuario, 2026-12-08, entre 5 alternativas):
+  - Tapa el contenido durante el restore de scroll con tarjetas vacías que brillan
+  - El encabezado de la tienda queda a la vista: el velo arranca debajo de él
+  - variante "grilla" (inicio, categorías) o "producto" (ficha)
+  - Auto-cierre por timeout de seguridad y al cambiar la ruta (popstate)
 -->
 
 <template>
   <transition name="srl-fade">
-    <div v-if="visible" class="srl-mask" aria-hidden="true">
-      <div class="srl-progress">
-        <span class="srl-progress-bar"></span>
+    <div v-if="visible" class="srl-mask" :style="{ top: `${tope}px` }" aria-hidden="true">
+      <div v-if="variante === 'producto'" class="srl-wrap srl-prod">
+        <div class="srl-card srl-galeria"><span class="sk srl-foto" /></div>
+        <div class="srl-card srl-info">
+          <span class="sk srl-l" style="width: 35%" />
+          <span class="sk srl-t" />
+          <span class="sk srl-t" style="width: 70%" />
+          <span class="sk srl-precio" />
+          <span class="sk srl-l" style="width: 55%" />
+          <span class="sk srl-btn" />
+          <span class="sk srl-btn" style="opacity: 0.6" />
+        </div>
       </div>
-      <div class="srl-spinner-wrap">
-        <span class="srl-spinner" />
+      <div v-else class="srl-wrap">
+        <span class="sk srl-titulo" />
+        <div class="srl-grid">
+          <div v-for="n in 12" :key="n" class="srl-card srl-item">
+            <span class="sk srl-img" />
+            <span class="sk srl-l" />
+            <span class="sk srl-l" style="width: 65%" />
+            <span class="sk srl-precio-ch" />
+          </div>
+        </div>
       </div>
     </div>
   </transition>
@@ -30,10 +47,22 @@ const props = defineProps({
   /** Tiempo MÍNIMO (ms) que el overlay debe quedar visible una vez mostrado.
    *  Evita que aparezca-desaparezca tan rápido que el spinner no se llegue a ver. */
   minVisibleMs: { type: Number, default: 280 },
+  /** "grilla" (inicio, categorías) o "producto" (ficha). */
+  variante: { type: String, default: "grilla" },
 });
 const emit = defineEmits(["update:modelValue"]);
 
 const internal = ref(false);
+// El velo arranca debajo del encabezado de la tienda, si está a la vista.
+const tope = ref(0);
+function medirTope() {
+  try {
+    const h = document.querySelector(".shop-header");
+    tope.value = h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0;
+  } catch {
+    tope.value = 0;
+  }
+}
 // Flag de "muerto": cuando el kill-switch dispara, sobreescribe a modelValue
 // hasta que el padre baje el prop. Evita que la pantalla quede en blanco
 // si el padre se olvidó de bajar modelValue.
@@ -45,6 +74,7 @@ let pendingHideTimer = null;
 let shownAt = 0;
 
 function showOverlay() {
+  medirTope();
   internal.value = true;
   killed.value = false;
   shownAt = Date.now();
@@ -134,116 +164,60 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/* Color de marca: usa la variable del theme runtime, con fallback sólido. */
 .srl-mask {
   position: fixed;
   inset: 0;
   z-index: 4000;
-  background: #ffffff;
+  background: var(--ml-bg, #ebebeb);
   pointer-events: all;
-
-  /* Color sólido azul institucional como base — siempre disponible.
-     Si el layout del shop expone --v-theme-primary, se sobreescribe
-     desde un bloque global más abajo. */
-  --srl-brand: #1565c0;
-}
-
-/* ── Barra de progreso superior (NProgress style) ── */
-.srl-progress {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: rgba(21, 101, 192, 0.06);
   overflow: hidden;
 }
-
-.srl-progress-bar {
+.srl-wrap { max-width: 1200px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 16px; }
+.srl-card { background: #fff; border-radius: 8px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+.sk {
   display: block;
-  width: 30%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--srl-brand) 50%,
-    transparent 100%
-  );
-  border-radius: 0 999px 999px 0;
-  animation: srl-progress-slide 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  box-shadow: 0 0 8px var(--srl-brand);
+  border-radius: 4px;
+  background: linear-gradient(90deg, #e6e8eb 0px, #f3f4f6 160px, #e6e8eb 320px);
+  background-size: 800px 100%;
+  animation: srl-brillo 1.3s linear infinite;
+}
+@keyframes srl-brillo {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
 }
 
-@keyframes srl-progress-slide {
-  0%   { transform: translateX(-100%); }
-  100% { transform: translateX(450%); }
-}
+/* Grilla: inicio y categorías */
+.srl-titulo { width: 220px; height: 22px; }
+.srl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.srl-item { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.srl-img { width: 100%; aspect-ratio: 1 / 1; border-radius: 6px; }
+.srl-l { height: 12px; width: 100%; }
+.srl-precio-ch { height: 20px; width: 45%; margin-top: 4px; }
 
-/* ── Spinner circular grande, centrado ── */
-.srl-spinner-wrap {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
+/* Ficha de producto */
+.srl-prod { flex-direction: row; align-items: flex-start; }
+.srl-galeria { flex: 1 1 60%; padding: 24px; }
+.srl-foto { width: 100%; aspect-ratio: 4 / 3; border-radius: 6px; }
+.srl-info { flex: 1 1 40%; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.srl-t { height: 22px; width: 100%; }
+.srl-precio { height: 34px; width: 50%; margin-top: 8px; }
+.srl-btn { height: 48px; width: 100%; border-radius: 8px; margin-top: 4px; }
 
-.srl-spinner {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  border: 6px solid rgba(21, 101, 192, 0.15);
-  border-top-color: var(--srl-brand);
-  border-right-color: var(--srl-brand);
-  animation: srl-spin 0.8s linear infinite;
-  box-shadow: 0 6px 28px rgba(21, 101, 192, 0.22);
-}
-
-@keyframes srl-spin {
-  to { transform: rotate(360deg); }
-}
-
-/* ── Transición suave ── */
 .srl-fade-enter-active,
-.srl-fade-leave-active {
-  transition: opacity 0.28s ease;
-}
+.srl-fade-leave-active { transition: opacity 0.2s ease; }
 .srl-fade-enter-from,
-.srl-fade-leave-to {
-  opacity: 0;
-}
+.srl-fade-leave-to { opacity: 0; }
 
-@media (prefers-reduced-motion: reduce) {
-  .srl-progress-bar {
-    animation: none;
-    width: 100%;
-    background: var(--srl-brand);
-    opacity: 0.6;
-  }
-  .srl-spinner {
-    animation: none;
-    border-color: var(--srl-brand);
-  }
+@media (max-width: 899px) {
+  .srl-prod { flex-direction: column; align-items: stretch; }
 }
-
 @media (max-width: 600px) {
-  .srl-progress {
-    height: 2.5px;
-  }
-  .srl-spinner {
-    width: 56px;
-    height: 56px;
-    border-width: 5px;
-  }
+  .srl-wrap { padding: 16px 12px; gap: 12px; }
+  .srl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .srl-item { padding: 8px; gap: 8px; }
+  .srl-galeria, .srl-info { padding: 16px; }
 }
-</style>
-
-<!-- Bloque NO-scoped: permite que el color de marca del shop pise el azul
-     base si el theme runtime ya cargó la variable --v-theme-primary.
-     !important para garantizar que pise al scoped style. -->
-<style>
-.scope-shop .srl-mask {
-  --srl-brand: rgb(var(--v-theme-primary)) !important;
+@media (prefers-reduced-motion: reduce) {
+  .sk { animation: none; }
 }
 </style>

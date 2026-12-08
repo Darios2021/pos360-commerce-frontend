@@ -3,7 +3,7 @@
 <template>
   <v-container class="py-6">
     <!-- ✅ mismo preloader reusable -->
-    <ShopRouteRestoreOverlay :model-value="showRoutePreloader" />
+    <ShopRouteRestoreOverlay :model-value="showRoutePreloader" variante="producto" />
 
     <ShopCartDrawer />
 
