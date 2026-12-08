@@ -464,12 +464,12 @@ onBeforeUnmount(() => {
 
 /* =====================================================================
    MOBILE (≤ 720px): se renderiza como UN bloque más del home, con la
-   misma estética de card-wrapper que ShopProductBlock (fondo blanco,
+   misma estética de card-wrapper que ShopProductBlock (fondo celeste,
    borde sutil, padding, shadow). La oferta del día entra como una
    card más dentro del rail.
    ===================================================================== */
 .fob-m {
-  background: #fff;
+  background: #eaf2f9;
   border-radius: 12px;
   padding: 16px 14px 14px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);

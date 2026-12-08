@@ -156,12 +156,13 @@ onBeforeUnmount(() => {
 
 <style scoped>
 /* ────── Bloque-card contenedor ────── */
+/* Fondo celeste claro: separa el bloque de las cards de producto, que son blancas. */
 .spb {
-  background: #fff;
+  background: #eaf2f9;
   border-radius: 12px;
   padding: 18px 20px 20px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-  border: 1px solid rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(15, 111, 174, 0.1);
 }
 
 /* ────── Header ────── */
