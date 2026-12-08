@@ -9,7 +9,10 @@
       class="sb-input"
       :placeholder="placeholderText"
       prepend-inner-icon="mdi-magnify"
-      autocomplete="new-password"
+      type="search"
+      name="q"
+      autocomplete="off"
+      role="combobox"
       autocorrect="off"
       autocapitalize="off"
       spellcheck="false"
@@ -23,13 +26,33 @@
     />
 
     <!-- Dropdown -->
-    <div v-if="open && (loading || showEmpty || termSuggestions.length)" class="sb-dd">
-      <div v-if="loading" class="sb-status">
+    <div v-if="open && (showHistory || loading || showEmpty || termSuggestions.length)" class="sb-dd">
+      <!-- Busquedas recientes (como Mercado Libre): campo vacio o coincidencias -->
+      <ul v-if="showHistory" class="sb-list sb-list--hist" role="listbox">
+        <li v-for="(h, i) in historyMatches" :key="'h-' + h" role="option">
+          <div class="sb-row sb-row--hist" :class="{ active: activeIdx === -2 - i }" @mouseenter="activeIdx = -2 - i">
+            <button type="button" class="sb-hist-go" @mousedown.prevent="searchTerm(h)">
+              <v-icon size="16" class="sb-row-icon">mdi-clock-outline</v-icon>
+              <span class="sb-row-text">{{ h }}</span>
+            </button>
+            <button
+              type="button"
+              class="sb-hist-del"
+              aria-label="Quitar del historial"
+              @mousedown.prevent="removeHistory(h)"
+            >
+              <v-icon size="16">mdi-close</v-icon>
+            </button>
+          </div>
+        </li>
+      </ul>
+
+      <div v-if="loading && !showHistory" class="sb-status">
         <v-icon size="14" class="sb-status-icon">mdi-loading mdi-spin</v-icon>
         Buscando…
       </div>
 
-      <template v-else>
+      <template v-else-if="normalize(text).length >= 2">
         <ul v-if="termSuggestions.length" class="sb-list" role="listbox">
           <!-- Row 0: buscar el término exacto -->
           <li role="option">
@@ -43,7 +66,7 @@
               <v-icon size="16" class="sb-row-icon">mdi-magnify</v-icon>
               <span class="sb-row-text">
                 <span class="sb-row-typed">{{ normalize(text) }}</span>
-                <span class="sb-row-hint"> — buscar esto</span>
+                <span class="sb-row-hint"> · buscar esto</span>
               </span>
               <v-icon size="13" class="sb-row-arr">mdi-arrow-right</v-icon>
             </button>
@@ -109,6 +132,46 @@ const loading = ref(false);
 
 let tmr = null;
 
+// ── Historial de busquedas (localStorage, solo en este navegador) ──────────
+const HIST_KEY = "shop_search_history";
+const HIST_MAX = 8;
+const history = ref([]);
+
+function loadHistory() {
+  try {
+    const arr = JSON.parse(window.localStorage.getItem(HIST_KEY) || "[]");
+    history.value = Array.isArray(arr) ? arr.filter((x) => typeof x === "string" && x.trim()) : [];
+  } catch {
+    history.value = [];
+  }
+}
+function saveHistory() {
+  try {
+    window.localStorage.setItem(HIST_KEY, JSON.stringify(history.value));
+  } catch {
+    /* sin almacenamiento: el historial queda solo en memoria */
+  }
+}
+function addHistory(q) {
+  const v = normalize(q);
+  if (!v) return;
+  const low = v.toLowerCase();
+  history.value = [v, ...history.value.filter((h) => h.toLowerCase() !== low)].slice(0, HIST_MAX);
+  saveHistory();
+}
+function removeHistory(h) {
+  history.value = history.value.filter((x) => x !== h);
+  saveHistory();
+}
+
+// Campo vacio: todo el historial. Escribiendo: las recientes que coinciden (hasta 3).
+const historyMatches = computed(() => {
+  const q = normalize(text.value).toLowerCase();
+  if (!q) return history.value;
+  return history.value.filter((h) => h.toLowerCase().includes(q) && h.toLowerCase() !== q).slice(0, 3);
+});
+const showHistory = computed(() => historyMatches.value.length > 0);
+
 function normalize(v) {
   return String(v || "").trim();
 }
@@ -154,7 +217,10 @@ function onDocClick(e) {
   if (!wrap.value) return;
   if (!wrap.value.contains(e.target)) close();
 }
-onMounted(() => document.addEventListener("click", onDocClick));
+onMounted(() => {
+  loadHistory();
+  document.addEventListener("click", onDocClick);
+});
 onBeforeUnmount(() => document.removeEventListener("click", onDocClick));
 
 async function fetchSuggestions() {
@@ -191,40 +257,48 @@ function onType() {
   tmr = setTimeout(fetchSuggestions, 240);
 }
 
-// activeIdx: -1 = "Buscar X" row, 0..n = term suggestions
+// activeIdx: -2-k = reciente k, -1 = fila "Buscar X", 0..n = sugerencias.
+// El orden en pantalla es recientes, "Buscar X" (si hay texto) y sugerencias.
+function navOrder() {
+  const order = historyMatches.value.map((_, k) => -2 - k);
+  if (normalize(text.value).length >= 2 && termSuggestions.value.length) {
+    order.push(-1, ...termSuggestions.value.map((_, k) => k));
+  }
+  return order;
+}
 function move(dir) {
-  if (!open.value) return;
-  const max = termSuggestions.value.length - 1;
-  if (max < 0) return;
-  let i = activeIdx.value + dir;
-  if (i < -1) i = max;
-  if (i > max) i = -1;
-  activeIdx.value = i;
+  if (!open.value) open.value = true;
+  const order = navOrder();
+  if (!order.length) return;
+  const pos = order.indexOf(activeIdx.value);
+  const next = pos === -1 ? (dir > 0 ? 0 : order.length - 1) : (pos + dir + order.length) % order.length;
+  activeIdx.value = order[next];
 }
 
 function searchTerm(name) {
   const q = normalize(name);
   close();
   if (!q) return;
+  text.value = q;
+  addHistory(q);
   router.push({ name: "shopSearch", query: { q } });
 }
 
 function goSearch() {
-  const q = normalize(text.value);
-  close();
-  if (!q) return;
-  router.push({ name: "shopSearch", query: { q } });
+  searchTerm(text.value);
 }
 
 function onEnter() {
-  if (open.value && activeIdx.value >= 0 && termSuggestions.value[activeIdx.value]) {
-    searchTerm(termSuggestions.value[activeIdx.value].name);
+  const i = activeIdx.value;
+  if (open.value && i >= 0 && termSuggestions.value[i]) {
+    searchTerm(termSuggestions.value[i].name);
     return;
   }
-  const q = normalize(text.value);
-  close();
-  if (!q) return;
-  router.push({ name: "shopSearch", query: { q } });
+  if (open.value && i <= -2 && historyMatches.value[-2 - i]) {
+    searchTerm(historyMatches.value[-2 - i]);
+    return;
+  }
+  searchTerm(text.value);
 }
 
 function clear() {
@@ -408,6 +482,58 @@ watch(
 .sb-row-arr {
   color: #3483fa !important;
   flex: 0 0 auto;
+}
+
+/* Recientes */
+.sb-list--hist + .sb-list,
+.sb-list--hist + .sb-status,
+.sb-list--hist + .sb-empty {
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+.sb-row--hist {
+  padding: 0 6px 0 0;
+  cursor: default;
+}
+.sb-hist-go {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0 9px 16px;
+  min-height: var(--a11y-toque, 44px);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  color: #222 !important;
+}
+.sb-hist-del {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--a11y-gris, #5f6368) !important;
+  cursor: pointer;
+  opacity: 0;
+}
+.sb-row--hist:hover .sb-hist-del,
+.sb-row--hist.active .sb-hist-del,
+.sb-hist-del:focus-visible {
+  opacity: 1;
+}
+.sb-hist-del:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+@media (hover: none) {
+  .sb-hist-del { opacity: 1; }
+}
+/* type=search: sin la cruz nativa (ya esta la de Vuetify) */
+.sb-input :deep(input[type="search"]::-webkit-search-cancel-button) {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 /* Mobile */
