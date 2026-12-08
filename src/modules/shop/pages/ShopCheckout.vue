@@ -11,7 +11,7 @@
 
 <template>
   <div class="checkout-page">
-    <CheckoutUnaPagina
+    <CheckoutML
       :items="items"
       :subtotal="subtotal"
       :shipping-amount="shippingAmount"
@@ -44,8 +44,8 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
-// Rediseño 2026-12-08: una sola página (maqueta B). CheckoutStepper y CheckoutSummary quedan sin uso.
-import CheckoutUnaPagina from "@/modules/shop/components/checkout/CheckoutUnaPagina.vue";
+// Rediseño 2026-12-08: flujo de Mercado Libre, una pantalla por paso (pedido del usuario).
+import CheckoutML from "@/modules/shop/components/checkout/CheckoutML.vue";
 
 import { useShopCartStore } from "@/modules/shop/store/shopCart.store";
 import { getBranches, getShopPaymentConfig, getProduct } from "@/modules/shop/service/shop.public.api";
