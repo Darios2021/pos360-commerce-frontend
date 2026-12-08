@@ -10,64 +10,29 @@
 -->
 <template>
   <div class="sl">
-    <div class="sl-shell">
-      <!-- ── Hero (desktop) ───────────────────────────────────────── -->
-      <section class="sl-hero" aria-label="Beneficios de tu cuenta">
-        <!-- shapes decorativos -->
-        <span class="sl-hero__shape sl-hero__shape--a" aria-hidden="true" />
-        <span class="sl-hero__shape sl-hero__shape--b" aria-hidden="true" />
-
-        <h1 class="sl-hero__title">
-          Compra
-          <span class="sl-hero__title--accent">segura</span>
-        </h1>
-        <p class="sl-hero__lead">
-          Tu cuenta protegida, tus datos a mano y tus favoritos siempre con vos.
-        </p>
-
-        <ul class="sl-hero__benefits">
-          <li class="sl-bn">
-            <span class="sl-bn__ico"><v-icon size="20">mdi-cart-outline</v-icon></span>
-            <div class="sl-bn__txt">
-              <strong>Checkout sin fricción</strong>
-              <span>Cargás tus datos una sola vez.</span>
-            </div>
-          </li>
-          <li class="sl-bn">
-            <span class="sl-bn__ico"><v-icon size="20">mdi-heart-outline</v-icon></span>
-            <div class="sl-bn__txt">
-              <strong>Favoritos sincronizados</strong>
-              <span>Guardalos en cualquier dispositivo.</span>
-            </div>
-          </li>
-          <li class="sl-bn">
-            <span class="sl-bn__ico"><v-icon size="20">mdi-shield-lock-outline</v-icon></span>
-            <div class="sl-bn__txt">
-              <strong>Sesión segura</strong>
-              <span>Login Google + contraseña propia.</span>
-            </div>
-          </li>
-        </ul>
-
-        <div class="sl-hero__trust">
-          <span><v-icon size="14">mdi-lock-check</v-icon> Datos encriptados</span>
-          <span class="sl-hero__trust-sep">·</span>
-          <span><v-icon size="14">mdi-account-multiple-check</v-icon> Compradores verificados</span>
+    <!-- Diseño aprobado 2026-12-08: "B · Viene del carrito"
+         (https://claude.ai/artifact/CtecL6fX2ChQXPVMYUaUFK). Con productos en
+         el carrito se muestra el resumen al costado (arriba en el celular). -->
+    <div class="sl-shell" :class="{ 'sl-shell--solo': !hayCarrito }">
+      <!-- Resumen del carrito: franja arriba en el celular -->
+      <section v-if="hayCarrito" class="sl-strip" aria-label="Tu carrito">
+        <div class="sl-strip__imgs">
+          <img
+            v-for="it in itemsMini"
+            :key="it.key"
+            :src="it.img"
+            :alt="it.name"
+            class="sl-strip__img"
+          />
         </div>
+        <span class="sl-strip__count">{{ cantidadTxt }}</span>
+        <span class="sl-strip__total">$ {{ fmtMoney(cart.total) }}</span>
       </section>
 
-      <!-- ── Card de login ─────────────────────────────────────────── -->
-      <section class="sl-card" aria-label="Iniciar sesión">
+      <section class="sl-card" aria-labelledby="sl-title">
         <div class="sl-card__head">
-          <div class="sl-card__icon">
-            <v-icon size="22">mdi-account-circle-outline</v-icon>
-          </div>
-          <div>
-            <div class="sl-card__title">Ingresá a tu cuenta</div>
-            <div class="sl-card__sub">
-              Usá Google para entrar. Te pediremos completar tus datos la primera vez.
-            </div>
-          </div>
+          <h1 id="sl-title" class="sl-card__title">{{ titulo }}</h1>
+          <p class="sl-card__sub">{{ subtitulo }}</p>
         </div>
 
         <v-alert
@@ -90,13 +55,11 @@
           Falta configurar <b>VITE_GOOGLE_CLIENT_ID</b>.
         </v-alert>
 
-        <!-- Google sign-in (botón oficial de Google Identity Services).
-             Si falla la carga, mostramos el fallback que invoca el prompt. -->
+        <!-- Botón oficial de Google Identity Services -->
         <div v-if="googleClientId" class="sl-google">
           <div ref="gisBtnWrap" class="sl-google__wrap">
             <div ref="gisBtn" class="sl-google__btn" />
           </div>
-
           <v-btn
             v-if="loading"
             block
@@ -110,18 +73,43 @@
           </v-btn>
         </div>
 
-        <div class="sl-foot">
-          <v-icon size="14" class="me-1">mdi-shield-lock-outline</v-icon>
-          Usamos Google Identity Services. No vemos tu contraseña de Google.
+        <div class="sl-bn">
+          <div class="sl-bn__label">Con tu cuenta</div>
+          <div class="sl-bn__row">
+            <v-icon size="20" class="sl-bn__ico">mdi-truck-outline</v-icon>
+            Seguís el estado del pedido hasta la entrega
+          </div>
+          <div class="sl-bn__row">
+            <v-icon size="20" class="sl-bn__ico">mdi-heart-outline</v-icon>
+            Tus favoritos en el celular y en la compu
+          </div>
+          <div class="sl-bn__row">
+            <v-icon size="20" class="sl-bn__ico">mdi-map-marker-outline</v-icon>
+            La dirección queda guardada para la próxima
+          </div>
         </div>
 
-        <div class="sl-back">
-          <v-btn variant="text" size="small" @click="goBack">
-            <v-icon size="16" start>mdi-arrow-left</v-icon>
-            Volver al shop
-          </v-btn>
-        </div>
+        <a href="#" class="sl-back" @click.prevent="goBack">{{ volverTxt }}</a>
       </section>
+
+      <!-- Resumen del carrito: columna al costado en escritorio -->
+      <aside v-if="hayCarrito" class="sl-cart" aria-label="Tu carrito">
+        <div class="sl-cart__title">Tu carrito · {{ cantidadTxt }}</div>
+        <div v-for="it in itemsLista" :key="it.key" class="sl-cart__item">
+          <img :src="it.img" :alt="it.name" class="sl-cart__img" />
+          <div class="sl-cart__name">
+            {{ it.name }}
+            <span v-if="it.qty > 1" class="sl-cart__qty">{{ it.qty }} u.</span>
+          </div>
+          <div class="sl-cart__price">$ {{ fmtMoney(it.subtotal) }}</div>
+        </div>
+        <div v-if="restantes > 0" class="sl-cart__more">y {{ restantes }} más</div>
+        <div class="sl-cart__sep" />
+        <div class="sl-cart__total">
+          <span>Total</span>
+          <strong>$ {{ fmtMoney(cart.total) }}</strong>
+        </div>
+      </aside>
     </div>
 
     <!-- Dialog: ofrecer activar biometría tras primer login en mobile -->
@@ -155,6 +143,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useShopAuthStore } from "@/modules/shop/service/shopAuth.store";
+import { useShopCartStore } from "@/modules/shop/store/shopCart.store";
 import { isCapacitor } from "@/app/utils/runtime";
 import { checkBiometricAvailability, authenticateBiometric } from "@/app/utils/biometric";
 import { isBiometricEnabled, setBiometricEnabled } from "@/app/utils/tokenStorage";
@@ -162,6 +151,49 @@ import { isBiometricEnabled, setBiometricEnabled } from "@/app/utils/tokenStorag
 const route = useRoute();
 const router = useRouter();
 const auth = useShopAuthStore();
+const cart = useShopCartStore();
+
+// ── Resumen del carrito ─────────────────────────────────────────────
+function toNum(v) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+function unitPrice(it) {
+  if (toNum(it?.price_discount) > 0) return toNum(it.price_discount);
+  return toNum(it?.price_list) || toNum(it?.price);
+}
+function fmtMoney(v) {
+  return new Intl.NumberFormat("es-AR").format(Math.round(Number(v || 0)));
+}
+const items = computed(() =>
+  (cart.items || []).map((it, i) => ({
+    key: `${it.product_id || it.id || "p"}-${i}`,
+    name: String(it.name || ""),
+    img: it.image_url || it.image || it.cover_url || "",
+    qty: toNum(it.qty) || 1,
+    subtotal: unitPrice(it) * (toNum(it.qty) || 1),
+  }))
+);
+const hayCarrito = computed(() => items.value.length > 0);
+const itemsLista = computed(() => items.value.slice(0, 4));
+const itemsMini = computed(() => items.value.filter((x) => x.img).slice(0, 3));
+const restantes = computed(() => Math.max(0, items.value.length - itemsLista.value.length));
+const cantidadTxt = computed(() => {
+  const n = toNum(cart.count);
+  return n === 1 ? "1 producto" : `${n} productos`;
+});
+
+// Viene de comprar si el redirect apunta al carrito o al checkout.
+const comprando = computed(() => /\/(checkout|cart|carrito)/.test(String(route.query.redirect || "")));
+const titulo = computed(() =>
+  comprando.value ? "Ingresá para terminar tu compra" : "Ingresá a tu cuenta"
+);
+const subtitulo = computed(() =>
+  hayCarrito.value
+    ? "Tu carrito queda guardado mientras ingresás."
+    : "La primera vez te pedimos teléfono y dirección de entrega."
+);
+const volverTxt = computed(() => (comprando.value ? "Volver al carrito" : "Volver a la tienda"));
 
 const loading = ref(false);
 const error = ref(null);
@@ -175,6 +207,10 @@ const googleClientId = computed(() =>
 const redirectTo = computed(() => String(route.query.redirect || "/shop"));
 
 function goBack() {
+  if (comprando.value) {
+    router.replace({ name: "shopCart" }).catch(() => router.replace("/shop").catch(() => {}));
+    return;
+  }
   const r = redirectTo.value || "/shop";
   router.replace(r).catch(() => router.replace("/shop").catch(() => {}));
 }
@@ -342,242 +378,174 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/* Paleta explícita — el branding del shop pisa --v-theme-surface y
-   --v-theme-background con tonos oscuros, así que evitamos esos
-   tokens y usamos blanco + grises directos. */
+/* Paleta explícita: el branding del shop pisa --v-theme-surface y
+   --v-theme-background con tonos oscuros. Acción #0f6fae (UI kit POS 360). */
 .sl {
   min-height: calc(100dvh - 120px);
   display: grid;
   place-items: center;
   padding: 32px 16px;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  color: #111827;
+  color: #1a1a1a;
   background: #ebebeb;
+  box-sizing: border-box;
 }
 
 .sl-shell {
-  width: min(1080px, 100%);
+  width: min(860px, 100%);
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(380px, 440px);
-  gap: 56px;
-  align-items: center;
-}
-
-/* ── HERO ────────────────────────────────────────────────────────── */
-.sl-hero {
-  position: relative;
-  padding: 8px 0;
-  min-width: 0;
-  overflow: visible;
-}
-
-/* Shapes decorativos sutiles */
-.sl-hero__shape {
-  position: absolute;
-  z-index: 0;
-  border-radius: 50%;
-  filter: blur(60px);
-  opacity: 0.55;
-  pointer-events: none;
-}
-.sl-hero__shape--a {
-  top: -40px;
-  left: -50px;
-  width: 240px;
-  height: 240px;
-  background: radial-gradient(circle, rgba(20, 136, 209, 0.45), transparent 70%);
-}
-.sl-hero__shape--b {
-  bottom: -30px;
-  left: 120px;
-  width: 200px;
-  height: 200px;
-  background: radial-gradient(circle, rgba(0, 166, 80, 0.20), transparent 70%);
-}
-
-.sl-hero > *:not(.sl-hero__shape) { position: relative; z-index: 1; }
-
-.sl-hero__title {
-  margin: 0 0 12px;
-  font-size: clamp(34px, 4.2vw, 52px);
-  line-height: 1.05;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: #0f172a;
-}
-.sl-hero__title--accent {
-  color: #02498b;
-}
-
-.sl-hero__lead {
-  margin: 0 0 28px;
-  font-size: 15.5px;
-  line-height: 1.55;
-  color: rgba(15, 23, 42, 0.65);
-  max-width: 50ch;
-  font-weight: 400;
-}
-
-/* Lista de beneficios — pills modernas con hover */
-.sl-hero__benefits {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 10px;
-  max-width: 480px;
-}
-.sl-bn {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 14px;
-  align-items: center;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(15, 23, 42, 0.06);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-}
-.sl-bn:hover {
-  transform: translateY(-2px);
-  border-color: rgba(20, 136, 209, 0.30);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-}
-
-.sl-bn__ico {
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(20, 136, 209, 0.12), rgba(99, 102, 241, 0.10));
-  color: rgb(var(--v-theme-primary));
-  display: inline-flex;
+  grid-template-columns: minmax(0, 460px) minmax(0, 360px);
+  gap: 32px;
   align-items: center;
   justify-content: center;
 }
-.sl-bn__txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.sl-bn__txt strong {
-  font-size: 14px;
-  font-weight: 600;
-  color: #0f172a;
-  letter-spacing: -0.01em;
-}
-.sl-bn__txt span {
-  font-size: 12.5px;
-  color: rgba(15, 23, 42, 0.6);
-  line-height: 1.4;
+.sl-shell--solo {
+  grid-template-columns: minmax(0, 420px);
 }
 
-/* Trust signals al pie del hero */
-.sl-hero__trust {
-  margin-top: 22px;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  color: rgba(15, 23, 42, 0.5);
-  font-weight: 500;
-}
-.sl-hero__trust span { display: inline-flex; align-items: center; gap: 4px; }
-.sl-hero__trust-sep { opacity: 0.4; }
-
-/* ── CARD ────────────────────────────────────────────────────────── */
+/* ── Tarjeta de ingreso ─────────────────────────────────────────── */
 .sl-card {
   background: #ffffff;
-  color: #111827;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 14px;
+  padding: 32px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
+  min-width: 0;
 }
-
-.sl-card__head {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-}
-.sl-card__icon {
-  flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: rgba(20, 136, 209, 0.12);
-  color: rgb(var(--v-theme-primary));
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
+.sl-card__head { display: flex; flex-direction: column; gap: 6px; }
 .sl-card__title {
-  font-size: 18px;
-  font-weight: 600;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
-  color: #111827;
+  color: #1a1a1a;
 }
 .sl-card__sub {
-  margin-top: 4px;
-  font-size: 13px;
+  margin: 0;
+  font-size: 15px;
   line-height: 1.4;
-  color: rgba(0, 0, 0, 0.6);
+  color: #5f6368;
 }
 
 .sl-alert { margin: 0; }
 
-.sl-google {
+.sl-google { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sl-google__wrap { width: 100%; min-height: 44px; overflow: hidden; }
+.sl-google__btn { width: 100%; display: flex; justify-content: center; }
+.sl-google__btn :deep(> div) { width: 100% !important; max-width: 100%; }
+.sl-google__loading { margin-top: 4px; text-transform: none; letter-spacing: 0; }
+
+.sl-bn { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+.sl-bn__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #5f6368;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sl-bn__row {
   display: flex;
-  flex-direction: column;
   gap: 12px;
-}
-.sl-google__wrap { width: 100%; min-height: 44px; }
-.sl-google__btn {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-}
-.sl-google__btn :deep(> div) { width: 100% !important; }
-
-.sl-google__loading {
-  margin-top: 4px;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.sl-foot {
-  display: inline-flex;
   align-items: center;
-  font-size: 12px;
-  color: rgba(0, 0, 0, 0.55);
-  line-height: 1.4;
+  font-size: 15px;
+  line-height: 1.35;
 }
+.sl-bn__ico { color: #0f6fae !important; flex: 0 0 auto; }
 
 .sl-back {
+  align-self: flex-start;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f6fae;
+  text-decoration: none;
+  padding: 10px 0;
+}
+.sl-back:hover { color: #0b5487; text-decoration: underline; }
+
+/* ── Carrito al costado (escritorio) ────────────────────────────── */
+.sl-cart {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 14px;
+  padding: 24px;
   display: flex;
-  justify-content: center;
-  margin-top: -4px;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
 }
+.sl-cart__title { font-size: 17px; font-weight: 700; }
+.sl-cart__item { display: flex; gap: 12px; align-items: center; }
+.sl-cart__img {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #f1f3f5;
+  flex: 0 0 auto;
+}
+.sl-cart__name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sl-cart__qty { color: #5f6368; }
+.sl-cart__price { font-size: 15px; font-weight: 600; white-space: nowrap; }
+.sl-cart__more { font-size: 14px; color: #5f6368; }
+.sl-cart__sep { height: 1px; background: #e6e8eb; }
+.sl-cart__total { display: flex; justify-content: space-between; align-items: baseline; }
+.sl-cart__total span { font-size: 15px; color: #5f6368; }
+.sl-cart__total strong { font-size: 24px; font-weight: 700; }
 
-/* ── RESPONSIVE ─────────────────────────────────────────────────── */
-@media (max-width: 960px) {
-  .sl { padding: 18px 12px; }
-  .sl-shell {
-    grid-template-columns: 1fr;
+/* ── Franja del carrito (celular) ───────────────────────────────── */
+.sl-strip { display: none; }
+
+@media (max-width: 860px) {
+  .sl {
+    padding: 0;
+    place-items: start stretch;
+    background: #ffffff;
+  }
+  .sl-shell,
+  .sl-shell--solo {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
-    width: min(480px, 100%);
   }
-  .sl-hero { display: none; }
-}
-
-@media (max-width: 600px) {
+  .sl-cart { display: none; }
+  .sl-strip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    background: #f4f7fa;
+    border-bottom: 1px solid #e6e8eb;
+  }
+  .sl-strip__imgs { display: flex; }
+  .sl-strip__img {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #e3e7eb;
+    border: 2px solid #f4f7fa;
+  }
+  .sl-strip__img + .sl-strip__img { margin-left: -12px; }
+  .sl-strip__count { flex: 1; font-size: 14px; color: #5f6368; }
+  .sl-strip__total { font-size: 18px; font-weight: 700; }
   .sl-card {
-    border-radius: 14px;
-    padding: 20px 18px;
-    gap: 16px;
+    border: 0;
+    border-radius: 0;
+    padding: 28px 20px 24px;
   }
-  .sl-card__title { font-size: 17px; }
+  .sl-card__title { font-size: 24px; }
+  .sl-back { align-self: center; }
 }
 </style>
