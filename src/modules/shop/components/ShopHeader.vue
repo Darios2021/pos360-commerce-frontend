@@ -418,6 +418,9 @@ onMounted(async () => {
     if (b && typeof b === "object") {
       branding.value = { ...branding.value, ...b };
       if (branding.value?.name) document.title = branding.value.name;
+      // Ícono de la pestaña desde el branding (el que cargó el comercio).
+      const fav = String(branding.value?.favicon_url || "").trim();
+      if (fav) document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((l) => l.setAttribute("href", fav));
     }
   } catch {}
 

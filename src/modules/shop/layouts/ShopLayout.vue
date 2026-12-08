@@ -106,31 +106,54 @@ function normHex(v, fallback) {
   return /^#[0-9a-fA-F]{6}$/.test(h) ? h.toLowerCase() : fallback;
 }
 
+// Tema de la tienda. Antes, mientras llegaba /public/theme el encabezado y el pie
+// salían con el celeste por defecto de Vuetify, y si la llamada fallaba con un
+// azul casi negro. Ahora se pinta de entrada con el último tema guardado (o el
+// de la marca) y la respuesta del servidor solo lo confirma o lo actualiza.
+const TEMA_KEY = "pos360_shop_theme_v1";
+const TEMA_MARCA = { primary: "#02498b", secondary: "#02498b" };
+
+function leerTemaGuardado() {
+  try {
+    const t = JSON.parse(localStorage.getItem(TEMA_KEY) || "null");
+    return t && normHex(t.primary, "") ? t : null;
+  } catch {
+    return null;
+  }
+}
+
+function pintarTema(t) {
+  const payload = normalizeTheme(t);
+  // 1) CSS vars solo en .scope-shop (para footer y helpers CSS)
+  applyRuntimeTheme(payload, { scope: ".scope-shop", strict: true });
+  // 2) Vuetify theme runtime (para botones, chips, inputs, etc.)
+  setVuetifyThemeColors("shopLight", payload);
+}
+
+// Antes del primer pintado: Vuetify ya toma el color correcto.
+setVuetifyThemeColors("shopLight", normalizeTheme(leerTemaGuardado() || TEMA_MARCA));
+
 async function applyShopThemeFromServer() {
   await nextTick();
+  const guardado = leerTemaGuardado() || TEMA_MARCA;
+  pintarTema(guardado);
 
   try {
     const th = await getShopThemePublic();
-
-    const payload = normalizeTheme({
-      primary: normHex(th?.primary, "#0e2134"),
-      secondary: normHex(th?.secondary, "#3483fa"),
+    if (!th) return;
+    const t = {
+      primary: normHex(th?.primary, guardado.primary),
+      secondary: normHex(th?.secondary, guardado.secondary || guardado.primary),
       ...(th?.background ? { background: normHex(th.background, "") } : {}),
       ...(th?.surface ? { surface: normHex(th.surface, "") } : {}),
       ...(th?.error ? { error: normHex(th.error, "") } : {}),
       ...(th?.success ? { success: normHex(th.success, "") } : {}),
       ...(th?.warning ? { warning: normHex(th.warning, "") } : {}),
-    });
-
-    // ✅ 1) CSS vars solo en .scope-shop (para footer y helpers CSS)
-    applyRuntimeTheme(payload, { scope: ".scope-shop", strict: true });
-
-    // ✅ 2) Vuetify theme runtime (para botones, chips, inputs, etc.)
-    setVuetifyThemeColors("shopLight", payload);
+    };
+    pintarTema(t);
+    try { localStorage.setItem(TEMA_KEY, JSON.stringify(t)); } catch {}
   } catch {
-    const payload = normalizeTheme({ primary: "#0e2134", secondary: "#3483fa" });
-    applyRuntimeTheme(payload, { scope: ".scope-shop", strict: true });
-    setVuetifyThemeColors("shopLight", payload);
+    // Sin respuesta: queda el tema guardado o el de la marca.
   }
 }
 

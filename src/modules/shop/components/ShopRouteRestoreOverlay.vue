@@ -25,7 +25,7 @@
       <div v-else class="srl-wrap">
         <span class="sk srl-titulo" />
         <div class="srl-grid">
-          <div v-for="n in 12" :key="n" class="srl-card srl-item">
+          <div v-for="n in 20" :key="n" class="srl-card srl-item">
             <span class="sk srl-img" />
             <span class="sk srl-l" />
             <span class="sk srl-l" style="width: 65%" />
@@ -68,6 +68,24 @@ function medirTope() {
 // si el padre se olvidó de bajar modelValue.
 const killed = ref(false);
 const visible = computed(() => !killed.value && (props.modelValue || internal.value));
+
+// Mientras está visible, el velo sigue al encabezado: si la página se mueve
+// (scroll del usuario o restore), el encabezado sube y el velo sube con él.
+let rafTope = 0;
+function seguirTope() {
+  if (rafTope) return;
+  rafTope = requestAnimationFrame(() => {
+    rafTope = 0;
+    medirTope();
+  });
+}
+function escucharScroll(on) {
+  const fn = on ? "addEventListener" : "removeEventListener";
+  window[fn]("scroll", seguirTope, { passive: true, capture: true });
+  window[fn]("resize", seguirTope, { passive: true });
+  if (!on && rafTope) { cancelAnimationFrame(rafTope); rafTope = 0; }
+}
+watch(visible, (v) => { if (v) medirTope(); escucharScroll(v); }, { immediate: true });
 
 let killTimer = null;
 let pendingHideTimer = null;
@@ -156,6 +174,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  escucharScroll(false);
   clearKillTimer();
   clearPendingHide();
   window.removeEventListener("shop:scroll-restoring", onScrollRestoring);
