@@ -298,6 +298,7 @@ import { useRoute, useRouter } from "vue-router";
 import { decodeReceiptToken, encodeReceiptToken } from "@/modules/shop/utils/receiptToken";
 import { loadReceiptLocal, loadLastReceipt, saveReceiptLocal } from "@/modules/shop/utils/receiptStorage";
 import httpPublic from "@/app/api/httpPublic";
+import { getBranches } from "@/modules/shop/service/shop.public.api";
 
 const route = useRoute();
 const router = useRouter();
@@ -847,10 +848,36 @@ async function tryFetchReceiptFromBackend() {
   }
 }
 
+// Comprobantes viejos (o sin datos de la sucursal): se completan con /public/branches
+async function completarSucursal() {
+  const r = receipt.value;
+  if (String(r.fulfillment_type || "pickup") !== "pickup" || r.pickup_address) return;
+  if (!r.pickup_branch_id && !r.pickup_branch_name) return;
+  try {
+    const list = await getBranches();
+    const nombre = String(r.pickup_branch_name || "").trim().toLowerCase();
+    const b = list.find((x) =>
+      r.pickup_branch_id ? Number(x.id) === Number(r.pickup_branch_id) : String(x.name || "").trim().toLowerCase() === nombre
+    );
+    if (!b) return;
+    receipt.value = {
+      ...receipt.value,
+      pickup_branch_name: r.pickup_branch_name || b.name,
+      pickup_address: b.address || null,
+      pickup_phone: b.phone || null,
+      pickup_hours: b.hours || null,
+      pickup_maps_url: b.maps_url || null,
+      pickup_lat: b.latitude != null ? Number(b.latitude) : null,
+      pickup_lng: b.longitude != null ? Number(b.longitude) : null,
+    };
+  } catch {}
+}
+
 onMounted(async () => {
   hydrateFromQueryOrStorage();
   // Si quedamos en modo parcial, intentamos completar via backend (opcional)
   await tryFetchReceiptFromBackend();
+  await completarSucursal();
 });
 </script>
 

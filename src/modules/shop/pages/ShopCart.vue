@@ -203,7 +203,7 @@
       </v-row>
     </div>
 
-    <!-- Celular: total y botón fijos abajo (el carrito no lleva barra inferior) -->
+    <!-- Celular: total y botón fijos sobre la barra inferior -->
     <div v-if="items.length" class="cart-pie m-pie">
       <div class="res">
         <span>Subtotal ({{ selectedItems.length }} {{ selectedItems.length === 1 ? "producto" : "productos" }})</span>
@@ -670,7 +670,9 @@ function goCheckout() {
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 0;
+    /* encima de la barra inferior de la tienda */
+    bottom: calc(var(--ml-bottom-nav-h, 84px) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: 10px;
     z-index: 30;
     box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
   }

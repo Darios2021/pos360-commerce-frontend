@@ -422,11 +422,6 @@ async function submitOrder() {
       typeof redirectUrl === "string" &&
       (redirectUrl.startsWith("https://") || redirectUrl.startsWith("http://"));
 
-    if (isHttpUrl) {
-      window.location.href = redirectUrl;
-      return;
-    }
-
     const receipt = {
       created_at: data?.created_at || new Date().toISOString(),
       order_id: Number(data?.order?.id || data?.order_id || data?.id || 0) || null,
@@ -464,6 +459,14 @@ async function submitOrder() {
 
     // Persistencia local (sobrevive cierre de pestaña, TTL 30 días)
     saveReceiptLocal(receipt);
+
+    // Mercado Pago: el comprobante ya quedó guardado, así al volver la
+    // confirmación muestra sucursal, productos y totales (antes quedaba parcial).
+    // El carrito no se vacía: si abandona el pago, sigue ahí.
+    if (isHttpUrl) {
+      window.location.href = redirectUrl;
+      return;
+    }
 
     // Token URL para que el comprobante pueda compartirse con cualquiera
     const token = encodeReceiptToken(receipt);

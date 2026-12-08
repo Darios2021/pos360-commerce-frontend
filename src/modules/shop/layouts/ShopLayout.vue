@@ -61,9 +61,10 @@ import "@/modules/shop/styles/shop.css";
 const route = useRoute();
 const { xs } = useDisplay();
 const isMobile = computed(() => !!xs.value);
-// Carrito y checkout son un flujo cerrado: sin barra inferior, cada pantalla
-// lleva su propia barra con el total y el botón (rediseño 2026-12-08).
-const RUTAS_COMPRA = new Set(["shopCart", "shopCheckout"]);
+// El checkout es un flujo cerrado: sin barra inferior, el paso lleva su propio
+// pie con el total y el botón (rediseño 2026-12-08). El carrito la conserva
+// (es una pestaña de la barra) y pone su pie encima.
+const RUTAS_COMPRA = new Set(["shopCheckout"]);
 const conBarra = computed(() => isMobile.value && !RUTAS_COMPRA.has(String(route.name || "")));
 
 /* ── Bloqueo por perfil incompleto ──────────────────────────────────────

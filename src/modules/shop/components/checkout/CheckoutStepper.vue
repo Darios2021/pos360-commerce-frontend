@@ -559,14 +559,15 @@
                 </section>
               </div>
 
-              <v-alert v-if="submitError" type="error" variant="tonal" class="rounded-lg mt-3">
-                {{ submitError }}
-              </v-alert>
-
               <div class="cs-actions">
                 <div class="cs-pie-tot">
                   <span>Total</span>
                   <b class="m-num">$ {{ fmtMoney(grandTotal) }}</b>
+                </div>
+                <!-- El error va junto al botón: en celular el pie es fijo y abajo no se veía -->
+                <div v-if="submitError" class="cs-err" role="alert">
+                  <v-icon size="18">mdi-alert-circle-outline</v-icon>
+                  {{ submitError }}
                 </div>
                 <v-btn
                   color="primary"
@@ -1858,4 +1859,18 @@ function fmtMoney(v) {
   .cs-cta { width: 100%; }
 }
 .cs-card :deep(.cs-oculto) { display: none !important; }
+.cs-err {
+  flex: 1 1 100%;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: var(--m-rojo-tinte);
+  color: var(--m-rojo);
+  font-size: 14px;
+  font-weight: 600;
+}
+.cs-err .v-icon { color: var(--m-rojo); flex: none; }
 </style>
