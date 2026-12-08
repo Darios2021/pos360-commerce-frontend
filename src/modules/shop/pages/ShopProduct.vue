@@ -58,10 +58,8 @@
         </div>
       </div>
 
-      <!-- ✅ Preguntas y respuestas + Opiniones -->
-      <div v-if="product" class="below-block">
-        <ProductQAReviews :product-id="product.product_id ?? product.id" />
-      </div>
+      <!-- Preguntas y respuestas + Opiniones: retirado por ahora (pedido del usuario,
+           2026-12-08). El componente queda en components/shop/ProductQAReviews.vue. -->
 
       <!-- ✅ SIMILARES -->
       <SimilarProductsRow
@@ -87,7 +85,6 @@ import ProductRightPanel from "../components/shop/ProductRightPanel.vue";
 import ProductInfoTabs from "../components/shop/ProductInfoTabs.vue";
 import PaymentMethodsCard from "../components/shop/PaymentMethodsCard.vue";
 import SimilarProductsRow from "../components/shop/SimilarProductsRow.vue";
-import ProductQAReviews from "../components/shop/ProductQAReviews.vue";
 import ShopCartDrawer from "../components/shop/ShopCartDrawer.vue";
 import ShopRouteRestoreOverlay from "@/modules/shop/components/ShopRouteRestoreOverlay.vue";
 

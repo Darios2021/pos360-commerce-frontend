@@ -3,44 +3,38 @@
     <v-card-text class="pm-pad">
       <div class="pm-title">Medios de pago</div>
 
-      <!-- Cuotas sin tarjeta -->
+      <!-- Rediseño 2026-12-08 (pedido del usuario: logos más grandes): cada medio
+           en su propia pieza de 80x56 con el logo ocupando la pieza. -->
       <section class="pm-section">
-        <div class="pm-sub">Cuotas sin Tarjeta</div>
+        <div class="pm-sub">Cuotas sin tarjeta</div>
         <div class="pm-row">
-          <img class="pm-logo" :src="icons.mercadopago" alt="Mercado Pago" />
-          <img class="pm-logo pm-logo--sjt" :src="icons.creditoSjt" alt="Crédito San Juan" />
+          <span class="pm-pz" title="Mercado Pago"><img :src="icons.mercadopago" alt="Mercado Pago" /></span>
+          <span class="pm-pz pm-pz--sjt" title="Crédito San Juan"><img :src="icons.creditoSjt" alt="Crédito San Juan" /></span>
         </div>
       </section>
 
-      <!-- Tarjetas de crédito -->
       <section class="pm-section">
         <div class="pm-sub">Tarjetas de crédito</div>
-        <div class="pm-hint">¡Mismo precio en cuotas con bancos seleccionados!</div>
+        <div class="pm-hint">Mismo precio en cuotas con bancos seleccionados.</div>
         <div class="pm-row">
-          <img class="pm-logo" :src="icons.visa" alt="Visa Crédito" />
-          <img class="pm-logo" :src="icons.naranja" alt="Naranja" />
+          <span class="pm-pz pm-pz--visa" title="Visa"><img :src="icons.visa" alt="Visa crédito" /></span>
+          <span class="pm-pz pm-pz--naranja" title="Naranja X"><img :src="icons.naranja" alt="Naranja X" /></span>
         </div>
       </section>
 
-      <!-- Tarjetas de débito -->
       <section class="pm-section">
         <div class="pm-sub">Tarjetas de débito</div>
         <div class="pm-row">
-          <div class="pm-item">
-            <img class="pm-logo" :src="icons.visa" alt="Visa Débito" />
-            <span class="pm-tag">DÉBITO</span>
-          </div>
+          <span class="pm-pz pm-pz--visa" title="Visa débito"><img :src="icons.visa" alt="Visa débito" /></span>
+          <span class="pm-tag">Débito</span>
         </div>
       </section>
 
-      <!-- Efectivo -->
       <section class="pm-section">
         <div class="pm-sub">Efectivo</div>
         <div class="pm-row">
-          <div class="pm-cash">
-            <v-icon size="18" class="pm-cash__icon">mdi-storefront-outline</v-icon>
-            <span>Pago en tienda</span>
-          </div>
+          <span class="pm-pz pm-pz--ico"><v-icon size="28">mdi-storefront-outline</v-icon></span>
+          <span class="pm-cash">Pago en el local</span>
         </div>
       </section>
 
@@ -104,50 +98,47 @@ const icons = {
   line-height: 1.3;
 }
 
-/* Logos sueltos */
+/* Piezas de logo: grandes, con borde, el logo llena la pieza */
 .pm-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16px 22px;
+  gap: 12px;
 }
-.pm-logo {
-  height: 34px;
-  max-width: 92px;
-  width: auto;
+.pm-pz {
+  width: 80px;
+  height: 56px;
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+}
+.pm-pz img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 52px;
+  height: 52px;
   object-fit: contain;
   display: block;
 }
-/* Crédito San Juan: el archivo tiene mucho padding interno, agrandamos un poco */
-.pm-logo--sjt {
-  height: 46px;
-  max-width: 86px;
-}
+/* Los archivos son cuadrados con aire alrededor: se compensa por logo */
+.pm-pz--visa img { width: 72px; height: 72px; }
+.pm-pz--sjt img { width: 74px; height: 74px; transform: translate(-50%, calc(-50% - 4px)); }
+.pm-pz--naranja img { width: 50px; height: 50px; }
+.pm-pz--ico .v-icon { color: rgb(var(--v-theme-primary)); }
 
-/* Logo + tag DÉBITO */
-.pm-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.pm-tag {
-  font-size: var(--a11y-fs-min);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--a11y-gris);
-  text-transform: uppercase;
-}
-
-/* Efectivo */
+.pm-tag,
 .pm-cash {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   font-size: var(--a11y-fs-body);
   font-weight: 500;
-  color: rgba(0, 0, 0, 0.85);
+  color: rgba(0, 0, 0, 0.75);
 }
-.pm-cash__icon { color: rgb(var(--v-theme-primary)); }
 
 /* Link "Conocé otros..." */
 .pm-more {
@@ -174,6 +165,6 @@ const icons = {
   .pm-pad { padding: 16px 16px 18px; }
   .pm-title { font-size: 16px; margin-bottom: 14px; }
   .pm-section + .pm-section { margin-top: 18px; }
-  .pm-row { gap: 14px 18px; }
+  .pm-row { gap: 10px; }
 }
 </style>

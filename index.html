@@ -8,6 +8,13 @@
          DYNAMIC BRANDING (server injected)
          =============================== -->
     <title>__TITLE__</title>
+    <!-- El edge solo reemplaza __TITLE__ para bots: en el navegador el título real
+         llegaba recién al cargar la app y la pestaña mostraba "__TITLE__". -->
+    <script>
+      if (document.title.indexOf("__TITLE__") !== -1) {
+        document.title = /^\/(app|shop\/app)(\/|$)/.test(location.pathname) ? "POS de venta" : "San Juan Tecnología";
+      }
+    </script>
     <meta name="description" content="__DESCRIPTION__" />
     <link rel="canonical" href="__CANONICAL__" />
 
