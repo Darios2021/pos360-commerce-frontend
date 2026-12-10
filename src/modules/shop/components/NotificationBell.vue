@@ -23,63 +23,73 @@
 
       <section class="nb-panel" aria-label="Notificaciones">
         <header class="nb-head">
-          <div class="nb-head-txt">
-            <h2 class="nb-title">Notificaciones</h2>
-            <span class="nb-sub">{{ unread > 0 ? `${unread} sin leer` : "Estás al día" }}</span>
-          </div>
-          <button v-if="store.hasUnread" type="button" class="nb-mark-all" @click="onMarkAll">
-            <v-icon size="16">mdi-check-all</v-icon>
-            Marcar leídas
+          <h2 class="nb-title">Notificaciones</h2>
+          <button
+            v-if="store.hasUnread"
+            type="button"
+            class="nb-head-btn"
+            title="Marcar todas como leídas"
+            aria-label="Marcar todas como leídas"
+            @click="onMarkAll"
+          >
+            <v-icon size="20">mdi-check-all</v-icon>
           </button>
         </header>
 
-        <div v-if="store.loading && !store.items.length" class="nb-empty">
-          <v-progress-circular indeterminate size="22" width="2" color="primary" />
-          <div class="nb-empty-text">Cargando…</div>
-        </div>
-
-        <div v-else-if="!store.items.length" class="nb-empty">
-          <div class="nb-empty-ico"><v-icon size="26">mdi-bell-sleep-outline</v-icon></div>
-          <div class="nb-empty-title">No tenés notificaciones</div>
-          <div class="nb-empty-text">Te avisamos acá cuando cambie el estado de un pedido o respondan una consulta.</div>
-        </div>
-
-        <ul v-else class="nb-list">
-          <li
-            v-for="n in store.items"
-            :key="n.id"
-            class="nb-item"
-            :class="{ 'is-unread': !n.read_at }"
-            role="button"
-            tabindex="0"
-            @click="onClick(n)"
-            @keydown.enter.prevent="onClick(n)"
+        <nav class="nb-tabs" role="tablist">
+          <button
+            v-for="t in TABS"
+            :key="t.key"
+            type="button"
+            role="tab"
+            class="nb-tab"
+            :class="{ 'is-active': tab === t.key }"
+            :aria-selected="tab === t.key"
+            @click="tab = t.key"
           >
-            <div class="nb-ico" :data-type="iconKind(n)">
-              <img v-if="n.image_url" :src="n.image_url" alt="" loading="lazy" />
-              <v-icon v-else size="20">{{ iconFor(n) }}</v-icon>
-            </div>
-            <div class="nb-body">
-              <div class="nb-name">{{ n.title }}</div>
-              <div v-if="n.body" class="nb-desc">{{ n.body }}</div>
-              <div class="nb-meta">
-                <span class="nb-tag" :data-type="iconKind(n)">{{ kindLabel(n) }}</span>
-                <span class="nb-date">{{ shortDate(n.created_at) }}</span>
-              </div>
-            </div>
-            <span v-if="!n.read_at" class="nb-dot" aria-label="Sin leer" />
-          </li>
-        </ul>
+            <span class="nb-tab-ico" :data-type="t.key">
+              <v-icon size="22">{{ t.icon }}</v-icon>
+              <span v-if="unreadIn(t.key)" class="nb-tab-dot" aria-hidden="true" />
+            </span>
+            <span class="nb-tab-txt">{{ t.label }}</span>
+          </button>
+        </nav>
 
-        <RouterLink
-          v-if="store.items.length"
-          to="/shop/account/notifications"
-          class="nb-foot"
-          @click="open = false"
-        >
-          Ver todas las notificaciones
-          <v-icon size="18">mdi-chevron-right</v-icon>
-        </RouterLink>
+        <div class="nb-content">
+          <div v-if="store.loading && !store.items.length" class="nb-empty">
+            <v-progress-circular indeterminate size="22" width="2" color="primary" />
+          </div>
+
+          <div v-else-if="!visibles.length" class="nb-empty">
+            <v-icon size="30" class="nb-empty-ico">mdi-bell-sleep-outline</v-icon>
+            <div class="nb-empty-text">{{ emptyText }}</div>
+          </div>
+
+          <ul v-else class="nb-list">
+            <li
+              v-for="n in visibles"
+              :key="n.id"
+              class="nb-item"
+              :class="{ 'is-unread': !n.read_at }"
+              role="button"
+              tabindex="0"
+              @click="onClick(n)"
+              @keydown.enter.prevent="onClick(n)"
+            >
+              <div class="nb-ico" :data-type="iconKind(n)">
+                <img v-if="n.image_url" :src="n.image_url" alt="" loading="lazy" />
+                <v-icon v-else size="24">{{ iconFor(n) }}</v-icon>
+              </div>
+              <div class="nb-body">
+                <div class="nb-row">
+                  <span class="nb-name">{{ n.title }}</span>
+                  <span class="nb-date">{{ shortDate(n.created_at) }}</span>
+                </div>
+                <div v-if="n.body" class="nb-desc">{{ n.body }}</div>
+              </div>
+            </li>
+          </ul>
+        </div>
       </section>
     </v-menu>
   </div>
@@ -87,7 +97,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
-import { useRouter, RouterLink } from "vue-router";
+import { useRouter } from "vue-router";
 import { useNotificationsStore } from "@/modules/shop/store/notifications.store";
 import { useShopAuthStore } from "@/modules/shop/service/shopAuth.store";
 
@@ -96,6 +106,32 @@ const auth = useShopAuthStore();
 const store = useNotificationsStore();
 
 const open = ref(false);
+const tab = ref("todas");
+
+const TABS = [
+  { key: "todas", label: "Todas", icon: "mdi-bell-outline" },
+  { key: "pedidos", label: "Pedidos", icon: "mdi-package-variant-closed" },
+  { key: "pagos", label: "Pagos", icon: "mdi-credit-card-outline" },
+  { key: "consultas", label: "Consultas", icon: "mdi-message-reply-text-outline" },
+];
+
+function tabOf(n) {
+  const t = String(n?.type || "").toLowerCase();
+  if (t.startsWith("payment")) return "pagos";
+  if (t.startsWith("order")) return "pedidos";
+  if (t.startsWith("qa")) return "consultas";
+  return "otras";
+}
+const visibles = computed(() =>
+  tab.value === "todas" ? store.items : store.items.filter((n) => tabOf(n) === tab.value)
+);
+function unreadIn(key) {
+  return store.items.some((n) => !n.read_at && (key === "todas" || tabOf(n) === key));
+}
+const emptyText = computed(() => {
+  const t = TABS.find((x) => x.key === tab.value);
+  return tab.value === "todas" ? "No tenés notificaciones" : `No tenés notificaciones de ${t.label.toLowerCase()}`;
+});
 
 const unread = computed(() => store.unread);
 const unreadDisplay = computed(() => (store.unread > 99 ? "99+" : String(store.unread)));
@@ -131,24 +167,12 @@ function shortDate(iso) {
   const d = new Date(iso);
   if (isNaN(d.getTime())) return "";
   const now = new Date();
-  const diffMin = Math.floor((now - d) / 60000);
-  if (diffMin < 1) return "Recién";
-  if (diffMin < 60) return `Hace ${diffMin} min`;
-  const diffH = Math.floor(diffMin / 60);
-  if (diffH < 24) return `Hace ${diffH} h`;
-  const diffD = Math.floor(diffH / 24);
+  const dia = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diffD = Math.round((dia(now) - dia(d)) / 86400000);
+  if (diffD <= 0) return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")} hs`;
   if (diffD === 1) return "Ayer";
-  if (diffD < 7) return `Hace ${diffD} días`;
   const base = `${d.getDate()} ${MESES[d.getMonth()]}`;
   return d.getFullYear() === now.getFullYear() ? base : `${base} ${d.getFullYear()}`;
-}
-
-function kindLabel(n) {
-  const t = String(n?.type || "").toLowerCase();
-  if (t.startsWith("payment")) return "Pago";
-  if (t.startsWith("order")) return "Pedido";
-  if (t.startsWith("qa")) return "Consulta";
-  return "Aviso";
 }
 
 function iconKind(n) {
@@ -235,14 +259,13 @@ async function onMarkAll() {
   pointer-events: none;
 }
 
-/* ---------- Panel ---------- */
+/* ---------- Panel (armado como el de Mercado Libre) ---------- */
 .nb-panel {
-  width: 384px;
+  width: 420px;
   max-width: calc(100vw - 16px);
   background: var(--m-pieza);
-  border-radius: 14px;
-  border: 1px solid var(--m-linea);
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 6px var(--m-linea2);
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.2), 0 1px 3px rgba(15, 23, 42, 0.1);
   overflow: hidden;
   font-family: "Inter", system-ui, sans-serif;
   color: var(--m-tinta);
@@ -252,216 +275,204 @@ async function onMarkAll() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px 16px 12px;
+  min-height: 52px;
+  padding: 0 10px 0 20px;
   border-bottom: 1px solid var(--m-linea2);
-}
-.nb-head-txt {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
 }
 .nb-title {
   margin: 0;
   font-size: 16px;
-  font-weight: 650;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-weight: 600;
 }
-.nb-sub {
-  font-size: 12.5px;
+.nb-head-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
   color: var(--m-suave);
 }
-.nb-mark-all {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex: 0 0 auto;
-  height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--m-linea);
-  border-radius: 999px;
-  background: var(--m-pieza);
-  cursor: pointer;
-  font-size: 12.5px;
-  font-weight: 550;
+.nb-head-btn:hover {
+  background: var(--m-variante);
   color: var(--m-accion);
-  transition: background 0.14s ease, border-color 0.14s ease;
-}
-.nb-mark-all:hover {
-  background: var(--m-accion-tinte);
-  border-color: var(--m-accion);
 }
 
-/* ---------- Vacío / cargando ---------- */
-.nb-empty {
-  padding: 36px 24px 40px;
-  text-align: center;
+/* Pestañas con ícono arriba y texto abajo */
+.nb-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--m-linea2);
+}
+.nb-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-}
-.nb-empty-ico {
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-  display: grid;
-  place-items: center;
-  background: var(--m-variante);
+  gap: 6px;
+  padding: 12px 4px 10px;
+  position: relative;
   color: var(--m-suave);
-  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 500;
 }
-.nb-empty-title {
-  font-size: 14.5px;
+.nb-tab.is-active {
+  color: var(--m-accion);
   font-weight: 600;
 }
-.nb-empty-text {
-  font-size: 13px;
-  color: var(--m-suave);
-  line-height: 1.4;
-  max-width: 280px;
+.nb-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--m-accion);
+}
+.nb-tab:focus-visible {
+  outline: 2px solid var(--m-accion);
+  outline-offset: -2px;
+}
+.nb-tab-ico {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--m-accion-tinte);
+  color: var(--m-accion);
+}
+.nb-tab-ico[data-type="pedidos"]   { background: var(--m-ocre-tinte); color: var(--m-ocre); }
+.nb-tab-ico[data-type="pagos"]     { background: var(--m-verde-tinte); color: var(--m-verde); }
+.nb-tab-ico[data-type="consultas"] { background: var(--m-accion-tinte); color: var(--m-accion-osc); }
+.nb-tab-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--m-rojo);
+  box-shadow: 0 0 0 2px var(--m-pieza);
 }
 
-/* ---------- Lista ---------- */
+/* Contenido con alto mínimo para que no salte al cambiar de pestaña */
+.nb-content {
+  min-height: 300px;
+}
+.nb-empty {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+}
+.nb-empty-ico {
+  color: var(--m-gris);
+}
+.nb-empty-text {
+  font-size: 14px;
+  color: var(--m-suave);
+}
+
 .nb-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: min(440px, 60vh);
+  max-height: min(420px, 60vh);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 .nb-item {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 10px;
+  grid-template-columns: 48px minmax(0, 1fr);
   gap: 12px;
-  padding: 14px 16px;
+  padding: 16px 16px 18px;
   cursor: pointer;
-  position: relative;
-  align-items: start;
+  border-bottom: 1px solid var(--m-linea2);
   transition: background 0.14s ease;
 }
-.nb-item + .nb-item {
-  border-top: 1px solid var(--m-linea2);
+.nb-item.is-unread {
+  background: var(--m-accion-tinte);
 }
 .nb-item:hover {
   background: var(--m-variante);
+}
+.nb-item.is-unread:hover {
+  background: var(--m-accion-hover);
 }
 .nb-item:focus-visible {
   outline: 2px solid var(--m-accion);
   outline-offset: -2px;
 }
-.nb-item.is-unread::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 12px;
-  bottom: 12px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--m-accion);
-}
 
 .nb-ico {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  border: 1px solid var(--m-linea);
+  background: var(--m-pieza);
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--m-accion-tinte);
   color: var(--m-accion);
 }
 .nb-ico img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  background: var(--m-pieza);
+  object-fit: cover;
 }
 .nb-ico[data-type="payment"],
-.nb-ico[data-type="ok"]     { background: var(--m-verde-tinte); color: var(--m-verde); }
-.nb-ico[data-type="cancel"] { background: var(--m-rojo-tinte); color: var(--m-rojo); }
-.nb-ico[data-type="info"]   { background: var(--m-ocre-tinte); color: var(--m-ocre); }
-.nb-ico[data-type="qa"]     { background: var(--m-accion-tinte); color: var(--m-accion-osc); }
+.nb-ico[data-type="ok"]     { color: var(--m-verde); }
+.nb-ico[data-type="cancel"] { color: var(--m-rojo); }
+.nb-ico[data-type="info"]   { color: var(--m-ocre); }
+.nb-ico[data-type="qa"]     { color: var(--m-accion-osc); }
 
 .nb-body {
   min-width: 0;
 }
+.nb-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
 .nb-name {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.3;
-  color: var(--m-suave);
+  color: var(--m-tinta);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.nb-item.is-unread .nb-name {
-  font-weight: 650;
-  color: var(--m-tinta);
+.nb-date {
+  font-size: 12px;
+  color: var(--m-suave);
+  white-space: nowrap;
+  flex: 0 0 auto;
 }
 .nb-desc {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--m-suave);
-  margin-top: 3px;
+  margin-top: 4px;
   line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;
-}
-.nb-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-}
-.nb-tag {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--m-variante);
-  color: var(--m-suave);
-}
-.nb-tag[data-type="payment"],
-.nb-tag[data-type="ok"]     { background: var(--m-verde-tinte); color: var(--m-verde); }
-.nb-tag[data-type="cancel"] { background: var(--m-rojo-tinte); color: var(--m-rojo); }
-.nb-tag[data-type="info"]   { background: var(--m-ocre-tinte); color: var(--m-ocre); }
-.nb-tag[data-type="qa"]     { background: var(--m-accion-tinte); color: var(--m-accion-osc); }
-.nb-date {
-  font-size: 12px;
-  color: var(--m-suave);
-}
-.nb-dot {
-  width: 9px;
-  height: 9px;
-  margin-top: 6px;
-  border-radius: 999px;
-  background: var(--m-accion);
-}
-
-/* ---------- Pie ---------- */
-.nb-foot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 48px;
-  border-top: 1px solid var(--m-linea2);
-  background: var(--m-variante);
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--m-accion);
-  text-decoration: none;
-  transition: background 0.14s ease;
-}
-.nb-foot:hover {
-  background: var(--m-accion-tinte);
 }
 </style>
