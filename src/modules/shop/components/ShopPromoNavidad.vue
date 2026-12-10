@@ -1,6 +1,7 @@
 <!-- src/modules/shop/components/ShopPromoNavidad.vue
      Modo navidad: carrusel "Promos navideñas" con los últimos productos
-     cargados (catálogo público sin búsqueda: la API ordena por product_id
+     de seguridad electrónica (categoría 11 y sus subcategorías; catálogo
+     público sin búsqueda: la API ordena por product_id
      descendente, o sea, lo más nuevo primero). Usa el mismo carrusel que el
      resto de la home (ShopProductBlock): las tarjetas y las flechas no cambian,
      solo el marco. Diseño vigente (2026-12-04): "d", noche azul con estrellas
@@ -72,6 +73,9 @@ import { getCatalog } from "@/modules/shop/service/shop.public.api";
 import ShopProductBlock from "@/modules/shop/components/ShopProductBlock.vue";
 
 const CANTIDAD = 12;
+// Solo seguridad electrónica (pedido del usuario, 2026-12-10): categoría 11
+// SEGURIDAD ELECTRONICA con sus subcategorías (cámaras, alarmas, etc.).
+const CATEGORIA_SEGURIDAD = 11;
 const route = useRoute();
 const variante = computed(() => {
   const v = String(route.query.navidad || "").toLowerCase();
@@ -84,7 +88,13 @@ const items = ref([]);
 
 onMounted(async () => {
   try {
-    const r = await getCatalog({ page: 1, limit: CANTIDAD, sort: "newest" });
+    const r = await getCatalog({
+      category_id: CATEGORIA_SEGURIDAD,
+      include_children: 1,
+      page: 1,
+      limit: CANTIDAD,
+      sort: "newest",
+    });
     items.value = Array.isArray(r?.items) ? r.items : [];
   } catch (e) {
     // bloque decorativo: si falla, no aparece
