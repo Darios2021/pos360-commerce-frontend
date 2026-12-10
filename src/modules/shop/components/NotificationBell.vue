@@ -224,7 +224,7 @@ async function onMarkAll() {
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: #e53935;
+  background: var(--m-rojo);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -239,13 +239,13 @@ async function onMarkAll() {
 .nb-panel {
   width: 384px;
   max-width: calc(100vw - 16px);
-  background: #fff;
+  background: var(--m-pieza);
   border-radius: 14px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
+  border: 1px solid var(--m-linea);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 6px var(--m-linea2);
   overflow: hidden;
   font-family: "Inter", system-ui, sans-serif;
-  color: #0f172a;
+  color: var(--m-tinta);
 }
 
 .nb-head {
@@ -254,7 +254,7 @@ async function onMarkAll() {
   justify-content: space-between;
   gap: 12px;
   padding: 16px 16px 12px;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  border-bottom: 1px solid var(--m-linea2);
 }
 .nb-head-txt {
   display: flex;
@@ -271,7 +271,7 @@ async function onMarkAll() {
 }
 .nb-sub {
   font-size: 12.5px;
-  color: #64748b;
+  color: var(--m-suave);
 }
 .nb-mark-all {
   appearance: none;
@@ -281,18 +281,18 @@ async function onMarkAll() {
   flex: 0 0 auto;
   height: 32px;
   padding: 0 10px;
-  border: 1px solid rgba(15, 111, 174, 0.25);
+  border: 1px solid var(--m-linea);
   border-radius: 999px;
-  background: #fff;
+  background: var(--m-pieza);
   cursor: pointer;
   font-size: 12.5px;
   font-weight: 550;
-  color: rgb(var(--v-theme-primary));
+  color: var(--m-accion);
   transition: background 0.14s ease, border-color 0.14s ease;
 }
 .nb-mark-all:hover {
-  background: rgba(15, 111, 174, 0.06);
-  border-color: rgba(15, 111, 174, 0.45);
+  background: var(--m-accion-tinte);
+  border-color: var(--m-accion);
 }
 
 /* ---------- Vacío / cargando ---------- */
@@ -310,8 +310,8 @@ async function onMarkAll() {
   border-radius: 16px;
   display: grid;
   place-items: center;
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--m-variante);
+  color: var(--m-suave);
   margin-bottom: 4px;
 }
 .nb-empty-title {
@@ -320,7 +320,7 @@ async function onMarkAll() {
 }
 .nb-empty-text {
   font-size: 13px;
-  color: #64748b;
+  color: var(--m-suave);
   line-height: 1.4;
   max-width: 280px;
 }
@@ -345,13 +345,13 @@ async function onMarkAll() {
   transition: background 0.14s ease;
 }
 .nb-item + .nb-item {
-  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  border-top: 1px solid var(--m-linea2);
 }
 .nb-item:hover {
-  background: #f8fafc;
+  background: var(--m-variante);
 }
 .nb-item:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
+  outline: 2px solid var(--m-accion);
   outline-offset: -2px;
 }
 .nb-item.is-unread::before {
@@ -362,7 +362,7 @@ async function onMarkAll() {
   bottom: 12px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: rgb(var(--v-theme-primary));
+  background: var(--m-accion);
 }
 
 .nb-ico {
@@ -372,20 +372,20 @@ async function onMarkAll() {
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: rgba(15, 111, 174, 0.1);
-  color: rgb(var(--v-theme-primary));
+  background: var(--m-accion-tinte);
+  color: var(--m-accion);
 }
 .nb-ico img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: #fff;
+  background: var(--m-pieza);
 }
 .nb-ico[data-type="payment"],
-.nb-ico[data-type="ok"]     { background: #e7f6ee; color: #12805c; }
-.nb-ico[data-type="cancel"] { background: #fdecec; color: #c62828; }
-.nb-ico[data-type="info"]   { background: #fff4e0; color: #b45309; }
-.nb-ico[data-type="qa"]     { background: #ede9fe; color: #6d28d9; }
+.nb-ico[data-type="ok"]     { background: var(--m-verde-tinte); color: var(--m-verde); }
+.nb-ico[data-type="cancel"] { background: var(--m-rojo-tinte); color: var(--m-rojo); }
+.nb-ico[data-type="info"]   { background: var(--m-ocre-tinte); color: var(--m-ocre); }
+.nb-ico[data-type="qa"]     { background: var(--m-accion-tinte); color: var(--m-accion-osc); }
 
 .nb-body {
   min-width: 0;
@@ -394,7 +394,7 @@ async function onMarkAll() {
   font-size: 14px;
   font-weight: 500;
   line-height: 1.3;
-  color: #334155;
+  color: var(--m-suave);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -402,11 +402,11 @@ async function onMarkAll() {
 }
 .nb-item.is-unread .nb-name {
   font-weight: 650;
-  color: #0f172a;
+  color: var(--m-tinta);
 }
 .nb-desc {
   font-size: 13px;
-  color: #64748b;
+  color: var(--m-suave);
   margin-top: 3px;
   line-height: 1.4;
   display: -webkit-box;
@@ -426,24 +426,24 @@ async function onMarkAll() {
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--m-variante);
+  color: var(--m-suave);
 }
 .nb-tag[data-type="payment"],
-.nb-tag[data-type="ok"]     { background: #e7f6ee; color: #12805c; }
-.nb-tag[data-type="cancel"] { background: #fdecec; color: #c62828; }
-.nb-tag[data-type="info"]   { background: #fff4e0; color: #b45309; }
-.nb-tag[data-type="qa"]     { background: #ede9fe; color: #6d28d9; }
+.nb-tag[data-type="ok"]     { background: var(--m-verde-tinte); color: var(--m-verde); }
+.nb-tag[data-type="cancel"] { background: var(--m-rojo-tinte); color: var(--m-rojo); }
+.nb-tag[data-type="info"]   { background: var(--m-ocre-tinte); color: var(--m-ocre); }
+.nb-tag[data-type="qa"]     { background: var(--m-accion-tinte); color: var(--m-accion-osc); }
 .nb-date {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--m-suave);
 }
 .nb-dot {
   width: 9px;
   height: 9px;
   margin-top: 6px;
   border-radius: 999px;
-  background: rgb(var(--v-theme-primary));
+  background: var(--m-accion);
 }
 
 /* ---------- Pie ---------- */
@@ -453,15 +453,15 @@ async function onMarkAll() {
   justify-content: center;
   gap: 2px;
   min-height: 48px;
-  border-top: 1px solid rgba(15, 23, 42, 0.07);
-  background: #f8fafc;
+  border-top: 1px solid var(--m-linea2);
+  background: var(--m-variante);
   font-size: 13.5px;
   font-weight: 600;
-  color: rgb(var(--v-theme-primary));
+  color: var(--m-accion);
   text-decoration: none;
   transition: background 0.14s ease;
 }
 .nb-foot:hover {
-  background: #eef4fa;
+  background: var(--m-accion-tinte);
 }
 </style>
