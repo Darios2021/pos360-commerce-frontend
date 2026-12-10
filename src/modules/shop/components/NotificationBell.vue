@@ -1,30 +1,47 @@
 <!-- Centro de notificaciones del cliente — campanita en el header del shop. -->
 <template>
   <div class="nb">
-    <v-menu v-model="open" :close-on-content-click="false" location="bottom end" max-width="360" min-width="320" offset="10">
+    <v-menu
+      v-model="open"
+      :close-on-content-click="false"
+      location="bottom end"
+      offset="8"
+      content-class="nb-menu"
+    >
       <template #activator="{ props: pp }">
-        <button v-bind="pp" type="button" class="nb-btn" :aria-label="`Notificaciones${unread ? ` (${unread} sin leer)` : ''}`">
-          <v-icon size="22">mdi-bell-outline</v-icon>
+        <button
+          v-bind="pp"
+          type="button"
+          class="nb-btn"
+          :class="{ 'is-open': open }"
+          :aria-label="`Notificaciones${unread ? ` (${unread} sin leer)` : ''}`"
+        >
+          <v-icon size="24">{{ unread > 0 ? "mdi-bell-badge-outline" : "mdi-bell-outline" }}</v-icon>
           <span v-if="unread > 0" class="nb-badge">{{ unreadDisplay }}</span>
         </button>
       </template>
 
-      <div class="nb-panel">
-        <div class="nb-head">
-          <div class="nb-title">Notificaciones</div>
+      <section class="nb-panel" aria-label="Notificaciones">
+        <header class="nb-head">
+          <div class="nb-head-txt">
+            <h2 class="nb-title">Notificaciones</h2>
+            <span class="nb-sub">{{ unread > 0 ? `${unread} sin leer` : "Estás al día" }}</span>
+          </div>
           <button v-if="store.hasUnread" type="button" class="nb-mark-all" @click="onMarkAll">
-            Marcar todas como leídas
+            <v-icon size="16">mdi-check-all</v-icon>
+            Marcar leídas
           </button>
-        </div>
+        </header>
 
         <div v-if="store.loading && !store.items.length" class="nb-empty">
-          <v-progress-circular indeterminate size="22" />
+          <v-progress-circular indeterminate size="22" width="2" color="primary" />
           <div class="nb-empty-text">Cargando…</div>
         </div>
 
         <div v-else-if="!store.items.length" class="nb-empty">
-          <v-icon size="32" color="rgba(0,0,0,0.25)">mdi-bell-outline</v-icon>
-          <div class="nb-empty-text">No hay notificaciones por ahora</div>
+          <div class="nb-empty-ico"><v-icon size="26">mdi-bell-sleep-outline</v-icon></div>
+          <div class="nb-empty-title">No tenés notificaciones</div>
+          <div class="nb-empty-text">Te avisamos acá cuando cambie el estado de un pedido o respondan una consulta.</div>
         </div>
 
         <ul v-else class="nb-list">
@@ -33,28 +50,37 @@
             :key="n.id"
             class="nb-item"
             :class="{ 'is-unread': !n.read_at }"
+            role="button"
+            tabindex="0"
             @click="onClick(n)"
+            @keydown.enter.prevent="onClick(n)"
           >
             <div class="nb-ico" :data-type="iconKind(n)">
-              <v-icon size="18">{{ iconFor(n) }}</v-icon>
+              <img v-if="n.image_url" :src="n.image_url" alt="" loading="lazy" />
+              <v-icon v-else size="20">{{ iconFor(n) }}</v-icon>
             </div>
             <div class="nb-body">
-              <div class="nb-row">
-                <span class="nb-name">{{ n.title }}</span>
+              <div class="nb-name">{{ n.title }}</div>
+              <div v-if="n.body" class="nb-desc">{{ n.body }}</div>
+              <div class="nb-meta">
+                <span class="nb-tag" :data-type="iconKind(n)">{{ kindLabel(n) }}</span>
                 <span class="nb-date">{{ shortDate(n.created_at) }}</span>
               </div>
-              <div v-if="n.body" class="nb-desc">{{ n.body }}</div>
             </div>
-            <span v-if="!n.read_at" class="nb-dot" aria-hidden="true" />
+            <span v-if="!n.read_at" class="nb-dot" aria-label="Sin leer" />
           </li>
         </ul>
 
-        <div v-if="store.items.length" class="nb-foot">
-          <RouterLink to="/shop/account/notifications" class="nb-see-all" @click="open = false">
-            Ver todas
-          </RouterLink>
-        </div>
-      </div>
+        <RouterLink
+          v-if="store.items.length"
+          to="/shop/account/notifications"
+          class="nb-foot"
+          @click="open = false"
+        >
+          Ver todas las notificaciones
+          <v-icon size="18">mdi-chevron-right</v-icon>
+        </RouterLink>
+      </section>
     </v-menu>
   </div>
 </template>
@@ -98,20 +124,31 @@ onBeforeUnmount(() => {
   store.stopPolling();
 });
 
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
 function shortDate(iso) {
   if (!iso) return "";
   const d = new Date(iso);
   if (isNaN(d.getTime())) return "";
   const now = new Date();
-  const diffMs = now - d;
-  const diffMin = Math.floor(diffMs / 60000);
-  if (diffMin < 1) return "ahora";
-  if (diffMin < 60) return `${diffMin} min`;
+  const diffMin = Math.floor((now - d) / 60000);
+  if (diffMin < 1) return "Recién";
+  if (diffMin < 60) return `Hace ${diffMin} min`;
   const diffH = Math.floor(diffMin / 60);
-  if (diffH < 24) return `${diffH} h`;
+  if (diffH < 24) return `Hace ${diffH} h`;
   const diffD = Math.floor(diffH / 24);
-  if (diffD < 7) return `${diffD} d`;
-  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+  if (diffD === 1) return "Ayer";
+  if (diffD < 7) return `Hace ${diffD} días`;
+  const base = `${d.getDate()} ${MESES[d.getMonth()]}`;
+  return d.getFullYear() === now.getFullYear() ? base : `${base} ${d.getFullYear()}`;
+}
+
+function kindLabel(n) {
+  const t = String(n?.type || "").toLowerCase();
+  if (t.startsWith("payment")) return "Pago";
+  if (t.startsWith("order")) return "Pedido";
+  if (t.startsWith("qa")) return "Consulta";
+  return "Aviso";
 }
 
 function iconKind(n) {
@@ -122,6 +159,7 @@ function iconKind(n) {
   if (t.startsWith("order_ready")) return "ok";
   if (t.startsWith("order_processing")) return "info";
   if (t.startsWith("order")) return "info";
+  if (t.startsWith("qa")) return "qa";
   return "default";
 }
 function iconFor(n) {
@@ -131,6 +169,7 @@ function iconFor(n) {
     case "cancel": return "mdi-close-circle-outline";
     case "ok": return "mdi-check-circle-outline";
     case "info": return "mdi-package-variant-closed";
+    case "qa": return "mdi-message-reply-text-outline";
     default: return "mdi-bell-ring-outline";
   }
 }
@@ -152,179 +191,277 @@ async function onMarkAll() {
 .nb {
   position: relative;
 }
+
+/* ---------- Campanita (mismo tamaño de toque que el carrito) ---------- */
 .nb-btn {
   appearance: none;
   background: transparent;
   border: 0;
+  outline: none;
   cursor: pointer;
-  width: 36px;
-  height: 36px;
+  width: var(--a11y-toque, 44px);
+  height: var(--a11y-toque, 44px);
   border-radius: 999px;
   display: grid;
   place-items: center;
   position: relative;
-  color: inherit;
+  color: #fff;
   transition: background 0.16s ease;
 }
-.nb-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
+.nb-btn:hover,
+.nb-btn.is-open {
+  background: rgba(255, 255, 255, 0.14);
+}
+.nb-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 .nb-badge {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
+  top: 5px;
+  right: 4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   border-radius: 999px;
-  background: #ef4444;
+  background: #e53935;
   color: #fff;
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
   display: grid;
   place-items: center;
   line-height: 1;
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 0 0 2px rgb(var(--v-theme-primary));
+  pointer-events: none;
 }
 
+/* ---------- Panel ---------- */
 .nb-panel {
-  width: 360px;
-  max-width: calc(100vw - 24px);
+  width: 384px;
+  max-width: calc(100vw - 16px);
   background: #fff;
-  border-radius: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
   overflow: hidden;
   font-family: "Inter", system-ui, sans-serif;
+  color: #0f172a;
 }
+
 .nb-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 14px 8px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  gap: 12px;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+}
+.nb-head-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 .nb-title {
-  font-weight: 540;
-  font-size: 14px;
-  color: rgba(17, 24, 39, 0.92);
-  letter-spacing: -0.005em;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.nb-sub {
+  font-size: 12.5px;
+  color: #64748b;
 }
 .nb-mark-all {
   appearance: none;
-  background: transparent;
-  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgba(15, 111, 174, 0.25);
+  border-radius: 999px;
+  background: #fff;
   cursor: pointer;
-  font-size: 12px;
-  font-weight: 460;
+  font-size: 12.5px;
+  font-weight: 550;
   color: rgb(var(--v-theme-primary));
+  transition: background 0.14s ease, border-color 0.14s ease;
 }
 .nb-mark-all:hover {
-  text-decoration: underline;
+  background: rgba(15, 111, 174, 0.06);
+  border-color: rgba(15, 111, 174, 0.45);
 }
 
+/* ---------- Vacío / cargando ---------- */
 .nb-empty {
-  padding: 32px 14px;
+  padding: 36px 24px 40px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
 }
+.nb-empty-ico {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: #f1f5f9;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+.nb-empty-title {
+  font-size: 14.5px;
+  font-weight: 600;
+}
 .nb-empty-text {
   font-size: 13px;
-  color: rgba(0, 0, 0, 0.5);
+  color: #64748b;
+  line-height: 1.4;
+  max-width: 280px;
 }
 
+/* ---------- Lista ---------- */
 .nb-list {
   list-style: none;
   margin: 0;
-  padding: 4px 0;
-  max-height: 50vh;
+  padding: 0;
+  max-height: min(440px, 60vh);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .nb-item {
   display: grid;
-  grid-template-columns: 32px 1fr auto;
-  gap: 10px;
-  padding: 10px 14px;
+  grid-template-columns: 40px minmax(0, 1fr) 10px;
+  gap: 12px;
+  padding: 14px 16px;
   cursor: pointer;
-  transition: background 0.14s ease;
-  align-items: flex-start;
   position: relative;
+  align-items: start;
+  transition: background 0.14s ease;
+}
+.nb-item + .nb-item {
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
 }
 .nb-item:hover {
-  background: rgba(0, 0, 0, 0.03);
+  background: #f8fafc;
 }
-.nb-item.is-unread {
-  background: rgba(21, 101, 192, 0.04);
+.nb-item:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: -2px;
+}
+.nb-item.is-unread::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: rgb(var(--v-theme-primary));
 }
 
 .nb-ico {
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
-  background: rgba(21, 101, 192, 0.10);
+  overflow: hidden;
+  background: rgba(15, 111, 174, 0.1);
   color: rgb(var(--v-theme-primary));
-  flex: 0 0 auto;
 }
-.nb-ico[data-type="payment"] { background: rgba(0, 153, 102, 0.12); color: #009966; }
-.nb-ico[data-type="cancel"]  { background: rgba(239, 68, 68, 0.12);  color: #ef4444; }
-.nb-ico[data-type="ok"]      { background: rgba(0, 153, 102, 0.12); color: #009966; }
-.nb-ico[data-type="info"]    { background: rgba(245, 158, 11, 0.12); color: #b45309; }
+.nb-ico img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+.nb-ico[data-type="payment"],
+.nb-ico[data-type="ok"]     { background: #e7f6ee; color: #12805c; }
+.nb-ico[data-type="cancel"] { background: #fdecec; color: #c62828; }
+.nb-ico[data-type="info"]   { background: #fff4e0; color: #b45309; }
+.nb-ico[data-type="qa"]     { background: #ede9fe; color: #6d28d9; }
 
 .nb-body {
   min-width: 0;
 }
-.nb-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
 .nb-name {
-  font-weight: 540;
-  font-size: 13.5px;
-  color: rgba(17, 24, 39, 0.92);
-  line-height: 1.25;
-}
-.nb-date {
-  font-size: 11px;
-  color: rgba(0, 0, 0, 0.45);
-  white-space: nowrap;
-  flex: 0 0 auto;
-}
-.nb-desc {
-  font-size: 12.5px;
-  color: rgba(0, 0, 0, 0.55);
-  margin-top: 2px;
-  line-height: 1.35;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #334155;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+.nb-item.is-unread .nb-name {
+  font-weight: 650;
+  color: #0f172a;
+}
+.nb-desc {
+  font-size: 13px;
+  color: #64748b;
+  margin-top: 3px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.nb-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.nb-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+}
+.nb-tag[data-type="payment"],
+.nb-tag[data-type="ok"]     { background: #e7f6ee; color: #12805c; }
+.nb-tag[data-type="cancel"] { background: #fdecec; color: #c62828; }
+.nb-tag[data-type="info"]   { background: #fff4e0; color: #b45309; }
+.nb-tag[data-type="qa"]     { background: #ede9fe; color: #6d28d9; }
+.nb-date {
+  font-size: 12px;
+  color: #94a3b8;
+}
 .nb-dot {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
+  margin-top: 6px;
   border-radius: 999px;
   background: rgb(var(--v-theme-primary));
-  align-self: center;
-  flex: 0 0 auto;
 }
 
+/* ---------- Pie ---------- */
 .nb-foot {
-  padding: 8px 14px 12px;
-  text-align: center;
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
-}
-.nb-see-all {
-  font-size: 12.5px;
-  font-weight: 460;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+  background: #f8fafc;
+  font-size: 13.5px;
+  font-weight: 600;
   color: rgb(var(--v-theme-primary));
   text-decoration: none;
+  transition: background 0.14s ease;
 }
-.nb-see-all:hover {
-  text-decoration: underline;
+.nb-foot:hover {
+  background: #eef4fa;
 }
 </style>
