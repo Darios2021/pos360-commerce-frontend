@@ -409,7 +409,7 @@ onMounted(async () => {
 .abono-per { font-size: 16px; color: rgba(255,255,255,.88); }
 .abono-lista { font-size: 14px; color: rgba(255,255,255,.7); text-decoration: line-through; }
 .abono-acciones { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 8px; }
-.abono-link { color: #fff; font-size: 15px; }
+.abono .abono-link { color: #fff !important; font-size: 15px; }
 .abono-pasos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .abono-pasos li {
   display: flex; align-items: center; gap: 14px;
