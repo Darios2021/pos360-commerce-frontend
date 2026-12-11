@@ -24,9 +24,17 @@
       </nav>
 
       <header class="cabeza">
-        <h1>Armá tu sistema de seguridad</h1>
-        <p>Elegí cada equipo y la cantidad, sumá la instalación y mirá el total antes de comprar.</p>
-        <p v-if="nombreSucursal" class="sucursal">Precios y stock de {{ nombreSucursal }}.</p>
+        <div class="cabeza-tx">
+          <h1>Armá tu sistema de seguridad</h1>
+          <p>Elegí las cámaras, el grabador y la instalación. El total se arma a medida que elegís.</p>
+          <ol class="cabeza-pasos">
+            <li><span>1</span>Cámaras</li>
+            <li><span>2</span>Grabador y disco</li>
+            <li><span>3</span>Conexión e instalación</li>
+          </ol>
+          <p v-if="nombreSucursal" class="sucursal">Precios y stock de {{ nombreSucursal }}.</p>
+        </div>
+        <img class="cabeza-img" :src="IMG_PORTADA" alt="" width="1080" height="575" />
       </header>
 
       <!-- ── ABONO EL OJO, TODO INCLUIDO ── -->
@@ -74,7 +82,7 @@
             >
               <v-icon size="22" aria-hidden="true">{{ t.icono }}</v-icon>
               {{ t.label }}
-              <span v-if="cantTipo(t.id)" class="seg-cant">{{ cantTipo(t.id) }}</span>
+              <v-icon v-if="cantTipo(t.id)" class="seg-ok" size="18" :aria-label="cantTipo(t.id) === 1 ? `1 elegido` : `${cantTipo(t.id)} elegidos`">mdi-check-circle</v-icon>
             </button>
           </div>
           <p v-if="tipoActual?.nota" class="nota">
@@ -125,10 +133,11 @@
                   <template v-if="abierto !== g.id && cantGrupo(g.id) > 0">
                     <img v-if="fotoGrupo(g.id)" class="sec-foto" :src="fotoGrupo(g.id)" alt="" />
                     <span class="sec-elegido">{{ resumenGrupo(g.id) }}</span>
+                    <b class="sec-sub">$ {{ fmt(subtotalGrupo(g.id)) }}</b>
                     <span class="sec-accion">Cambiar</span>
                   </template>
                   <template v-else>
-                    <span class="sec-ayuda">{{ abierto === g.id ? g.ayuda : g.opcional ? "opcional" : "" }}</span>
+                    <span class="sec-ayuda">{{ abierto === g.id ? ayudaDe(g) : g.opcional ? "opcional" : "" }}</span>
                     <v-icon class="sec-chev" size="22" aria-hidden="true">{{ abierto === g.id ? "mdi-chevron-up" : "mdi-chevron-down" }}</v-icon>
                   </template>
                 </button>
@@ -161,7 +170,7 @@
                   </div>
                 </div>
 
-                <label v-if="g.items.length > MOSTRAR" class="buscar">
+                <label v-if="g.items.length > limite(g)" class="buscar">
                   <span class="sr">Buscar en {{ g.label.toLowerCase() }}</span>
                   <v-icon size="20" aria-hidden="true">mdi-magnify</v-icon>
                   <input v-model="busqueda[g.id]" type="search" :placeholder="`Buscar en ${g.label.toLowerCase()}`" />
@@ -208,11 +217,17 @@
                       </span>
                     </button>
 
-                    <div class="op-pie">
-                      <router-link class="op-ficha" :to="{ name: 'shopProduct', params: { id: p.product_id } }">
-                        <v-icon size="16" aria-hidden="true">mdi-file-document-outline</v-icon>Ver ficha
-                      </router-link>
-                      <div v-if="g.varios && qty(g.id, p.product_id) > 0" class="paso-cant">
+                    <router-link
+                      class="op-ficha"
+                      :to="{ name: 'shopProduct', params: { id: p.product_id } }"
+                      :aria-label="`Ficha de ${titulizar(p.name)}`"
+                      title="Ver ficha"
+                    >
+                      <v-icon size="20" aria-hidden="true">mdi-information-outline</v-icon>
+                    </router-link>
+
+                    <div v-if="g.varios && qty(g.id, p.product_id) > 0" class="op-pie">
+                      <div class="paso-cant">
                         <template v-if="porMetro(p.name)">
                           <label class="metros">
                             <input
@@ -249,13 +264,13 @@
 
                 <p v-if="!itemsFiltrados(g).length" class="vacio">No hay productos con esos filtros.</p>
                 <button
-                  v-if="itemsFiltrados(g).length > MOSTRAR && !abiertos[g.id]"
+                  v-if="itemsFiltrados(g).length > limite(g) && !abiertos[g.id]"
                   type="button"
                   class="ver-mas"
                   @click="abiertos[g.id] = true"
                 >
                   <v-icon size="20" aria-hidden="true">mdi-chevron-down</v-icon>
-                  Ver {{ itemsFiltrados(g).length - MOSTRAR }} más
+                  Ver {{ itemsFiltrados(g).length - limite(g) }} más
                 </button>
 
                 <button type="button" class="seguir" @click="seguir(g.id)">
@@ -345,6 +360,11 @@ import ShopFooter from "@/modules/shop/components/ShopFooter.vue";
 const CATEGORIA_SEGURIDAD = 11;
 const WHATSAPP = "https://wa.me/5492644392150";
 const MOSTRAR = 8;
+// Los accesorios son muchos y baratos: se muestran menos de entrada para que no
+// tapen al resto del armado.
+const MOSTRAR_ACCESORIOS = 5;
+// Foto de portada: la misma de las camaras que usa el banner de seguridad de la tienda.
+const IMG_PORTADA = "https://storage-files.cingulado.org/pos360/media/1773003110927-1897e885ea435e0d.webp";
 const LS_ARMADO = "pos360_armado_seguridad_v1";
 
 // Grupos de piezas por tipo de sistema. `incluye` y `excluye` se prueban contra
@@ -618,7 +638,7 @@ function itemsFiltrados(g) {
   const q = normal(busqueda[g.id]).trim();
   const palabras = q ? q.split(/\s+/) : [];
   const f = filtros[g.id] || {};
-  return g.items.filter((p) => {
+  const lista = g.items.filter((p) => {
     const n = normal(p.name);
     if (palabras.length && !palabras.every((w) => n.includes(w))) return false;
     if (f.tec && tecnologia(p.name) !== f.tec) return false;
@@ -626,13 +646,51 @@ function itemsFiltrados(g) {
     if (f.mp && String(megapixeles(p.name)) !== f.mp) return false;
     return true;
   });
+  // sort es estable: dentro de cada tramo queda el orden por precio.
+  return g.id === "accesorio" ? lista.sort((a, b) => relevancia(g, a) - relevancia(g, b)) : lista;
+}
+
+function limite(g) {
+  return g.id === "accesorio" ? MOSTRAR_ACCESORIOS : MOSTRAR;
+}
+
+// Tecnologias de las camaras elegidas (analogica, ip, wifi).
+const tecsElegidas = computed(() =>
+  new Set(elegidosDe("camaras", "camara").map(({ p }) => tecnologia(p.name)).filter(Boolean))
+);
+
+const ACCESORIO_ANALOGICA = /BALUN|BALUM|FUENTE|SPLITTER|PULPO/;
+const ACCESORIO_IP = /CABLE UTP|FICHAS RJ|SWITCH|POE/;
+
+function ayudaDe(g) {
+  if (g.id !== "accesorio") return g.ayuda;
+  const t = tecsElegidas.value;
+  const analog = t.has("analogica");
+  const ip = t.has("ip");
+  if (analog && !ip) return "Una fuente o un pulpo para alimentar las cámaras, un balun por cámara y cable UTP.";
+  if (ip && !analog) return "Cable UTP y fichas RJ45 por cámara. Un switch PoE si el grabador no alimenta a todas.";
+  return g.ayuda;
+}
+
+// En accesorios va primero lo que corresponde a la tecnologia elegida.
+function relevancia(g, p) {
+  if (g.id !== "accesorio") return 0;
+  const t = tecsElegidas.value;
+  const n = normal(p.name);
+  if (t.has("analogica") && !t.has("ip") && ACCESORIO_ANALOGICA.test(n)) return -1;
+  if (t.has("ip") && !t.has("analogica") && ACCESORIO_IP.test(n)) return -1;
+  return 0;
+}
+
+function subtotalGrupo(gid) {
+  return elegidosDe(tipo.value, gid).reduce((a, l) => a + precioVigente(l.p) * l.q, 0);
 }
 
 // Los elegidos se muestran siempre, aunque esten mas abajo de los primeros 8 o
 // fuera del filtro: si no, el cliente no los puede sacar.
 function itemsVisibles(g) {
   const lista = itemsFiltrados(g);
-  const corto = abiertos[g.id] || lista.length <= MOSTRAR ? lista : lista.slice(0, MOSTRAR);
+  const corto = abiertos[g.id] || lista.length <= limite(g) ? lista : lista.slice(0, limite(g));
   const ids = new Set(corto.map((p) => p.product_id));
   const extra = g.items.filter((p) => qty(g.id, p.product_id) > 0 && !ids.has(p.product_id));
   return [...extra, ...corto];
@@ -650,6 +708,16 @@ function etiquetas(g, p) {
 }
 
 /* ── Por que una pieza no se puede elegir ── */
+// Instalacion de camaras que no corresponde a la tecnologia de las camaras elegidas.
+function instalacionNoVa(p) {
+  const tecs = tecsElegidas.value;
+  const ti = tecnologia(p.name);
+  if (!tecs.size || !ti) return "";
+  if (ti === "analogica" && !tecs.has("analogica")) return "Es para cámaras analógicas.";
+  if (ti !== "analogica" && !tecs.has("ip") && !tecs.has("wifi")) return "Es para cámaras IP o WiFi.";
+  return "";
+}
+
 function motivo(g, p) {
   if (!esServicio(p) && llevaStock(p) && stockLocal(p) <= 0) {
     const otra = otraSucursal(p);
@@ -665,12 +733,8 @@ function motivo(g, p) {
     }
   }
   if (g.id === "instalacion") {
-    const tecs = new Set(elegidosDe("camaras", "camara").map(({ p: c }) => tecnologia(c.name)).filter(Boolean));
-    const ti = tecnologia(p.name);
-    if (tecs.size && ti) {
-      if (ti === "analogica" && !tecs.has("analogica")) return "Es para cámaras analógicas.";
-      if (ti !== "analogica" && !tecs.has("ip") && !tecs.has("wifi")) return "Es para cámaras IP o WiFi.";
-    }
+    const m = instalacionNoVa(p);
+    if (m) return m;
   }
   if (g.id === "grabador") {
     const malas = elegidosDe("camaras", "camara").filter(({ p: c }) => acepta(p, c) === false);
@@ -807,6 +871,15 @@ function restaurar() {
   } catch {}
 }
 
+// Si cambian las camaras, la instalacion elegida para otra tecnologia se quita:
+// antes quedaba puesta (p. ej. instalacion analogica con camaras IP).
+watch(tecsElegidas, () => {
+  const sel = elegidos.camaras.instalacion;
+  for (const { p } of elegidosDe("camaras", "instalacion")) {
+    if (instalacionNoVa(p)) delete sel[p.product_id];
+  }
+});
+
 watch([tipo, abierto, () => JSON.stringify(elegidos)], () => {
   if (!cargando.value) guardar();
 });
@@ -906,8 +979,25 @@ onMounted(async () => {
 .miga { display: flex; gap: 6px; font-size: 13px; color: var(--m-suave); }
 .miga a { color: var(--m-accion-txt); text-decoration: none; }
 
-.cabeza h1 { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 600; }
-.cabeza p { margin: 6px 0 0; font-size: 15px; color: var(--m-suave); }
+/* Portada */
+.cabeza {
+  background: var(--m-pieza); color: var(--m-tinta); border-radius: 12px; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 24px;
+  padding: 28px 28px 28px 32px;
+}
+.cabeza-tx { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cabeza h1 { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; }
+.cabeza p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--m-suave); }
+.cabeza-pasos { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.cabeza-pasos li {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 6px;
+  border-radius: 18px; background: var(--m-accion-tinte); color: var(--m-accion-txt); font-size: 14px; font-weight: 600;
+}
+.cabeza-pasos span {
+  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--m-accion); color: #fff; font-size: 13px; font-weight: 700;
+}
+.cabeza-img { width: 100%; max-height: 240px; height: auto; object-fit: contain; object-position: right center; }
 
 .pieza {
   background: var(--m-pieza);
@@ -1066,7 +1156,10 @@ onMounted(async () => {
 @media (max-width: 600px) {
   .items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .item-img { height: 100px; }
+  .cabeza { grid-template-columns: 1fr; padding: 20px; gap: 0; }
   .cabeza h1 { font-size: 24px; }
+  .cabeza p { font-size: 15px; }
+  .cabeza-img { display: none; }
 }
 .sucursal { margin: 4px 0 0 !important; font-size: 13px !important; }
 
@@ -1271,10 +1364,8 @@ onMounted(async () => {
 }
 .seg:hover { border-color: var(--m-accion); }
 .seg.is-on { background: var(--m-accion); border-color: var(--m-accion); color: #fff; }
-.seg-cant {
-  min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; display: grid; place-items: center;
-  font-size: 12px; background: var(--m-accion-tinte); color: var(--m-accion-txt);
-}
+.seg-ok { color: var(--m-verde) !important; }
+.seg.is-on .seg-ok { color: #fff !important; }
 
 .sec { background: var(--m-pieza); border-radius: 12px; scroll-margin-top: 12px; transition: box-shadow .2s; }
 .sec.is-abierta { box-shadow: 0 0 0 2px var(--m-accion); }
@@ -1293,9 +1384,10 @@ onMounted(async () => {
 .sec-label { font-size: 17px; font-weight: 700; flex: none; }
 .sec:not(.is-abierta).is-ok .sec-label { font-size: 14px; font-weight: 500; color: var(--m-suave); width: 120px; }
 .sec-ayuda { flex: 1; min-width: 0; font-size: 14px; color: var(--m-suave); }
-.sec-chev { color: var(--m-suave); flex: none; }
+.sec-chev { color: var(--m-suave); flex: none; margin-left: auto; }
 .sec-foto { width: 40px; height: 40px; object-fit: contain; flex: none; }
 .sec-elegido { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sec-sub { flex: none; font-size: 15px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sec-accion { font-size: 14px; font-weight: 600; color: var(--m-accion-txt); flex: none; }
 .sec-cuerpo { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
 
@@ -1305,6 +1397,7 @@ onMounted(async () => {
 
 .ops { display: flex; flex-direction: column; gap: 8px; }
 .op {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
   border: 1px solid var(--m-linea); border-radius: 10px; background: var(--m-pieza);
   transition: border-color .15s, background-color .15s, opacity .2s;
 }
@@ -1337,9 +1430,13 @@ onMounted(async () => {
 .op-precio b { font-size: 16px; font-weight: 700; white-space: nowrap; }
 .op-precio small { font-size: 12px; font-weight: 600; color: #1f7a5c; }
 .op-dif { font-size: 15px; color: var(--m-suave); white-space: nowrap; }
-.op-pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px 6px 46px; }
-.op-ficha { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; font-size: 13px; font-weight: 600; color: var(--m-accion-txt) !important; text-decoration: none; }
-.op-ficha:hover { text-decoration: underline; }
+.op-pie { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 12px 10px 46px; }
+.op-ficha {
+  width: 44px; height: 44px; margin-right: 6px; border-radius: 8px; display: grid; place-items: center;
+  color: var(--m-suave) !important; text-decoration: none; transition: color .15s, background-color .15s;
+}
+.op-ficha:hover { color: var(--m-accion-txt) !important; background: var(--m-accion-tinte); }
+.op-ficha:focus-visible { outline: 3px solid var(--m-accion); outline-offset: -3px; }
 .op .paso-cant { border: 0; padding: 0; gap: 8px; }
 .op .cant-btn { width: 44px !important; height: 44px !important; }
 .op .cant-n { font-size: 18px !important; min-width: 28px; }
@@ -1377,8 +1474,11 @@ onMounted(async () => {
   .sec-cabeza { padding: 12px; gap: 10px; }
   .sec:not(.is-abierta).is-ok .sec-label { display: none; }
   .sec-ayuda { display: none; }
+  .sec-foto { display: none; }
   .sec-cuerpo { padding: 0 10px 12px; }
   .op-cuerpo { padding: 10px; gap: 10px; }
+  .op-ficha { width: 40px; margin-right: 2px; }
+  .sec-sub { font-size: 14px; }
   .op-img { width: 44px; height: 44px; }
   .op-nombre { font-size: 14px; line-height: 18px; }
   .op-pie { padding-left: 42px; }
