@@ -960,7 +960,7 @@ onMounted(async () => {
 .nota, .vacio { margin: 0; font-size: 14px; color: var(--m-suave); }
 .nota a, .vacio a { color: var(--m-accion-txt); }
 
-.resumen { flex: 1 1 320px; gap: 12px; position: sticky; top: 140px; }
+.resumen { flex: 1 1 320px; gap: 12px; position: sticky; top: 8px; }
 .linea { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
 .linea b { font-weight: 600; white-space: nowrap; }
 .total {
@@ -1077,8 +1077,8 @@ onMounted(async () => {
 
 /* Pasos: avance a la vista y salto a cada grupo */
 .recorrido {
-  position: sticky; top: 72px; z-index: 5; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
-  padding: 10px; background: var(--m-pieza); border-radius: 12px; box-shadow: var(--m-sombra);
+  position: sticky; top: 8px; z-index: 5; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  padding: 10px; background: var(--m-pieza); border-radius: 12px; box-shadow: 0 0 0 8px #ebebeb, 0 6px 16px rgba(16, 24, 40, .12);
 }
 .recorrido::-webkit-scrollbar { display: none; }
 .recorrido-paso {
@@ -1094,7 +1094,7 @@ onMounted(async () => {
 .recorrido-paso.is-ok { background: var(--m-verde-tinte); border-color: transparent; }
 .recorrido-paso.is-ok .recorrido-n { background: var(--m-verde); color: #fff; animation: late .35s ease; }
 
-.grupo { scroll-margin-top: 150px; transition: box-shadow .25s; }
+.grupo { scroll-margin-top: 96px; transition: box-shadow .25s; }
 .grupo.is-ok { box-shadow: var(--m-sombra), inset 4px 0 0 var(--m-verde); }
 .grupo-cabeza { align-items: center; }
 .grupo-ico { width: 48px; height: 48px; border-radius: 12px; transition: background-color .25s, color .25s; }
@@ -1179,7 +1179,6 @@ onMounted(async () => {
 .sube-enter-from, .sube-leave-to { transform: translateY(24px); opacity: 0; }
 
 @media (max-width: 900px) {
-  .recorrido { top: 56px; }
   .barra-total { display: flex; flex-direction: column; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .barra-total small { font-size: 12px; font-weight: 500; color: var(--m-suave); }
   .barra-ver { height: 48px; gap: 6px; }
