@@ -476,7 +476,12 @@ const porTipo = computed(() => {
           if (g.conKits && /PRUEBA|REPARACION/.test(n)) return false;
           return g.incluye.test(n) && !(g.excluye && g.excluye.test(n));
         })
-        .sort((a, b) => precioVigente(a) - precioVigente(b));
+        // Primero lo que hay en esta sucursal, despues lo que solo hay en otra; cada tramo por precio.
+        .sort((a, b) => {
+          const fa = !esServicio(a) && llevaStock(a) && stockLocal(a) <= 0 ? 1 : 0;
+          const fb = !esServicio(b) && llevaStock(b) && stockLocal(b) <= 0 ? 1 : 0;
+          return fa - fb || precioVigente(a) - precioVigente(b);
+        });
       return { ...g, items };
     });
   }
@@ -657,6 +662,14 @@ function motivo(g, p) {
       return tecnologia(grab.p.name) === "analogica"
         ? "El DVR elegido no graba esta cámara."
         : "El NVR elegido no graba cámaras analógicas.";
+    }
+  }
+  if (g.id === "instalacion") {
+    const tecs = new Set(elegidosDe("camaras", "camara").map(({ p: c }) => tecnologia(c.name)).filter(Boolean));
+    const ti = tecnologia(p.name);
+    if (tecs.size && ti) {
+      if (ti === "analogica" && !tecs.has("analogica")) return "Es para cámaras analógicas.";
+      if (ti !== "analogica" && !tecs.has("ip") && !tecs.has("wifi")) return "Es para cámaras IP o WiFi.";
     }
   }
   if (g.id === "grabador") {
