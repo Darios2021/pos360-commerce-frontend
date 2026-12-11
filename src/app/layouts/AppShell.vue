@@ -2032,7 +2032,7 @@ function onLogout() {
 }
 .columna-cab { display: flex; align-items: flex-start; gap: 8px; padding: 0 4px 16px 12px; }
 .columna-textos { min-width: 0; flex: 1; }
-.columna-titulo { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; color: #0b2a45; }
+.columna-titulo { margin: 0; font-size: 22px; font-weight: 800 !important; line-height: 1.15; letter-spacing: -0.01em; color: #0b2a45; }
 .columna-detalle { margin: 4px 0 0; font-size: 14.5px; line-height: 1.35; color: #5a6678; }
 .columna-ocultar {
   width: 44px;
