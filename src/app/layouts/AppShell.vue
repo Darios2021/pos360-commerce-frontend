@@ -2129,6 +2129,8 @@ html body .v-application .pos-drawer .columna-detalle { font-weight: 500 !import
 .pos-appbar .nb-cuenta { height: 52px; gap: 12px; padding: 0 12px 0 7px; max-width: 300px; }
 .pos-appbar .nb-cuenta :deep(.nb-cuenta__avatar) { width: 40px !important; height: 40px !important; }
 .pos-appbar .nb-cuenta__iniciales { font-size: 15px; }
-.pos-appbar .nb-cuenta__nombre { font-size: 16px; max-width: 200px; }
+.pos-appbar .nb-cuenta__nombre { font-size: 16px; max-width: 180px; }
+/* Pantallas angostas: la fecha cede lugar para que la cuenta entre entera */
+@media (max-width: 1180px) { .pos-appbar .nb-fecha { display: none; } }
 .pos-appbar .nb-cuenta__rol { font-size: 13px; }
 </style>

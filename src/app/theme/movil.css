@@ -483,6 +483,8 @@ html.apk-aviso-on { --apk-banda: 52px; }
   padding-top: var(--m-sup);
   height: calc(56px + var(--m-sup)) !important;
 }
+/* La barra de escritorio mide 72 px (en escala con el menú de riel y columna, 2026-12-10) */
+.v-app-bar.pos-appbar { height: calc(72px + var(--m-sup)) !important; }
 .v-main.pos-main:not(.pos-main--completa) { padding-top: calc(var(--v-layout-top, 0px) + var(--m-sup)) !important; }
 .v-navigation-drawer.pos-drawer { margin-top: var(--m-sup); }
 .v-main.auth-main { padding-top: var(--m-sup) !important; }
