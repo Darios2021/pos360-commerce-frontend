@@ -2489,7 +2489,7 @@ async function saveAll() {
 .pfx {
   --x-fondo: #d6e6f3; --x-caja: #ffffff; --x-borde: #d3dde7; --x-campo: #c9d5e1; --x-linea: #eef2f6;
   --x-texto: #0f172a; --x-suave: #5a6678; --x-tenue: #94a3b8; --x-acento: #0f6fae;
-  min-height: calc(100vh - 56px); background: var(--x-fondo) !important; color: var(--x-texto);
+  min-height: calc(100vh - 72px); background: var(--x-fondo) !important; color: var(--x-texto);
   display: flex; flex-direction: column; box-sizing: border-box;
 }
 :is(.v-theme--dark, .v-theme--adminDark) .pfx {

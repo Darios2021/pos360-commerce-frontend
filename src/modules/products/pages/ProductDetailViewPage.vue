@@ -1550,7 +1550,7 @@ watch(branchId, fetchProduct);
   --pd-fondo: #d6e6f3; --pd-caja: #ffffff; --pd-borde: #d3dde7; --pd-linea: #eef2f6; --pd-texto: #0f172a;
   --pd-suave: #5a6678; --pd-tenue: #94a3b8; --pd-acento: #0f6fae; --pd-banda: #0f6fae; --pd-rubro: #3f8fc6;
   --pd-hover: #f3f8fc; --pd-pista: rgba(15, 23, 42, 0.06);
-  padding: 20px 28px 40px; min-height: calc(100vh - 56px); box-sizing: border-box; background: var(--pd-fondo); color: var(--pd-texto);
+  padding: 20px 28px 40px; min-height: calc(100vh - 72px); box-sizing: border-box; background: var(--pd-fondo); color: var(--pd-texto);
   display: flex; flex-direction: column; gap: 16px;
 }
 :is(.v-theme--dark, .v-theme--adminDark) .pd {

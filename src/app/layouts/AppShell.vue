@@ -52,7 +52,7 @@
         v-else-if="!mobile"
         flat
         elevation="0"
-        height="56"
+        height="72"
         class="pos-appbar"
       >
 
@@ -2107,4 +2107,28 @@ function onLogout() {
 }
 .v-theme--dark .pos-drawer .menu-columna :deep(.v-list-item:hover),
 .v-theme--adminDark .pos-drawer .menu-columna :deep(.v-list-item:hover) { background: rgba(255, 255, 255, 0.07) !important; }
+/* Una regla general (html body .v-application .v-navigation-drawer *) fuerza
+   peso 300 en todo el drawer: el titulo de la columna le gana por especificidad. */
+html body .v-application .pos-drawer .columna-titulo { font-weight: 800 !important; }
+html body .v-application .pos-drawer .columna-detalle { font-weight: 500 !important; }
+
+/* Barra superior en escala con el menu nuevo (pedido del usuario 2026-12-10,
+   "quedo medio chico"): 72 px como la de /gestion, marca, textos y botones
+   mas grandes. Solo escritorio; el telefono tiene su propia barra. */
+.pos-appbar .brand-mark { height: 44px; }
+.pos-appbar :deep(.v-toolbar__content) { gap: 14px; padding: 0 20px 0 18px; }
+.pos-appbar .nb-sep { height: 30px; }
+.pos-appbar .nb-sucursal { font-size: 17px; }
+.pos-appbar .nb-caja { height: 40px; padding: 0 14px; font-size: 15px; gap: 9px; }
+.pos-appbar .nb-caja i { width: 10px; height: 10px; }
+.pos-appbar .nb-fecha { font-size: 16px; }
+.pos-appbar .nb-btn { width: 48px; height: 48px; }
+.pos-appbar .nb-btn :deep(.v-icon) { font-size: 26px !important; width: 26px; height: 26px; }
+.pos-appbar .nb-campana :deep(.v-btn.v-btn--icon) { width: 48px !important; height: 48px !important; }
+.pos-appbar .nb-campana :deep(.v-icon) { font-size: 26px !important; }
+.pos-appbar .nb-cuenta { height: 52px; gap: 12px; padding: 0 12px 0 7px; max-width: 300px; }
+.pos-appbar .nb-cuenta :deep(.nb-cuenta__avatar) { width: 40px !important; height: 40px !important; }
+.pos-appbar .nb-cuenta__iniciales { font-size: 15px; }
+.pos-appbar .nb-cuenta__nombre { font-size: 16px; max-width: 200px; }
+.pos-appbar .nb-cuenta__rol { font-size: 13px; }
 </style>

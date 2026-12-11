@@ -1829,7 +1829,7 @@ onMounted(() => {
 .be {
   --be-fondo: #d6e6f3; --be-caja: #ffffff; --be-borde: #d3dde7; --be-linea: #e3eaf1; --be-texto: #0f172a; --be-suave: #5a6678;
   --be-banda: #0f6fae; --be-acento: #0f6fae; --be-hover: #f3f8fc; --be-campo: #ffffff;
-  min-height: calc(100vh - 56px); padding: 20px 28px 40px; box-sizing: border-box; background: var(--be-fondo); color: var(--be-texto);
+  min-height: calc(100vh - 72px); padding: 20px 28px 40px; box-sizing: border-box; background: var(--be-fondo); color: var(--be-texto);
   display: flex; flex-direction: column; gap: 14px;
 }
 :is(.v-theme--dark, .v-theme--adminDark) .be {

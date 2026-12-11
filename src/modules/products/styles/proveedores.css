@@ -3,7 +3,7 @@
 .sp {
   --sp-fondo: #d6e6f3; --sp-caja: #ffffff; --sp-borde: #d3dde7; --sp-linea: #e3eaf1; --sp-texto: #0f172a;
   --sp-suave: #5a6678; --sp-tenue: #94a3b8; --sp-acento: #0f6fae; --sp-banda: #0f6fae; --sp-banda-borde: #0d5f96; --sp-hover: #f3f8fc;
-  padding: 20px 28px 40px; min-height: calc(100vh - 56px); box-sizing: border-box; background: var(--sp-fondo); color: var(--sp-texto);
+  padding: 20px 28px 40px; min-height: calc(100vh - 72px); box-sizing: border-box; background: var(--sp-fondo); color: var(--sp-texto);
   display: flex; flex-direction: column; gap: 14px;
 }
 :is(.v-theme--dark, .v-theme--adminDark) .sp {

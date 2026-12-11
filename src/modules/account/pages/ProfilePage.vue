@@ -383,7 +383,7 @@ onMounted(loadMe);
 .pf {
   --pf-fondo: #d6e6f3; --pf-caja: #ffffff; --pf-borde: #d3dde7; --pf-linea: #eef2f6; --pf-campo: #c9d5e1;
   --pf-texto: #0f172a; --pf-suave: #5a6678; --pf-acento: #0f6fae; --pf-banda: #0f6fae; --pf-pie: #f8fbfd;
-  padding: 22px 28px 48px; min-height: calc(100vh - 56px); box-sizing: border-box; background: var(--pf-fondo); color: var(--pf-texto);
+  padding: 22px 28px 48px; min-height: calc(100vh - 72px); box-sizing: border-box; background: var(--pf-fondo); color: var(--pf-texto);
   display: flex; flex-direction: column; gap: 18px;
 }
 :is(.v-theme--dark, .v-theme--adminDark) .pf {
