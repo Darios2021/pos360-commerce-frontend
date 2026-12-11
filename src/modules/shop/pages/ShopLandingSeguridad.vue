@@ -10,7 +10,7 @@
     equipo, instalacion y monitoreo: va en un bloque propio, nunca sumado a piezas.
   - Las piezas de SEGURIDAD ELECTRONICA (11) se reparten en grupos por el NOMBRE
     del producto (ver GRUPOS). No hay ids fijos: un producto nuevo bien nombrado
-    entra solo. Los kits quedan afuera (salvo los porteros, que se venden asi).
+    entra solo. Los kits quedan afuera.
   - Un producto con control de stock y sin unidades en la sucursal no se ofrece.
     Los servicios (instalacion, mano de obra) se ofrecen siempre.
 -->
@@ -60,12 +60,12 @@
 
       <div class="armado">
         <div class="pasos">
-          <section class="pieza">
-            <h2>¿Qué querés instalar?</h2>
+          <section class="pieza" aria-labelledby="t-tipo">
+            <h2 id="t-tipo">¿Qué querés instalar?</h2>
             <div v-if="cargando" class="tipos">
-              <v-skeleton-loader v-for="n in 3" :key="n" type="button" />
+              <v-skeleton-loader v-for="n in 2" :key="n" type="list-item-avatar-two-line" />
             </div>
-            <div v-else class="tipos" role="radiogroup" aria-label="Tipo de sistema">
+            <div v-else class="tipos" role="radiogroup" aria-labelledby="t-tipo">
               <button
                 v-for="t in tiposVisibles"
                 :key="t.id"
@@ -76,15 +76,46 @@
                 :class="{ 'is-on': tipo === t.id }"
                 @click="tipo = t.id"
               >
-                {{ t.label }}<template v-if="cantTipo(t.id)"> ({{ cantTipo(t.id) }})</template>
+                <span class="tipo-ico" aria-hidden="true"><v-icon size="30">{{ t.icono }}</v-icon></span>
+                <span class="tipo-tx">
+                  <b>{{ t.label }}</b>
+                  <small>{{ t.desc }}</small>
+                </span>
+                <span v-if="cantTipo(t.id)" class="tipo-cant" :aria-label="`${cantTipo(t.id)} elegidos`">{{ cantTipo(t.id) }}</span>
+                <v-icon class="tipo-check" size="24" aria-hidden="true">{{ tipo === t.id ? "mdi-radiobox-marked" : "mdi-radiobox-blank" }}</v-icon>
               </button>
             </div>
-            <p v-if="tipoActual?.nota" class="nota">{{ tipoActual.nota }}</p>
+            <p v-if="tipoActual?.nota" class="nota">
+              <v-icon size="18" aria-hidden="true">mdi-information-outline</v-icon>
+              <span>{{ tipoActual.nota }}</span>
+            </p>
             <p v-if="tipo === 'alarma' && abono" class="nota">
-              Con el abono EL OJO no comprás el equipo: $ {{ fmt(abono.monto) }} por mes con instalación y monitoreo.
-              <a href="#abono-titulo" @click.prevent="irAlAbono">Ver el abono</a>
+              <v-icon size="18" aria-hidden="true">mdi-shield-check-outline</v-icon>
+              <span>
+                Con el abono EL OJO no comprás el equipo: $ {{ fmt(abono.monto) }} por mes con instalación y monitoreo.
+                <a href="#abono-titulo" class="m-lnk en-linea" @click.prevent="irAlAbono">Ver el abono</a>
+              </span>
             </p>
           </section>
+
+          <!-- Barra de pasos: muestra el avance y lleva a cada grupo -->
+          <nav v-if="!cargando && gruposVisibles.length" class="recorrido" aria-label="Pasos">
+            <a
+              v-for="(g, gi) in gruposVisibles"
+              :key="g.id"
+              :href="`#paso-${g.id}`"
+              class="recorrido-paso"
+              :class="{ 'is-ok': cantGrupo(g.id) > 0 }"
+              @click.prevent="irAPaso(g.id)"
+            >
+              <span class="recorrido-n" aria-hidden="true">
+                <v-icon v-if="cantGrupo(g.id) > 0" size="16">mdi-check</v-icon>
+                <template v-else>{{ gi + 1 }}</template>
+              </span>
+              <span>{{ g.label }}</span>
+              <span v-if="cantGrupo(g.id) > 0" class="sr">, listo</span>
+            </a>
+          </nav>
 
           <template v-if="cargando">
             <section v-for="n in 2" :key="n" class="pieza">
@@ -96,13 +127,28 @@
           </template>
 
           <template v-else>
-          <section v-for="(g, gi) in gruposVisibles" :key="g.id" class="pieza">
+          <section
+            v-for="(g, gi) in gruposVisibles"
+            :id="`paso-${g.id}`"
+            :key="`${tipo}-${g.id}`"
+            class="pieza grupo"
+            :class="{ 'is-ok': cantGrupo(g.id) > 0 }"
+            :aria-labelledby="`t-${g.id}`"
+          >
             <div class="grupo-cabeza">
-              <div>
-                <h2>{{ gi + 1 }}. {{ g.label }}</h2>
+              <span class="m-ico grupo-ico" aria-hidden="true">
+                <Transition name="giro" mode="out-in">
+                  <v-icon v-if="cantGrupo(g.id) > 0" key="ok" size="24">mdi-check-bold</v-icon>
+                  <v-icon v-else key="ico" size="24">{{ g.icono }}</v-icon>
+                </Transition>
+              </span>
+              <div class="grupo-tx">
+                <h2 :id="`t-${g.id}`">{{ gi + 1 }}. {{ g.label }}<span v-if="g.opcional" class="opcional"> · opcional</span></h2>
                 <p class="grupo-ayuda">{{ g.ayuda }}</p>
               </div>
-              <span v-if="cantGrupo(g.id)" class="grupo-elegidos">{{ cantGrupo(g.id) }} elegido{{ cantGrupo(g.id) === 1 ? "" : "s" }}</span>
+              <Transition name="aparece">
+                <span v-if="cantGrupo(g.id)" class="grupo-elegidos">{{ cantGrupo(g.id) }} elegido{{ cantGrupo(g.id) === 1 ? "" : "s" }}</span>
+              </Transition>
             </div>
 
             <div v-if="g.filtros" class="filtros">
@@ -117,6 +163,7 @@
                   :aria-pressed="filtro(g.id, f.id) === o.valor"
                   @click="ponerFiltro(g.id, f.id, o.valor)"
                 >
+                  <v-icon v-if="o.icono" size="18" aria-hidden="true">{{ o.icono }}</v-icon>
                   {{ o.label }}
                 </button>
               </div>
@@ -124,11 +171,11 @@
 
             <label v-if="g.items.length > MOSTRAR" class="buscar">
               <span class="sr">Buscar en {{ g.label.toLowerCase() }}</span>
-              <v-icon size="18" aria-hidden="true">mdi-magnify</v-icon>
+              <v-icon size="20" aria-hidden="true">mdi-magnify</v-icon>
               <input v-model="busqueda[g.id]" type="search" :placeholder="`Buscar en ${g.label.toLowerCase()}`" />
             </label>
 
-            <div class="items">
+            <TransitionGroup name="lista" tag="div" class="items">
               <div
                 v-for="p in itemsVisibles(g)"
                 :key="p.product_id"
@@ -139,23 +186,32 @@
                   type="button"
                   class="item-cuerpo"
                   :aria-pressed="qty(g.id, p.product_id) > 0"
-                  :disabled="!qty(g.id, p.product_id) && !!motivo(g, p)"
+                  :aria-disabled="!qty(g.id, p.product_id) && !!motivo(g, p)"
                   @click="tocar(g, p)"
                 >
-                  <span class="item-img"><img :src="p.image_url" :alt="p.name" loading="lazy" /></span>
+                  <span class="item-img">
+                    <img :src="p.image_url" :alt="p.name" loading="lazy" />
+                    <Transition name="marca">
+                      <span v-if="qty(g.id, p.product_id) > 0" class="item-marca" aria-hidden="true"><v-icon size="18">mdi-check-bold</v-icon></span>
+                    </Transition>
+                  </span>
                   <span class="item-txt">
                     <span class="item-fila">
                       <span class="item-precio">$ {{ fmt(precioVigente(p)) }}</span>
                       <span v-if="off(p)" class="item-off">{{ off(p) }}% OFF</span>
                     </span>
                     <span v-if="etiquetas(g, p).length" class="item-tags">
-                      <span v-for="e in etiquetas(g, p)" :key="e" class="item-tag">{{ e }}</span>
+                      <span v-for="e in etiquetas(g, p)" :key="e.label" class="item-tag">
+                        <v-icon size="13" aria-hidden="true">{{ e.icono }}</v-icon>{{ e.label }}
+                      </span>
                     </span>
                     <span class="item-nombre">{{ p.name }}</span>
                   </span>
                 </button>
 
-                <p v-if="!qty(g.id, p.product_id) && motivo(g, p)" class="item-motivo">{{ motivo(g, p) }}</p>
+                <p v-if="!qty(g.id, p.product_id) && motivo(g, p)" class="item-motivo">
+                  <v-icon size="15" aria-hidden="true">mdi-block-helper</v-icon>{{ motivo(g, p) }}
+                </p>
 
                 <div v-if="g.varios && qty(g.id, p.product_id) > 0" class="paso-cant">
                   <template v-if="porMetro(p.name)">
@@ -163,7 +219,7 @@
                       <input
                         type="number"
                         min="1"
-                        :max="tope(p)"
+                        :max="Number.isFinite(tope(p)) ? tope(p) : undefined"
                         inputmode="numeric"
                         :value="qty(g.id, p.product_id)"
                         :aria-label="`Metros de ${p.name}`"
@@ -173,23 +229,30 @@
                     </label>
                   </template>
                   <template v-else>
-                    <button type="button" :aria-label="`Uno menos de ${p.name}`" @click="cambiar(g, p, -1)">−</button>
-                    <span aria-live="polite">{{ qty(g.id, p.product_id) }}</span>
+                    <button type="button" class="cant-btn" :aria-label="`Uno menos de ${p.name}`" @click="cambiar(g, p, -1)">
+                      <v-icon size="22">{{ qty(g.id, p.product_id) === 1 ? "mdi-trash-can-outline" : "mdi-minus" }}</v-icon>
+                    </button>
+                    <span class="cant-n" aria-live="polite">{{ qty(g.id, p.product_id) }}</span>
                     <button
                       type="button"
+                      class="cant-btn"
                       :aria-label="`Uno más de ${p.name}`"
                       :disabled="qty(g.id, p.product_id) >= tope(p)"
                       @click="cambiar(g, p, 1)"
-                    >+</button>
+                    >
+                      <v-icon size="22">mdi-plus</v-icon>
+                    </button>
                   </template>
                 </div>
                 <p v-if="qty(g.id, p.product_id) > 0 && Number.isFinite(tope(p)) && qty(g.id, p.product_id) >= tope(p)" class="item-tope">
                   {{ tope(p) === 1 ? "Queda 1 en stock" : `Quedan ${tope(p)} en stock` }}
                 </p>
 
-                <router-link class="item-ficha" :to="{ name: 'shopProduct', params: { id: p.product_id } }">Ver ficha</router-link>
+                <router-link class="item-ficha" :to="{ name: 'shopProduct', params: { id: p.product_id } }">
+                  <v-icon size="16" aria-hidden="true">mdi-file-document-outline</v-icon>Ver ficha
+                </router-link>
               </div>
-            </div>
+            </TransitionGroup>
 
             <p v-if="!itemsFiltrados(g).length" class="vacio">No hay productos con esos filtros.</p>
             <button
@@ -198,6 +261,7 @@
               class="ver-mas"
               @click="abiertos[g.id] = true"
             >
+              <v-icon size="20" aria-hidden="true">mdi-chevron-down</v-icon>
               Ver {{ itemsFiltrados(g).length - MOSTRAR }} más
             </button>
           </section>
@@ -205,42 +269,65 @@
         </div>
 
         <!-- RESUMEN -->
-        <aside id="tu-sistema" class="pieza resumen" aria-label="Tu sistema">
-          <h2>Tu sistema</h2>
+        <aside id="tu-sistema" class="pieza resumen" aria-labelledby="t-resumen">
+          <h2 id="t-resumen"><v-icon size="22" aria-hidden="true">mdi-clipboard-list-outline</v-icon> Tu sistema</h2>
           <template v-if="lineas.length">
             <div v-for="b in bloques" :key="b.tipo" class="bloque">
               <span v-if="bloques.length > 1" class="bloque-titulo">{{ b.label }}</span>
-              <div v-for="l in b.lineas" :key="l.p.product_id" class="linea">
-                <span>{{ l.q > 1 ? `${l.q}${porMetro(l.p.name) ? " m" : ""} × ` : "" }}{{ titulizar(l.p.name) }}</span>
-                <b>$ {{ fmt(precioVigente(l.p) * l.q) }}</b>
-              </div>
+              <TransitionGroup name="linea" tag="div" class="bloque-lineas">
+                <div v-for="l in b.lineas" :key="l.p.product_id" class="linea">
+                  <span>{{ l.q > 1 ? `${l.q}${porMetro(l.p.name) ? " m" : ""} × ` : "" }}{{ titulizar(l.p.name) }}</span>
+                  <b>$ {{ fmt(precioVigente(l.p) * l.q) }}</b>
+                </div>
+              </TransitionGroup>
             </div>
-            <ul v-if="avisos.length" class="avisos" aria-live="polite">
-              <li v-for="a in avisos" :key="a">{{ a }}</li>
-            </ul>
+            <TransitionGroup v-if="avisos.length" name="linea" tag="ul" class="avisos" aria-live="polite">
+              <li v-for="a in avisos" :key="a">
+                <v-icon size="18" aria-hidden="true">mdi-alert-outline</v-icon><span>{{ a }}</span>
+              </li>
+            </TransitionGroup>
             <div class="total">
               <span>Total</span>
-              <span class="total-monto">$ {{ fmt(total) }}</span>
+              <span class="total-monto" aria-live="polite">$ {{ fmt(totalVisible) }}</span>
             </div>
-            <button type="button" class="btn btn-accion" @click="agregar">Agregar al carrito</button>
-            <button type="button" class="resumen-link" @click="vaciar">Empezar de nuevo</button>
+            <button type="button" class="m-btn" @click="agregar">
+              <v-icon size="22" aria-hidden="true">mdi-cart-plus</v-icon>
+              Agregar al carrito
+            </button>
+            <button type="button" class="m-lnk m-centro" @click="vaciar">
+              <v-icon size="18" aria-hidden="true">mdi-refresh</v-icon>Empezar de nuevo
+            </button>
           </template>
           <template v-else>
-            <p v-if="agregado" class="listo" role="status">
-              {{ agregado }}
-              <router-link :to="{ name: 'shopCart' }">Ver el carrito</router-link>
-            </p>
-            <p v-else class="vacio">Elegí los equipos para ver el total.</p>
+            <Transition name="aparece">
+              <p v-if="agregado" class="listo" role="status">
+                <v-icon class="listo-ico" size="26" aria-hidden="true">mdi-check-circle</v-icon>
+                <span>
+                  {{ agregado }}
+                  <router-link :to="{ name: 'shopCart' }" class="m-lnk en-linea">Ver el carrito</router-link>
+                </span>
+              </p>
+              <p v-else class="vacio vacio-resumen">
+                <v-icon size="36" aria-hidden="true">mdi-gesture-tap</v-icon>
+                <span>Tocá los equipos que querés y acá vas a ver el total.</span>
+              </p>
+            </Transition>
           </template>
-          <a class="resumen-link" :href="WHATSAPP" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+          <a class="m-lnk m-centro" :href="WHATSAPP" target="_blank" rel="noopener">
+            <v-icon size="18" aria-hidden="true">mdi-whatsapp</v-icon>Consultar por WhatsApp
+          </a>
         </aside>
       </div>
 
       <!-- En el celular el resumen queda al final: esta barra lleva el total a la vista. -->
-      <div v-if="lineas.length" class="barra-movil">
-        <span class="barra-total">$ {{ fmt(total) }}</span>
-        <a href="#tu-sistema" class="barra-ver" @click.prevent="irAlResumen">Ver tu sistema</a>
-      </div>
+      <Transition name="sube">
+        <div v-if="lineas.length" class="barra-movil">
+          <span class="barra-total"><small>Total</small>$ {{ fmt(totalVisible) }}</span>
+          <a href="#tu-sistema" class="barra-ver" @click.prevent="irAlResumen">
+            <v-icon size="20" aria-hidden="true">mdi-clipboard-list-outline</v-icon>Ver tu sistema
+          </a>
+        </div>
+      </Transition>
 
       <!-- CATALOGO -->
       <section class="pieza catalogo">
@@ -288,64 +375,40 @@ const TIPOS = [
   {
     id: "camaras",
     label: "Cámaras",
+    icono: "mdi-cctv",
+    desc: "Videovigilancia con grabación",
     nota: "Las cámaras analógicas van con un DVR y las IP con un NVR. Las cámaras WiFi de uso individual graban en una tarjeta o en la nube y no necesitan grabador.",
     grupos: [
-      { id: "camara", label: "Cámaras", ayuda: "Elegí el modelo y cuántas.", varios: true, filtros: true,
+      { id: "camara", icono: "mdi-cctv", label: "Cámaras", ayuda: "Elegí el modelo y cuántas.", varios: true, filtros: true,
         incluye: /CAMARA|\bDOMO\b/, excluye: /JAULA|SOPORTE|^MICROFONO|SOLAR PANEL|SPLITTER|PULPO|BALUN|FUENTE|CABLE/ },
-      { id: "grabador", label: "Grabador", ayuda: "Graba lo que ven las cámaras. Tiene que tener al menos un canal por cámara.",
+      { id: "grabador", icono: "mdi-record-rec", label: "Grabador", ayuda: "Graba lo que ven las cámaras. Tiene que tener al menos un canal por cámara.",
         incluye: /\b(DVR|NVR)\b/ },
-      { id: "disco", label: "Disco rígido", ayuda: "Donde se guardan las grabaciones. Va dentro del grabador.",
+      { id: "disco", icono: "mdi-harddisk", opcional: true, label: "Disco rígido", ayuda: "Donde se guardan las grabaciones. Va dentro del grabador.",
         incluye: /DISCO RIGIDO/ },
-      { id: "accesorio", label: "Alimentación y conexión", ayuda: "Una fuente para las cámaras, un balun por cámara analógica y el cable.", varios: true,
+      { id: "accesorio", icono: "mdi-power-plug-outline", label: "Alimentación y conexión", ayuda: "Una fuente para las cámaras, un balun por cámara analógica y el cable.", varios: true,
         incluye: /FUENTE|BALUN|BALUM|CABLE UTP|FICHAS RJ|SPLITTER|SWITCH|EXTENSOR POE|JUNCTION|\bUPS\b|SOPORTE PARA CAMARA|JAULA/ },
-      { id: "instalacion", label: "Instalación", ayuda: "Opcional. En la ficha está lo que incluye.",
+      { id: "instalacion", icono: "mdi-tools", opcional: true, label: "Instalación", ayuda: "En la ficha está lo que incluye.",
         incluye: /INSTALACION.*(CAMARA|VIDEOCAMARA)/ },
     ],
   },
   {
     id: "alarma",
     label: "Alarma",
+    icono: "mdi-alarm-light-outline",
+    desc: "Central, sensores y sirena",
     grupos: [
-      { id: "central", label: "Central de alarma", ayuda: "El equipo que maneja los sensores y la sirena.",
+      { id: "central", icono: "mdi-shield-home-outline", label: "Central de alarma", ayuda: "El equipo que maneja los sensores y la sirena.",
         incluye: /^CENTRAL (DE )?ALARMA|CENTRAL SURI/, excluye: /INCENDIO/ },
-      { id: "sensor", label: "Sensores", ayuda: "Movimiento, apertura de puertas y ventanas, barreras.", varios: true,
+      { id: "sensor", icono: "mdi-motion-sensor", label: "Sensores", ayuda: "Movimiento, apertura de puertas y ventanas, barreras.", varios: true,
         incluye: /DETECTOR|SENSOR|BARRERA/, excluye: /HUMO/ },
-      { id: "sirena", label: "Sirenas", ayuda: "Interior, exterior o con estrobo.", varios: true,
+      { id: "sirena", icono: "mdi-bullhorn-outline", label: "Sirenas", ayuda: "Interior, exterior o con estrobo.", varios: true,
         incluye: /SIRENA/, excluye: /INCENDIO|NAUTICA/ },
-      { id: "control", label: "Teclados y controles", ayuda: "Para activar y desactivar la alarma.", varios: true,
+      { id: "control", icono: "mdi-dialpad", label: "Teclados y controles", ayuda: "Para activar y desactivar la alarma.", varios: true,
         incluye: /TECLADO|CONTROL REMOTO|CONTROL DE ALARMA/ },
-      { id: "comunicador", label: "Comunicador", ayuda: "Avisa al celular o a la central de monitoreo.",
+      { id: "comunicador", icono: "mdi-cellphone-message", label: "Comunicador", ayuda: "Avisa al celular o a la central de monitoreo.",
         incluye: /COMUNICADOR|CHIP 4G|MODULO ETHERNET/ },
-      { id: "instalacion", label: "Instalación", ayuda: "Opcional. En la ficha está lo que incluye.",
+      { id: "instalacion", icono: "mdi-tools", opcional: true, label: "Instalación", ayuda: "En la ficha está lo que incluye.",
         incluye: /INSTALACION DE ALARMAS/ },
-    ],
-  },
-  {
-    id: "cerco",
-    label: "Cerco perimetral",
-    grupos: [
-      { id: "metros", label: "Metros de cerco", ayuda: "Escribí los metros del perímetro.", varios: true,
-        incluye: /UNIDAD DE CERCO/ },
-      { id: "energizador", label: "Energizador", ayuda: "Electrifica el cerco.",
-        incluye: /ENERGIZADOR/ },
-      { id: "extra", label: "Señalización y aviso", ayuda: "Carteles y sirena.", varios: true,
-        incluye: /CARTEL|SIRENA EXTERIOR NAUTICA/ },
-      { id: "instalacion", label: "Instalación", ayuda: "Opcional. En la ficha está lo que incluye.",
-        incluye: /MANO DE OBRA DE INSTALACION DE CERCO/ },
-    ],
-  },
-  {
-    id: "portero",
-    label: "Portero",
-    grupos: [
-      { id: "portero", label: "Portero", ayuda: "Frente de calle y pantalla, o atención desde el celular.",
-        incluye: /PORTERO/, excluye: /INSTALACION/, conKits: true },
-      { id: "cerradura", label: "Cerradura eléctrica", ayuda: "Para abrir la puerta desde el portero.",
-        incluye: /PESTILLO/ },
-      { id: "fuente", label: "Fuente", ayuda: "Alimentación de la cerradura.",
-        incluye: /TRANSFORMADOR/ },
-      { id: "instalacion", label: "Instalación", ayuda: "Opcional. En la ficha está lo que incluye.",
-        incluye: /INSTALACION DE PORTERO/ },
     ],
   },
 ];
@@ -459,6 +522,8 @@ function elegidosDe(tid, gid) {
 
 /* ── Filtros (solo Camaras) ── */
 const ETIQ_UBIC = { interior: "Interior", exterior: "Exterior" };
+const ICONO_TEC = { analogica: "mdi-video-input-component", ip: "mdi-lan", wifi: "mdi-wifi" };
+const ICONO_UBIC = { interior: "mdi-home-outline", exterior: "mdi-weather-partly-cloudy" };
 
 function filtrosDe(g) {
   const tecs = new Set(), ubics = new Set(), mps = new Set();
@@ -469,8 +534,8 @@ function filtrosDe(g) {
   }
   const todas = { valor: "", label: "Todas" };
   const out = [];
-  if (tecs.size > 1) out.push({ id: "tec", label: "Tecnología", opciones: [todas, ...Object.keys(TECNOLOGIAS).filter((t) => tecs.has(t)).map((t) => ({ valor: t, label: TECNOLOGIAS[t] }))] });
-  if (ubics.size) out.push({ id: "ubic", label: "Ubicación", opciones: [todas, ...[...ubics].sort().map((u) => ({ valor: u, label: ETIQ_UBIC[u] }))] });
+  if (tecs.size > 1) out.push({ id: "tec", label: "Tecnología", opciones: [todas, ...Object.keys(TECNOLOGIAS).filter((t) => tecs.has(t)).map((t) => ({ valor: t, label: TECNOLOGIAS[t], icono: ICONO_TEC[t] }))] });
+  if (ubics.size) out.push({ id: "ubic", label: "Ubicación", opciones: [todas, ...[...ubics].sort().map((u) => ({ valor: u, label: ETIQ_UBIC[u], icono: ICONO_UBIC[u] }))] });
   if (mps.size > 1) out.push({ id: "mp", label: "Resolución", opciones: [todas, ...[...mps].sort((a, b) => a - b).map((m) => ({ valor: String(m), label: `${m} MP` }))] });
   return out;
 }
@@ -513,8 +578,10 @@ function etiquetas(g, p) {
   const out = [];
   if (g.id === "camara" || g.id === "grabador") {
     const t = tecnologia(p.name);
-    if (t) out.push(TECNOLOGIAS[t]);
+    if (t) out.push({ label: TECNOLOGIAS[t], icono: ICONO_TEC[t] });
   }
+  const u = g.filtros ? ubicacion(p.name) : null;
+  if (u) out.push({ label: ETIQ_UBIC[u], icono: ICONO_UBIC[u] });
   return out;
 }
 
@@ -598,6 +665,23 @@ const bloques = computed(() =>
 const lineas = computed(() => bloques.value.flatMap((b) => b.lineas));
 const total = computed(() => lineas.value.reduce((a, l) => a + precioVigente(l.p) * l.q, 0));
 
+// El total cuenta hasta el valor nuevo en 400 ms. Con "reducir movimiento" salta directo.
+const totalVisible = ref(0);
+let animTotal = 0;
+watch(total, (fin) => {
+  cancelAnimationFrame(animTotal);
+  const quieto = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const ini = totalVisible.value;
+  if (quieto || ini === fin) { totalVisible.value = fin; return; }
+  const t0 = performance.now();
+  const paso = (t) => {
+    const k = Math.min(1, (t - t0) / 400);
+    totalVisible.value = Math.round(ini + (fin - ini) * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) animTotal = requestAnimationFrame(paso);
+  };
+  animTotal = requestAnimationFrame(paso);
+}, { immediate: true });
+
 const avisos = computed(() => {
   const camaras = elegidosDe("camaras", "camara");
   const [grab] = elegidosDe("camaras", "grabador");
@@ -658,6 +742,14 @@ watch([tipo, () => JSON.stringify(elegidos)], () => {
 function contratarAbono() {
   if (!abono.value?.producto) return;
   cart.add(abono.value.producto, 1);
+}
+
+function irAPaso(gid) {
+  const el = document.getElementById(`paso-${gid}`);
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  el.querySelector("h2")?.setAttribute("tabindex", "-1");
+  el.querySelector("h2")?.focus({ preventScroll: true });
 }
 
 function irAlResumen() {
@@ -955,4 +1047,157 @@ onMounted(async () => {
 }
 .listo { margin: 0; font-size: 14px; color: var(--m-tinta); background: var(--m-verde-tinte); border-radius: 10px; padding: 10px 12px; }
 .listo a { color: var(--m-accion-txt); font-weight: 600; }
+/* ── Interfaz del armador: botones grandes, íconos y movimiento ──────────
+   Blancos táctiles de 48 px o más, foco visible, y todo el movimiento se
+   apaga con prefers-reduced-motion. Hover: borde o sombra, nunca zoom. */
+.tipos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.tipo {
+  height: auto; min-height: 76px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; text-align: left;
+  border: 2px solid var(--m-linea); background: var(--m-pieza); color: var(--m-tinta); border-radius: 12px;
+}
+.tipo.is-on { background: var(--m-accion-tinte); border-color: var(--m-accion); color: var(--m-tinta); }
+.tipo-ico {
+  width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; flex: none;
+  background: var(--m-accion-tinte); color: var(--m-accion-txt); transition: background-color .2s, color .2s;
+}
+.tipo.is-on .tipo-ico { background: var(--m-accion); color: #fff; }
+.tipo-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tipo-tx b { font-size: 17px; font-weight: 700; }
+.tipo-tx small { font-size: 13px; color: var(--m-suave); }
+.tipo-cant {
+  min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; display: grid; place-items: center;
+  background: var(--m-accion); color: #fff; font-size: 13px; font-weight: 700; animation: late .35s ease;
+}
+.tipo-check { color: var(--m-suave); }
+.tipo.is-on .tipo-check { color: var(--m-accion); }
+
+.nota { display: flex; gap: 8px; align-items: flex-start; }
+.nota .v-icon { color: var(--m-accion-txt); margin-top: 1px; flex: none; }
+.en-linea { display: inline; padding: 0; font-size: inherit; }
+
+/* Pasos: avance a la vista y salto a cada grupo */
+.recorrido {
+  position: sticky; top: 72px; z-index: 5; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  padding: 10px; background: var(--m-pieza); border-radius: 12px; box-shadow: var(--m-sombra);
+}
+.recorrido::-webkit-scrollbar { display: none; }
+.recorrido-paso {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 8px; flex: none;
+  border-radius: 10px; border: 1px solid var(--m-linea); color: var(--m-tinta) !important;
+  text-decoration: none; font-size: 14px; font-weight: 600; transition: border-color .15s, background-color .2s;
+}
+.recorrido-paso:hover { border-color: var(--m-accion); }
+.recorrido-n {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px;
+  background: var(--m-variante); color: var(--m-suave); transition: background-color .25s, color .25s;
+}
+.recorrido-paso.is-ok { background: var(--m-verde-tinte); border-color: transparent; }
+.recorrido-paso.is-ok .recorrido-n { background: var(--m-verde); color: #fff; animation: late .35s ease; }
+
+.grupo { scroll-margin-top: 150px; transition: box-shadow .25s; }
+.grupo.is-ok { box-shadow: var(--m-sombra), inset 4px 0 0 var(--m-verde); }
+.grupo-cabeza { align-items: center; }
+.grupo-ico { width: 48px; height: 48px; border-radius: 12px; transition: background-color .25s, color .25s; }
+.grupo.is-ok .grupo-ico { background: var(--m-verde); color: #fff; }
+.grupo-tx { flex: 1; min-width: 0; }
+.grupo-tx h2:focus { outline: none; }
+.opcional { font-size: 14px; font-weight: 500; color: var(--m-suave); }
+
+.filtro-op { min-height: 44px; height: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; padding: 0 14px; border-radius: 10px; }
+.filtro-label { font-size: 14px; }
+
+.buscar { height: 52px; }
+.buscar input { font-size: 16px; }
+
+.items { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.item { position: relative; border-radius: 12px; transition: border-color .15s, box-shadow .2s, opacity .2s; }
+.item.is-on { box-shadow: 0 0 0 3px rgba(15, 111, 174, .18); }
+.item-img { position: relative; height: 140px; }
+.item-marca {
+  position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--m-accion); color: #fff;
+  box-shadow: 0 2px 8px rgba(15, 111, 174, .35);
+}
+.item-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; padding: 2px 7px; }
+.item-nombre { font-size: 13px; line-height: 17px; text-transform: none; }
+.item-motivo { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; line-height: 17px; }
+.item-motivo .v-icon { margin-top: 1px; flex: none; }
+.item-tope { font-size: 13px; }
+.item-ficha { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 600; }
+.item-cuerpo[aria-disabled="true"] { cursor: not-allowed; }
+
+.paso-cant { padding: 8px; }
+.cant-btn {
+  width: 52px !important; height: 48px !important; border-radius: 10px !important; display: grid; place-items: center;
+  transition: background-color .15s;
+}
+.cant-btn:hover:not(:disabled) { background: var(--m-accion-hover) !important; }
+.cant-btn:active:not(:disabled) { background: var(--m-accion) !important; color: #fff !important; }
+.cant-n { font-size: 20px !important; min-width: 32px; text-align: center; }
+.metros input { height: 48px; width: 110px; font-size: 18px; }
+
+.ver-mas { height: 52px; padding: 0 24px; display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
+
+.resumen h2 { display: flex; align-items: center; gap: 8px; }
+.resumen h2 .v-icon { color: var(--m-accion-txt); }
+.bloque-lineas { display: flex; flex-direction: column; gap: 8px; }
+.avisos { list-style: none; padding: 10px 12px; }
+.avisos li { display: flex; gap: 8px; align-items: flex-start; }
+.avisos .v-icon { color: var(--m-ocre); flex: none; margin-top: 1px; }
+.total-monto { font-variant-numeric: tabular-nums; }
+.resumen .m-lnk { justify-content: center; background: none; border: 0; cursor: pointer; font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; }
+.listo { display: flex; gap: 10px; align-items: flex-start; }
+.listo-ico { color: var(--m-verde); flex: none; animation: late .45s ease; }
+.vacio-resumen { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 16px 8px; }
+.vacio-resumen .v-icon { color: var(--m-accion-txt); opacity: .7; animation: toque 2.4s ease-in-out infinite; }
+
+/* Foco de teclado visible en todo lo que se toca */
+.tipo:focus-visible, .item-cuerpo:focus-visible, .cant-btn:focus-visible, .filtro-op:focus-visible,
+.recorrido-paso:focus-visible, .item-ficha:focus-visible, .ver-mas:focus-visible, .m-btn:focus-visible,
+.m-lnk:focus-visible, .barra-ver:focus-visible, .metros input:focus-visible, .buscar:focus-within {
+  outline: 3px solid var(--m-accion); outline-offset: 2px;
+}
+.item-cuerpo:focus-visible { outline-offset: -3px; border-radius: 10px; }
+
+/* Animaciones */
+@keyframes late { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes toque { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.marca-enter-active { animation: late .3s ease; }
+.marca-leave-active { transition: opacity .15s; }
+.marca-leave-to { opacity: 0; }
+.giro-enter-active, .giro-leave-active { transition: transform .2s ease, opacity .2s ease; }
+.giro-enter-from { transform: rotate(-90deg) scale(.5); opacity: 0; }
+.giro-leave-to { transform: rotate(90deg) scale(.5); opacity: 0; }
+.aparece-enter-active, .aparece-leave-active { transition: opacity .2s ease, transform .2s ease; }
+.aparece-enter-from, .aparece-leave-to { opacity: 0; transform: translateY(4px); }
+.lista-enter-active { transition: opacity .25s ease, transform .25s ease; }
+.lista-enter-from { opacity: 0; transform: translateY(8px); }
+.lista-move { transition: transform .25s ease; }
+.linea-enter-active, .linea-leave-active { transition: opacity .2s ease, transform .2s ease; }
+.linea-enter-from, .linea-leave-to { opacity: 0; transform: translateX(10px); }
+.sube-enter-active, .sube-leave-active { transition: transform .25s ease, opacity .25s ease; }
+.sube-enter-from, .sube-leave-to { transform: translateY(24px); opacity: 0; }
+
+@media (max-width: 900px) {
+  .recorrido { top: 56px; }
+  .barra-total { display: flex; flex-direction: column; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .barra-total small { font-size: 12px; font-weight: 500; color: var(--m-suave); }
+  .barra-ver { height: 48px; gap: 6px; }
+}
+@media (max-width: 600px) {
+  .tipos { grid-template-columns: 1fr; }
+  .items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .item-img { height: 110px; }
+  .cant-btn { width: 44px !important; }
+  .filtro-label { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .item, .tipo, .grupo, .recorrido-paso, .tipo-ico, .grupo-ico, .cant-btn { transition: none !important; }
+  .tipo-cant, .listo-ico, .vacio-resumen .v-icon, .recorrido-paso.is-ok .recorrido-n { animation: none !important; }
+  .marca-enter-active, .giro-enter-active, .giro-leave-active, .aparece-enter-active, .aparece-leave-active,
+  .lista-enter-active, .lista-move, .linea-enter-active, .linea-leave-active, .sube-enter-active, .sube-leave-active {
+    transition: none !important; animation: none !important;
+  }
+}
 </style>
+
