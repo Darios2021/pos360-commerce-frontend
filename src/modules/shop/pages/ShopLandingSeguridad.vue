@@ -59,217 +59,313 @@
       </section>
 
       <div class="armado">
-        <div class="pasos">
-          <section class="pieza" aria-labelledby="t-tipo">
-            <h2 id="t-tipo">¿Qué querés instalar?</h2>
-            <div v-if="cargando" class="tipos">
-              <v-skeleton-loader v-for="n in 2" :key="n" type="list-item-avatar-two-line" />
+        <div id="armador" class="wiz">
+          <!-- Avance: barra y pasos con salto directo -->
+          <div class="wiz-cabeza">
+            <div class="wiz-cuenta">
+              <span>Paso {{ paso + 1 }} de {{ pasos.length }}</span>
+              <b>{{ pasoActual.label }}</b>
             </div>
-            <div v-else class="tipos" role="radiogroup" aria-labelledby="t-tipo">
+            <div
+              class="wiz-barra"
+              role="progressbar"
+              aria-valuemin="1"
+              :aria-valuemax="pasos.length"
+              :aria-valuenow="paso + 1"
+              :aria-label="`Paso ${paso + 1} de ${pasos.length}`"
+            >
+              <span :style="{ width: `${((paso + 1) / pasos.length) * 100}%` }" />
+            </div>
+            <nav v-if="!cargando" class="recorrido" aria-label="Pasos">
               <button
-                v-for="t in tiposVisibles"
-                :key="t.id"
+                v-for="(s, i) in pasos"
+                :key="s.id"
                 type="button"
-                role="radio"
-                :aria-checked="tipo === t.id"
-                class="tipo"
-                :class="{ 'is-on': tipo === t.id }"
-                @click="tipo = t.id"
+                class="recorrido-paso"
+                :class="{ 'is-actual': i === paso, 'is-ok': i !== paso && s.listo }"
+                :aria-current="i === paso ? 'step' : undefined"
+                @click="irA(i)"
               >
-                <span class="tipo-ico" aria-hidden="true"><v-icon size="30">{{ t.icono }}</v-icon></span>
-                <span class="tipo-tx">
-                  <b>{{ t.label }}</b>
-                  <small>{{ t.desc }}</small>
+                <span class="recorrido-n" aria-hidden="true">
+                  <v-icon v-if="i !== paso && s.listo" size="16">mdi-check</v-icon>
+                  <v-icon v-else size="16">{{ s.icono }}</v-icon>
                 </span>
-                <span v-if="cantTipo(t.id)" class="tipo-cant" :aria-label="`${cantTipo(t.id)} elegidos`">{{ cantTipo(t.id) }}</span>
-                <v-icon class="tipo-check" size="24" aria-hidden="true">{{ tipo === t.id ? "mdi-radiobox-marked" : "mdi-radiobox-blank" }}</v-icon>
+                <span>{{ s.label }}</span>
+                <span v-if="s.listo" class="sr">, listo</span>
               </button>
+            </nav>
+          </div>
+
+          <section v-if="cargando" class="pieza paso">
+            <v-skeleton-loader type="heading" />
+            <div class="items">
+              <v-skeleton-loader v-for="m in 4" :key="m" type="image,article" />
             </div>
-            <p v-if="tipoActual?.nota" class="nota">
-              <v-icon size="18" aria-hidden="true">mdi-information-outline</v-icon>
-              <span>{{ tipoActual.nota }}</span>
-            </p>
-            <p v-if="tipo === 'alarma' && abono" class="nota">
-              <v-icon size="18" aria-hidden="true">mdi-shield-check-outline</v-icon>
-              <span>
-                Con el abono EL OJO no comprás el equipo: $ {{ fmt(abono.monto) }} por mes con instalación y monitoreo.
-                <a href="#abono-titulo" class="m-lnk en-linea" @click.prevent="irAlAbono">Ver el abono</a>
-              </span>
-            </p>
           </section>
 
-          <!-- Barra de pasos: muestra el avance y lleva a cada grupo -->
-          <nav v-if="!cargando && gruposVisibles.length" class="recorrido" aria-label="Pasos">
-            <a
-              v-for="(g, gi) in gruposVisibles"
-              :key="g.id"
-              :href="`#paso-${g.id}`"
-              class="recorrido-paso"
-              :class="{ 'is-ok': cantGrupo(g.id) > 0 }"
-              @click.prevent="irAPaso(g.id)"
-            >
-              <span class="recorrido-n" aria-hidden="true">
-                <v-icon v-if="cantGrupo(g.id) > 0" size="16">mdi-check</v-icon>
-                <template v-else>{{ gi + 1 }}</template>
-              </span>
-              <span>{{ g.label }}</span>
-              <span v-if="cantGrupo(g.id) > 0" class="sr">, listo</span>
-            </a>
-          </nav>
+          <Transition v-else :name="direccion" mode="out-in">
+            <!-- PASO 1: tipo de sistema -->
+            <section v-if="pasoActual.id === 'tipo'" key="tipo" class="pieza paso" aria-labelledby="t-paso">
+              <h2 id="t-paso" tabindex="-1">¿Qué querés instalar?</h2>
+              <div class="tipos" role="radiogroup" aria-labelledby="t-paso">
+                <button
+                  v-for="t in tiposVisibles"
+                  :key="t.id"
+                  type="button"
+                  role="radio"
+                  :aria-checked="tipo === t.id"
+                  class="tipo"
+                  :class="{ 'is-on': tipo === t.id }"
+                  @click="elegirTipo(t.id)"
+                >
+                  <span class="tipo-ico" aria-hidden="true"><v-icon size="34">{{ t.icono }}</v-icon></span>
+                  <span class="tipo-tx">
+                    <b>{{ t.label }}</b>
+                    <small>{{ t.desc }}</small>
+                  </span>
+                  <span v-if="cantTipo(t.id)" class="tipo-cant" :aria-label="`${cantTipo(t.id)} elegidos`">{{ cantTipo(t.id) }}</span>
+                  <v-icon class="tipo-check" size="26" aria-hidden="true">{{ tipo === t.id ? "mdi-radiobox-marked" : "mdi-radiobox-blank" }}</v-icon>
+                </button>
+              </div>
+              <p v-if="tipoActual?.nota" class="nota">
+                <v-icon size="18" aria-hidden="true">mdi-information-outline</v-icon>
+                <span>{{ tipoActual.nota }}</span>
+              </p>
+              <p v-if="tipo === 'alarma' && abono" class="nota">
+                <v-icon size="18" aria-hidden="true">mdi-shield-check-outline</v-icon>
+                <span>
+                  Con el abono EL OJO no comprás el equipo: $ {{ fmt(abono.monto) }} por mes con instalación y monitoreo.
+                  <a href="#abono-titulo" class="m-lnk en-linea" @click.prevent="irAlAbono">Ver el abono</a>
+                </span>
+              </p>
+            </section>
 
-          <template v-if="cargando">
-            <section v-for="n in 2" :key="n" class="pieza">
-              <v-skeleton-loader type="heading" />
-              <div class="items">
-                <v-skeleton-loader v-for="m in 4" :key="m" type="image,article" />
+            <!-- ULTIMO PASO: revisar -->
+            <section v-else-if="pasoActual.id === 'revisar'" key="revisar" class="pieza paso" aria-labelledby="t-paso">
+              <h2 id="t-paso" tabindex="-1">Revisá tu sistema</h2>
+              <template v-if="lineas.length">
+                <div v-for="b in bloques" :key="b.tipo" class="bloque">
+                  <span v-if="bloques.length > 1" class="bloque-titulo">{{ b.label }}</span>
+                  <button
+                    v-for="l in b.lineas"
+                    :key="l.p.product_id"
+                    type="button"
+                    class="rev-linea"
+                    :aria-label="`Modificar ${titulizar(l.p.name)}`"
+                    @click="irAGrupo(b.tipo, l.gid)"
+                  >
+                    <span class="rev-img"><img :src="l.p.image_url" alt="" loading="lazy" /></span>
+                    <span class="rev-tx">
+                      <b>{{ titulizar(l.p.name) }}</b>
+                      <small>{{ l.q }}{{ porMetro(l.p.name) ? " m" : "" }} × $ {{ fmt(precioVigente(l.p)) }}</small>
+                    </span>
+                    <span class="rev-precio">$ {{ fmt(precioVigente(l.p) * l.q) }}</span>
+                    <v-icon class="rev-chev" size="20" aria-hidden="true">mdi-pencil-outline</v-icon>
+                  </button>
+                </div>
+                <TransitionGroup v-if="avisos.length" name="linea" tag="ul" class="avisos" aria-live="polite">
+                  <li v-for="a in avisos" :key="a">
+                    <v-icon size="18" aria-hidden="true">mdi-alert-outline</v-icon><span>{{ a }}</span>
+                  </li>
+                </TransitionGroup>
+                <div class="total">
+                  <span>Total</span>
+                  <span class="total-monto">$ {{ fmt(totalVisible) }}</span>
+                </div>
+                <div class="rev-links">
+                  <button type="button" class="m-lnk" @click="empezarDeNuevo">
+                    <v-icon size="18" aria-hidden="true">mdi-refresh</v-icon>Empezar de nuevo
+                  </button>
+                  <a class="m-lnk" :href="WHATSAPP" target="_blank" rel="noopener">
+                    <v-icon size="18" aria-hidden="true">mdi-whatsapp</v-icon>Consultar por WhatsApp
+                  </a>
+                </div>
+              </template>
+              <div v-else-if="agregado" class="listo-grande" role="status">
+                <v-icon class="listo-ico" size="64" aria-hidden="true">mdi-check-circle</v-icon>
+                <b>Listo</b>
+                <span>{{ agregado }}</span>
+                <button type="button" class="m-lnk" @click="empezarDeNuevo">
+                  <v-icon size="18" aria-hidden="true">mdi-plus</v-icon>Armar otro sistema
+                </button>
+              </div>
+              <div v-else class="vacio vacio-resumen">
+                <v-icon size="40" aria-hidden="true">mdi-gesture-tap</v-icon>
+                <span>Todavía no elegiste equipos.</span>
+                <button type="button" class="m-lnk" @click="irA(1)">Elegir equipos</button>
               </div>
             </section>
-          </template>
 
-          <template v-else>
-          <section
-            v-for="(g, gi) in gruposVisibles"
-            :id="`paso-${g.id}`"
-            :key="`${tipo}-${g.id}`"
-            class="pieza grupo"
-            :class="{ 'is-ok': cantGrupo(g.id) > 0 }"
-            :aria-labelledby="`t-${g.id}`"
-          >
-            <div class="grupo-cabeza">
-              <span class="m-ico grupo-ico" aria-hidden="true">
-                <Transition name="giro" mode="out-in">
-                  <v-icon v-if="cantGrupo(g.id) > 0" key="ok" size="24">mdi-check-bold</v-icon>
-                  <v-icon v-else key="ico" size="24">{{ g.icono }}</v-icon>
-                </Transition>
-              </span>
-              <div class="grupo-tx">
-                <h2 :id="`t-${g.id}`">{{ gi + 1 }}. {{ g.label }}<span v-if="g.opcional" class="opcional"> · opcional</span></h2>
-                <p class="grupo-ayuda">{{ g.ayuda }}</p>
-              </div>
-              <Transition name="aparece">
-                <span v-if="cantGrupo(g.id)" class="grupo-elegidos">{{ cantGrupo(g.id) }} elegido{{ cantGrupo(g.id) === 1 ? "" : "s" }}</span>
-              </Transition>
-            </div>
-
-            <div v-if="g.filtros" class="filtros">
-              <div v-for="f in filtrosDe(g)" :key="f.id" class="filtro" role="group" :aria-label="f.label">
-                <span class="filtro-label">{{ f.label }}</span>
-                <button
-                  v-for="o in f.opciones"
-                  :key="o.valor"
-                  type="button"
-                  class="filtro-op"
-                  :class="{ 'is-on': filtro(g.id, f.id) === o.valor }"
-                  :aria-pressed="filtro(g.id, f.id) === o.valor"
-                  @click="ponerFiltro(g.id, f.id, o.valor)"
-                >
-                  <v-icon v-if="o.icono" size="18" aria-hidden="true">{{ o.icono }}</v-icon>
-                  {{ o.label }}
-                </button>
-              </div>
-            </div>
-
-            <label v-if="g.items.length > MOSTRAR" class="buscar">
-              <span class="sr">Buscar en {{ g.label.toLowerCase() }}</span>
-              <v-icon size="20" aria-hidden="true">mdi-magnify</v-icon>
-              <input v-model="busqueda[g.id]" type="search" :placeholder="`Buscar en ${g.label.toLowerCase()}`" />
-            </label>
-
-            <TransitionGroup name="lista" tag="div" class="items">
-              <div
-                v-for="p in itemsVisibles(g)"
-                :key="p.product_id"
-                class="item"
-                :class="{ 'is-on': qty(g.id, p.product_id) > 0, 'is-off': !qty(g.id, p.product_id) && motivo(g, p) }"
-              >
-                <button
-                  type="button"
-                  class="item-cuerpo"
-                  :aria-pressed="qty(g.id, p.product_id) > 0"
-                  :aria-disabled="!qty(g.id, p.product_id) && !!motivo(g, p)"
-                  @click="tocar(g, p)"
-                >
-                  <span class="item-img">
-                    <img :src="p.image_url" :alt="p.name" loading="lazy" />
-                    <Transition name="marca">
-                      <span v-if="qty(g.id, p.product_id) > 0" class="item-marca" aria-hidden="true"><v-icon size="18">mdi-check-bold</v-icon></span>
+            <!-- PASOS DEL MEDIO: un grupo de piezas -->
+            <section v-else :key="`${tipo}-${pasoActual.id}`" class="pieza paso" aria-labelledby="t-paso">
+              <template v-for="g in [pasoActual.grupo]" :key="g.id">
+                <div class="grupo-cabeza">
+                  <span class="m-ico grupo-ico" :class="{ 'is-ok': cantGrupo(g.id) > 0 }" aria-hidden="true">
+                    <Transition name="giro" mode="out-in">
+                      <v-icon v-if="cantGrupo(g.id) > 0" key="ok" size="26">mdi-check-bold</v-icon>
+                      <v-icon v-else key="ico" size="26">{{ g.icono }}</v-icon>
                     </Transition>
                   </span>
-                  <span class="item-txt">
-                    <span class="item-fila">
-                      <span class="item-precio">$ {{ fmt(precioVigente(p)) }}</span>
-                      <span v-if="off(p)" class="item-off">{{ off(p) }}% OFF</span>
-                    </span>
-                    <span v-if="etiquetas(g, p).length" class="item-tags">
-                      <span v-for="e in etiquetas(g, p)" :key="e.label" class="item-tag">
-                        <v-icon size="13" aria-hidden="true">{{ e.icono }}</v-icon>{{ e.label }}
-                      </span>
-                    </span>
-                    <span class="item-nombre">{{ p.name }}</span>
-                  </span>
-                </button>
+                  <div class="grupo-tx">
+                    <h2 id="t-paso" tabindex="-1">{{ g.label }}<span v-if="g.opcional" class="opcional"> · opcional</span></h2>
+                    <p class="grupo-ayuda">{{ g.ayuda }}</p>
+                  </div>
+                  <Transition name="aparece">
+                    <span v-if="cantGrupo(g.id)" class="grupo-elegidos">{{ cantGrupo(g.id) }} elegido{{ cantGrupo(g.id) === 1 ? "" : "s" }}</span>
+                  </Transition>
+                </div>
 
-                <p v-if="!qty(g.id, p.product_id) && motivo(g, p)" class="item-motivo">
-                  <v-icon size="15" aria-hidden="true">mdi-block-helper</v-icon>{{ motivo(g, p) }}
-                </p>
+                <ul v-if="avisosDe(g.id).length" class="avisos">
+                  <li v-for="a in avisosDe(g.id)" :key="a">
+                    <v-icon size="18" aria-hidden="true">mdi-alert-outline</v-icon><span>{{ a }}</span>
+                  </li>
+                </ul>
 
-                <div v-if="g.varios && qty(g.id, p.product_id) > 0" class="paso-cant">
-                  <template v-if="porMetro(p.name)">
-                    <label class="metros">
-                      <input
-                        type="number"
-                        min="1"
-                        :max="Number.isFinite(tope(p)) ? tope(p) : undefined"
-                        inputmode="numeric"
-                        :value="qty(g.id, p.product_id)"
-                        :aria-label="`Metros de ${p.name}`"
-                        @change="ponerCant(g, p, $event.target.value)"
-                      />
-                      <span>metros</span>
-                    </label>
-                  </template>
-                  <template v-else>
-                    <button type="button" class="cant-btn" :aria-label="`Uno menos de ${p.name}`" @click="cambiar(g, p, -1)">
-                      <v-icon size="22">{{ qty(g.id, p.product_id) === 1 ? "mdi-trash-can-outline" : "mdi-minus" }}</v-icon>
-                    </button>
-                    <span class="cant-n" aria-live="polite">{{ qty(g.id, p.product_id) }}</span>
+                <div v-if="g.filtros" class="filtros">
+                  <div v-for="f in filtrosDe(g)" :key="f.id" class="filtro" role="group" :aria-label="f.label">
+                    <span class="filtro-label">{{ f.label }}</span>
+                    <div class="filtro-ops">
+                      <button
+                        v-for="o in f.opciones"
+                        :key="o.valor"
+                        type="button"
+                        class="filtro-op"
+                        :class="{ 'is-on': filtro(g.id, f.id) === o.valor }"
+                        :aria-pressed="filtro(g.id, f.id) === o.valor"
+                        @click="ponerFiltro(g.id, f.id, o.valor)"
+                      >
+                        <v-icon v-if="o.icono" size="18" aria-hidden="true">{{ o.icono }}</v-icon>
+                        {{ o.label }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <label v-if="g.items.length > MOSTRAR" class="buscar">
+                  <span class="sr">Buscar en {{ g.label.toLowerCase() }}</span>
+                  <v-icon size="20" aria-hidden="true">mdi-magnify</v-icon>
+                  <input v-model="busqueda[g.id]" type="search" :placeholder="`Buscar en ${g.label.toLowerCase()}`" />
+                </label>
+
+                <TransitionGroup name="lista" tag="div" class="items">
+                  <div
+                    v-for="p in itemsVisibles(g)"
+                    :key="p.product_id"
+                    class="item"
+                    :class="{ 'is-on': qty(g.id, p.product_id) > 0, 'is-off': !qty(g.id, p.product_id) && motivo(g, p) }"
+                  >
                     <button
                       type="button"
-                      class="cant-btn"
-                      :aria-label="`Uno más de ${p.name}`"
-                      :disabled="qty(g.id, p.product_id) >= tope(p)"
-                      @click="cambiar(g, p, 1)"
+                      class="item-cuerpo"
+                      :aria-pressed="qty(g.id, p.product_id) > 0"
+                      :aria-disabled="!qty(g.id, p.product_id) && !!motivo(g, p)"
+                      @click="tocar(g, p)"
                     >
-                      <v-icon size="22">mdi-plus</v-icon>
+                      <span class="item-img">
+                        <img :src="p.image_url" :alt="p.name" loading="lazy" />
+                        <Transition name="marca">
+                          <span v-if="qty(g.id, p.product_id) > 0" class="item-marca" aria-hidden="true"><v-icon size="18">mdi-check-bold</v-icon></span>
+                        </Transition>
+                      </span>
+                      <span class="item-txt">
+                        <span class="item-fila">
+                          <span class="item-precio">$ {{ fmt(precioVigente(p)) }}</span>
+                          <span v-if="off(p)" class="item-off">{{ off(p) }}% OFF</span>
+                        </span>
+                        <span v-if="etiquetas(g, p).length" class="item-tags">
+                          <span v-for="e in etiquetas(g, p)" :key="e.label" class="item-tag">
+                            <v-icon size="13" aria-hidden="true">{{ e.icono }}</v-icon>{{ e.label }}
+                          </span>
+                        </span>
+                        <span class="item-nombre">{{ p.name }}</span>
+                      </span>
                     </button>
-                  </template>
-                </div>
-                <p v-if="qty(g.id, p.product_id) > 0 && Number.isFinite(tope(p)) && qty(g.id, p.product_id) >= tope(p)" class="item-tope">
-                  {{ tope(p) === 1 ? "Queda 1 en stock" : `Quedan ${tope(p)} en stock` }}
-                </p>
 
-                <router-link class="item-ficha" :to="{ name: 'shopProduct', params: { id: p.product_id } }">
-                  <v-icon size="16" aria-hidden="true">mdi-file-document-outline</v-icon>Ver ficha
-                </router-link>
-              </div>
-            </TransitionGroup>
+                    <p v-if="!qty(g.id, p.product_id) && motivo(g, p)" class="item-motivo">
+                      <v-icon size="15" aria-hidden="true">mdi-block-helper</v-icon>{{ motivo(g, p) }}
+                    </p>
 
-            <p v-if="!itemsFiltrados(g).length" class="vacio">No hay productos con esos filtros.</p>
-            <button
-              v-if="itemsFiltrados(g).length > MOSTRAR && !abiertos[g.id]"
-              type="button"
-              class="ver-mas"
-              @click="abiertos[g.id] = true"
-            >
-              <v-icon size="20" aria-hidden="true">mdi-chevron-down</v-icon>
-              Ver {{ itemsFiltrados(g).length - MOSTRAR }} más
+                    <div v-if="g.varios && qty(g.id, p.product_id) > 0" class="paso-cant">
+                      <template v-if="porMetro(p.name)">
+                        <label class="metros">
+                          <input
+                            type="number"
+                            min="1"
+                            :max="Number.isFinite(tope(p)) ? tope(p) : undefined"
+                            inputmode="numeric"
+                            :value="qty(g.id, p.product_id)"
+                            :aria-label="`Metros de ${p.name}`"
+                            @change="ponerCant(g, p, $event.target.value)"
+                          />
+                          <span>metros</span>
+                        </label>
+                      </template>
+                      <template v-else>
+                        <button type="button" class="cant-btn" :aria-label="`Uno menos de ${p.name}`" @click="cambiar(g, p, -1)">
+                          <v-icon size="22">{{ qty(g.id, p.product_id) === 1 ? "mdi-trash-can-outline" : "mdi-minus" }}</v-icon>
+                        </button>
+                        <span class="cant-n" aria-live="polite">{{ qty(g.id, p.product_id) }}</span>
+                        <button
+                          type="button"
+                          class="cant-btn"
+                          :aria-label="`Uno más de ${p.name}`"
+                          :disabled="qty(g.id, p.product_id) >= tope(p)"
+                          @click="cambiar(g, p, 1)"
+                        >
+                          <v-icon size="22">mdi-plus</v-icon>
+                        </button>
+                      </template>
+                    </div>
+                    <p v-if="qty(g.id, p.product_id) > 0 && Number.isFinite(tope(p)) && qty(g.id, p.product_id) >= tope(p)" class="item-tope">
+                      {{ tope(p) === 1 ? "Queda 1 en stock" : `Quedan ${tope(p)} en stock` }}
+                    </p>
+
+                    <router-link class="item-ficha" :to="{ name: 'shopProduct', params: { id: p.product_id } }">
+                      <v-icon size="16" aria-hidden="true">mdi-file-document-outline</v-icon>Ver ficha
+                    </router-link>
+                  </div>
+                </TransitionGroup>
+
+                <p v-if="!itemsFiltrados(g).length" class="vacio">No hay productos con esos filtros.</p>
+                <button
+                  v-if="itemsFiltrados(g).length > MOSTRAR && !abiertos[g.id]"
+                  type="button"
+                  class="ver-mas"
+                  @click="abiertos[g.id] = true"
+                >
+                  <v-icon size="20" aria-hidden="true">mdi-chevron-down</v-icon>
+                  Ver {{ itemsFiltrados(g).length - MOSTRAR }} más
+                </button>
+              </template>
+            </section>
+          </Transition>
+
+          <!-- Pie fijo: atrás, total y el paso siguiente -->
+          <div v-if="!cargando" class="wiz-pie">
+            <button v-if="paso > 0" type="button" class="wiz-atras" aria-label="Paso anterior" @click="irA(paso - 1)">
+              <v-icon size="24">mdi-arrow-left</v-icon>
             </button>
-          </section>
-          </template>
+            <div class="wiz-total">
+              <small>Total</small>
+              <b>$ {{ fmt(totalVisible) }}</b>
+            </div>
+            <button v-if="!esRevision" type="button" class="m-btn wiz-sig" @click="irA(paso + 1)">
+              <span class="sig-largo">{{ textoSiguiente.largo }}</span><span class="sig-corto">{{ textoSiguiente.corto }}</span>
+              <v-icon size="22" aria-hidden="true">mdi-arrow-right</v-icon>
+            </button>
+            <button v-else-if="lineas.length" type="button" class="m-btn wiz-sig" @click="agregar">
+              <v-icon size="22" aria-hidden="true">mdi-cart-plus</v-icon>
+              <span>Agregar al carrito</span>
+            </button>
+            <router-link v-else-if="agregado" class="m-btn wiz-sig" :to="{ name: 'shopCart' }">
+              <v-icon size="22" aria-hidden="true">mdi-cart-outline</v-icon>
+              <span>Ver el carrito</span>
+            </router-link>
+          </div>
         </div>
 
-        <!-- RESUMEN -->
-        <aside id="tu-sistema" class="pieza resumen" aria-labelledby="t-resumen">
+        <!-- RESUMEN (escritorio, mientras se eligen piezas) -->
+        <aside v-if="!esRevision" id="tu-sistema" class="pieza resumen" aria-labelledby="t-resumen">
           <h2 id="t-resumen"><v-icon size="22" aria-hidden="true">mdi-clipboard-list-outline</v-icon> Tu sistema</h2>
           <template v-if="lineas.length">
             <div v-for="b in bloques" :key="b.tipo" class="bloque">
@@ -288,46 +384,21 @@
             </TransitionGroup>
             <div class="total">
               <span>Total</span>
-              <span class="total-monto" aria-live="polite">$ {{ fmt(totalVisible) }}</span>
+              <span class="total-monto">$ {{ fmt(totalVisible) }}</span>
             </div>
-            <button type="button" class="m-btn" @click="agregar">
-              <v-icon size="22" aria-hidden="true">mdi-cart-plus</v-icon>
-              Agregar al carrito
-            </button>
-            <button type="button" class="m-lnk m-centro" @click="vaciar">
-              <v-icon size="18" aria-hidden="true">mdi-refresh</v-icon>Empezar de nuevo
+            <button type="button" class="m-lnk m-centro" @click="irA(pasos.length - 1)">
+              <v-icon size="18" aria-hidden="true">mdi-clipboard-check-outline</v-icon>Revisar y agregar al carrito
             </button>
           </template>
-          <template v-else>
-            <Transition name="aparece">
-              <p v-if="agregado" class="listo" role="status">
-                <v-icon class="listo-ico" size="26" aria-hidden="true">mdi-check-circle</v-icon>
-                <span>
-                  {{ agregado }}
-                  <router-link :to="{ name: 'shopCart' }" class="m-lnk en-linea">Ver el carrito</router-link>
-                </span>
-              </p>
-              <p v-else class="vacio vacio-resumen">
-                <v-icon size="36" aria-hidden="true">mdi-gesture-tap</v-icon>
-                <span>Tocá los equipos que querés y acá vas a ver el total.</span>
-              </p>
-            </Transition>
-          </template>
+          <p v-else class="vacio vacio-resumen">
+            <v-icon size="36" aria-hidden="true">mdi-gesture-tap</v-icon>
+            <span>Tocá los equipos que querés y acá vas a ver el total.</span>
+          </p>
           <a class="m-lnk m-centro" :href="WHATSAPP" target="_blank" rel="noopener">
             <v-icon size="18" aria-hidden="true">mdi-whatsapp</v-icon>Consultar por WhatsApp
           </a>
         </aside>
       </div>
-
-      <!-- En el celular el resumen queda al final: esta barra lleva el total a la vista. -->
-      <Transition name="sube">
-        <div v-if="lineas.length" class="barra-movil">
-          <span class="barra-total"><small>Total</small>$ {{ fmt(totalVisible) }}</span>
-          <a href="#tu-sistema" class="barra-ver" @click.prevent="irAlResumen">
-            <v-icon size="20" aria-hidden="true">mdi-clipboard-list-outline</v-icon>Ver tu sistema
-          </a>
-        </div>
-      </Transition>
 
       <!-- CATALOGO -->
       <section class="pieza catalogo">
@@ -351,7 +422,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, watch } from "vue";
+import { ref, reactive, computed, onMounted, watch, nextTick } from "vue";
 import { getCatalog, getCatalogBranchId } from "@/modules/shop/service/shop.public.api";
 import { getPublicCategoryChildren } from "@/modules/shop/service/shop.taxonomy.api";
 import { getAbonoMonitoreo, precioVigente } from "@/modules/shop/service/abono.api";
@@ -506,6 +577,75 @@ const tiposVisibles = computed(() => TIPOS.filter((t) => porTipo.value[t.id]?.[0
 const tipoActual = computed(() => TIPOS.find((t) => t.id === tipo.value));
 const gruposVisibles = computed(() => (porTipo.value[tipo.value] || []).filter((g) => g.items.length));
 
+/* ── Pasos: tipo, un paso por grupo y revisar ── */
+const paso = ref(0);
+const direccion = ref("avanza");
+
+const pasos = computed(() => [
+  { id: "tipo", label: "Tipo", icono: tipoActual.value?.icono || "mdi-shape-outline", listo: true },
+  ...gruposVisibles.value.map((g) => ({ id: g.id, label: g.label, icono: g.icono, grupo: g, listo: cantGrupo(g.id) > 0 })),
+  { id: "revisar", label: "Revisar", icono: "mdi-clipboard-check-outline", listo: false },
+]);
+const pasoActual = computed(() => pasos.value[Math.min(paso.value, pasos.value.length - 1)]);
+const esRevision = computed(() => pasoActual.value?.id === "revisar");
+
+const textoSiguiente = computed(() => {
+  const sig = pasos.value[paso.value + 1];
+  const g = pasoActual.value?.grupo;
+  if (g && !cantGrupo(g.id)) {
+    return g.opcional ? { largo: `Saltar ${g.label.toLowerCase()}`, corto: "Saltar" } : { largo: "Seguir sin elegir", corto: "Seguir" };
+  }
+  if (sig?.id === "revisar") return { largo: "Revisar mi sistema", corto: "Revisar" };
+  return { largo: `Siguiente: ${sig?.label || ""}`, corto: "Siguiente" };
+});
+
+watch(() => pasos.value.length, (n) => {
+  if (paso.value > n - 1) paso.value = n - 1;
+});
+
+function irA(i) {
+  const n = Math.max(0, Math.min(i, pasos.value.length - 1));
+  direccion.value = n >= paso.value ? "avanza" : "vuelve";
+  paso.value = n;
+  nextTick(() => {
+    const wiz = document.getElementById("armador");
+    if (wiz && wiz.getBoundingClientRect().top < 0) wiz.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector(".recorrido-paso.is-actual")?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    // El foco pasa al titulo del paso nuevo cuando termina la transicion.
+    setTimeout(() => document.getElementById("t-paso")?.focus({ preventScroll: true }), 260);
+  });
+}
+
+function elegirTipo(id) {
+  tipo.value = id;
+  agregado.value = "";
+  setTimeout(() => irA(1), 220);
+}
+
+function irAGrupo(tid, gid) {
+  tipo.value = tid;
+  nextTick(() => {
+    const i = pasos.value.findIndex((s) => s.id === gid);
+    if (i > 0) irA(i);
+  });
+}
+
+// Avisos de compatibilidad en el paso que corresponde.
+function avisosDe(gid) {
+  if (tipo.value !== "camaras") return [];
+  const todos = avisos.value;
+  if (gid === "camara") return todos.filter((a) => !/^Las cámaras .* necesitan|^El disco|ya trae disco/.test(a));
+  if (gid === "grabador") return todos.filter((a) => !/^El disco|ya trae disco/.test(a));
+  if (gid === "disco") return todos.filter((a) => /^El disco|ya trae disco/.test(a));
+  return [];
+}
+
+function empezarDeNuevo() {
+  vaciar();
+  agregado.value = "";
+  irA(0);
+}
+
 watch(tiposVisibles, (vis) => {
   if (vis.length && !vis.some((t) => t.id === tipo.value)) tipo.value = vis[0].id;
 });
@@ -658,7 +798,7 @@ const bloques = computed(() =>
   TIPOS.map((t) => ({
     tipo: t.id,
     label: t.label,
-    lineas: t.grupos.flatMap((g) => elegidosDe(t.id, g.id)),
+    lineas: t.grupos.flatMap((g) => elegidosDe(t.id, g.id).map((l) => ({ ...l, gid: g.id }))),
   })).filter((b) => b.lineas.length)
 );
 
@@ -709,7 +849,7 @@ function vaciar() {
 /* ── Lo armado se guarda en el navegador: sobrevive a una recarga o a ir a una ficha ── */
 function guardar() {
   try {
-    localStorage.setItem(LS_ARMADO, JSON.stringify({ tipo: tipo.value, elegidos }));
+    localStorage.setItem(LS_ARMADO, JSON.stringify({ tipo: tipo.value, paso: paso.value, elegidos }));
   } catch {}
 }
 
@@ -731,10 +871,11 @@ function restaurar() {
         elegidos[t.id][g.id] = out;
       }
     }
+    if (Number.isInteger(d.paso)) paso.value = Math.max(0, Math.min(d.paso, pasos.value.length - 1));
   } catch {}
 }
 
-watch([tipo, () => JSON.stringify(elegidos)], () => {
+watch([tipo, paso, () => JSON.stringify(elegidos)], () => {
   if (!cargando.value) guardar();
 });
 
@@ -742,18 +883,6 @@ watch([tipo, () => JSON.stringify(elegidos)], () => {
 function contratarAbono() {
   if (!abono.value?.producto) return;
   cart.add(abono.value.producto, 1);
-}
-
-function irAPaso(gid) {
-  const el = document.getElementById(`paso-${gid}`);
-  if (!el) return;
-  el.scrollIntoView({ behavior: "smooth", block: "start" });
-  el.querySelector("h2")?.setAttribute("tabindex", "-1");
-  el.querySelector("h2")?.focus({ preventScroll: true });
-}
-
-function irAlResumen() {
-  document.getElementById("tu-sistema")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function irAlAbono() {
@@ -1197,6 +1326,103 @@ onMounted(async () => {
   .lista-enter-active, .lista-move, .linea-enter-active, .linea-leave-active, .sube-enter-active, .sube-leave-active {
     transition: none !important; animation: none !important;
   }
+}
+/* ── Asistente por pasos ─────────────────────────────────────────────── */
+.wiz { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.wiz-cabeza {
+  position: sticky; top: 8px; z-index: 6; display: flex; flex-direction: column; gap: 10px;
+  background: var(--m-pieza); border-radius: 12px; padding: 14px 14px 10px;
+  box-shadow: 0 0 0 8px #ebebeb, 0 6px 16px rgba(16, 24, 40, .10);
+}
+.wiz-cuenta { display: flex; align-items: baseline; gap: 10px; }
+.wiz-cuenta span { font-size: 13px; font-weight: 600; color: var(--m-suave); }
+.wiz-cuenta b { font-size: 18px; font-weight: 800; }
+.wiz-barra { height: 6px; border-radius: 3px; background: var(--m-variante); overflow: hidden; }
+.wiz-barra span { display: block; height: 100%; border-radius: 3px; background: var(--m-accion); transition: width .35s ease; }
+.wiz-cabeza .recorrido { position: static; padding: 0; box-shadow: none; background: none; border-radius: 0; }
+.recorrido-paso { cursor: pointer; background: var(--m-pieza); font: inherit; font-size: 14px; font-weight: 600; }
+.recorrido-paso.is-actual { background: var(--m-accion); border-color: var(--m-accion); color: #fff !important; }
+.recorrido-paso.is-actual .recorrido-n { background: rgba(255, 255, 255, .22); color: #fff; }
+.recorrido-paso:focus-visible { outline: 3px solid var(--m-accion); outline-offset: 2px; }
+
+.paso { min-height: 420px; }
+.paso h2:focus { outline: none; }
+.tipos { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.tipo { min-height: 96px; }
+.tipo-ico { width: 60px; height: 60px; }
+.tipo-tx b { font-size: 19px; }
+.tipo-tx small { font-size: 14px; }
+.grupo-ico.is-ok { background: var(--m-verde); color: #fff; }
+
+.filtro { align-items: flex-start; }
+.filtro-label { padding-top: 12px; }
+.filtro-ops { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 0; }
+
+/* Revisar */
+.rev-linea {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; text-align: left;
+  border: 1px solid var(--m-linea2); border-radius: 12px; background: var(--m-pieza); cursor: pointer;
+  font: inherit; color: var(--m-tinta); transition: border-color .15s, box-shadow .15s;
+}
+.rev-linea:hover { border-color: var(--m-accion); }
+.rev-linea:focus-visible { outline: 3px solid var(--m-accion); outline-offset: 2px; }
+.rev-img { width: 56px; height: 56px; flex: none; border-radius: 8px; background: #fff; display: grid; place-items: center; overflow: hidden; }
+.rev-img img { width: 100%; height: 100%; object-fit: contain; }
+.rev-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rev-tx b { font-size: 15px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rev-tx small { font-size: 13px; color: var(--m-suave); }
+.rev-precio { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.rev-chev { color: var(--m-suave); flex: none; }
+.rev-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; }
+.rev-links .m-lnk { background: none; border: 0; cursor: pointer; font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; }
+.listo-grande { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 32px 12px; }
+.listo-grande b { font-size: 24px; font-weight: 800; }
+.listo-grande span { font-size: 15px; color: var(--m-suave); max-width: 360px; }
+.listo-grande .m-lnk, .vacio-resumen .m-lnk { background: none; border: 0; cursor: pointer; font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; }
+
+/* Pie: atrás, total y siguiente */
+.wiz-pie {
+  position: sticky; bottom: 8px; z-index: 6; display: flex; align-items: center; gap: 12px;
+  background: var(--m-pieza); border-radius: 12px; padding: 10px;
+  box-shadow: 0 0 0 8px #ebebeb, 0 -4px 16px rgba(16, 24, 40, .10);
+}
+.wiz-atras {
+  width: 52px; height: 52px; flex: none; border-radius: 10px; border: 1px solid var(--m-linea);
+  background: var(--m-pieza); color: var(--m-tinta); display: grid; place-items: center; cursor: pointer;
+  transition: border-color .15s;
+}
+.wiz-atras:hover { border-color: var(--m-accion); }
+.wiz-atras:focus-visible { outline: 3px solid var(--m-accion); outline-offset: 2px; }
+.wiz-total { display: flex; flex-direction: column; line-height: 1.15; margin-right: auto; padding-left: 4px; }
+.wiz-total small { font-size: 12px; color: var(--m-suave); }
+.wiz-total b { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.wiz-sig { width: auto; padding: 0 22px; flex: none; }
+.sig-corto { display: none; }
+
+/* Transicion entre pasos: entra desde el lado hacia el que se avanza */
+.avanza-enter-active, .avanza-leave-active, .vuelve-enter-active, .vuelve-leave-active { transition: opacity .2s ease, transform .2s ease; }
+.avanza-enter-from, .vuelve-leave-to { opacity: 0; transform: translateX(28px); }
+.avanza-leave-to, .vuelve-enter-from { opacity: 0; transform: translateX(-28px); }
+
+@media (max-width: 900px) {
+  .resumen { display: none; }
+  .wiz { padding-bottom: 96px; }
+  .wiz-pie {
+    position: fixed; left: 10px; right: 10px; bottom: calc(68px + env(safe-area-inset-bottom)); z-index: 30;
+    box-shadow: 0 6px 24px rgba(16, 24, 40, .22);
+  }
+  .wiz-cabeza { padding: 10px; }
+}
+@media (max-width: 600px) {
+  .sig-largo { display: none; }
+  .sig-corto { display: inline; }
+  .wiz-total b { font-size: 19px; }
+  .wiz-sig { padding: 0 16px; }
+  .paso { min-height: 0; }
+  .tipo { min-height: 84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .avanza-enter-active, .avanza-leave-active, .vuelve-enter-active, .vuelve-leave-active, .wiz-barra span { transition: none !important; }
 }
 </style>
 
