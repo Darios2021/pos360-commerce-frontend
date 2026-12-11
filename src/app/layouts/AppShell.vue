@@ -151,111 +151,73 @@
         </v-menu>
       </v-app-bar>
 
-      <!-- ================= DRAWER (solo desktop / tablet) ================= -->
+      <!-- ================= MENU (solo desktop / tablet) =================
+           Con la forma del menú de la plataforma de gestión de la Caja
+           (cajaprev.whitetec.org/gestion, pedido del usuario 2026-12-10): riel
+           azul con un ícono por sección y, al lado, la columna blanca con las
+           pantallas de la sección elegida, que se oculta. Las secciones de una
+           sola pantalla van directo desde el riel. Ocultar la columna usa el
+           mismo estado que el viejo "Contraer" (rail), que se guarda en el
+           navegador y se activa solo al entrar al Punto de Venta. -->
       <v-navigation-drawer
         v-if="!mobile"
         v-model="drawer"
         permanent
-        :rail="rail"
-        width="248"
-        rail-width="76"
-        class="pos-drawer"
+        :width="anchoMenu"
+        class="pos-drawer menu-gestion"
       >
-        <!--
-          Navigation reorganizada en 3 secciones agrupadas:
-            1. OPERACIÓN  → tareas diarias (siempre visible).
-            2. GESTIÓN    → datos del negocio (colapsable, abierto por default).
-            3. SISTEMA    → config menos frecuente (colapsable, cerrado por default).
-          Las secciones colapsadas se persisten en localStorage para que
-          cada usuario mantenga su preferencia.
-        -->
-        <button
-          type="button"
-          class="nav-plegar"
-          :aria-expanded="!rail"
-          :title="rail ? 'Expandir menú' : 'Contraer menú'"
-          @click="toggleRail"
-        >
-          <v-icon size="22">{{ rail ? "mdi-dock-left" : "mdi-dock-left" }}</v-icon>
-          <span v-if="!rail">Contraer</span>
-        </button>
+        <div class="menu-caja">
+          <nav class="menu-riel" aria-label="Secciones">
+            <router-link :to="{ name: 'home' }" active-class="" exact-active-class="" class="riel-btn" :class="{ activo: isDashboard }" aria-label="Dashboard" :aria-current="isDashboard ? 'page' : undefined">
+              <v-icon size="26">mdi-view-dashboard-outline</v-icon>
+              <v-tooltip activator="parent" location="right">Dashboard</v-tooltip>
+            </router-link>
+            <router-link v-if="usaAsistente" :to="{ name: 'asistente' }" active-class="activo" class="riel-btn" aria-label="Asistente">
+              <v-icon size="26">mdi-forum-outline</v-icon>
+              <v-tooltip activator="parent" location="right">Asistente</v-tooltip>
+            </router-link>
+            <router-link :to="{ name: 'pos' }" active-class="" exact-active-class="activo" class="riel-btn" aria-label="Punto de Venta">
+              <v-icon size="26">mdi-point-of-sale</v-icon>
+              <v-tooltip activator="parent" location="right">Punto de Venta</v-tooltip>
+            </router-link>
+            <router-link :to="{ name: 'posSales' }" active-class="activo" class="riel-btn" aria-label="Ventas">
+              <v-icon size="26">mdi-receipt-text-outline</v-icon>
+              <v-tooltip activator="parent" location="right">Ventas</v-tooltip>
+            </router-link>
+            <router-link :to="{ name: 'posPrinter' }" active-class="activo" class="riel-btn" aria-label="Impresión">
+              <v-icon size="26">mdi-printer-pos-outline</v-icon>
+              <v-tooltip activator="parent" location="right">Impresión</v-tooltip>
+            </router-link>
 
-        <v-list nav density="compact" class="pos-nav-list">
-          <div v-if="!rail" class="nav-rotulo">Operación</div>
-          <!-- ════════ OPERACIÓN ════════ -->
-          <!-- Caption removido por pedido del cliente: el sidebar arranca
-               directo con los items, sin label de sección encima. -->
+            <div class="riel-sep" role="separator" />
 
-          <v-list-item :to="{ name: 'home' }" :active="isDashboard" link class="nav-item">
-            <template #prepend>
-              <v-icon size="18">mdi-view-dashboard-outline</v-icon>
-              <span class="nav-corto">Inicio</span>
-            </template>
-            <v-list-item-title>Dashboard</v-list-item-title>
-            <v-tooltip v-if="rail" activator="parent" location="right">Dashboard</v-tooltip>
-          </v-list-item>
+            <button
+              v-for="sec in seccionesRiel"
+              :key="sec.key"
+              type="button"
+              class="riel-btn"
+              :class="{ activo: seccionActiva === sec.key, abierta: columnaVisible && elegida === sec.key && seccionActiva !== sec.key }"
+              :aria-label="sec.titulo"
+              :aria-expanded="columnaVisible && elegida === sec.key"
+              @click="elegirSeccion(sec.key)"
+            >
+              <v-icon size="26">{{ sec.icono }}</v-icon>
+              <v-tooltip activator="parent" location="right">{{ sec.titulo }}</v-tooltip>
+            </button>
+          </nav>
 
-          <!-- Asistente (mostrador): sólo si la plataforma lo habilitó en la ficha del comercio. -->
-          <v-list-item v-if="usaAsistente" :to="{ name: 'asistente' }" class="nav-item">
-            <template #prepend>
-              <v-icon size="18">mdi-forum-outline</v-icon>
-              <span class="nav-corto">Asistente</span>
-            </template>
-            <v-list-item-title>Asistente</v-list-item-title>
-            <v-tooltip v-if="rail" activator="parent" location="right">Asistente</v-tooltip>
-          </v-list-item>
-
-          <v-list-item :to="{ name: 'pos' }" exact class="nav-item">
-            <template #prepend>
-              <v-icon size="18">mdi-point-of-sale</v-icon>
-              <span class="nav-corto">Vender</span>
-            </template>
-            <v-list-item-title>Punto de Venta</v-list-item-title>
-            <v-tooltip v-if="rail" activator="parent" location="right">Punto de Venta</v-tooltip>
-          </v-list-item>
-
-          <v-list-item :to="{ name: 'posSales' }" class="nav-item">
-            <template #prepend>
-              <v-icon size="18">mdi-receipt-text-outline</v-icon>
-              <span class="nav-corto">Ventas</span>
-            </template>
-            <v-list-item-title>Ventas</v-list-item-title>
-            <v-tooltip v-if="rail" activator="parent" location="right">Ventas</v-tooltip>
-          </v-list-item>
-
-          <v-list-item :to="{ name: 'posPrinter' }" class="nav-item">
-            <template #prepend>
-              <v-icon size="18">mdi-printer-pos-outline</v-icon>
-              <span class="nav-corto">Impresión</span>
-            </template>
-            <v-list-item-title>Impresión</v-list-item-title>
-            <v-tooltip v-if="rail" activator="parent" location="right">Impresión</v-tooltip>
-          </v-list-item>
-
-          <!-- ════════ GESTIÓN (colapsable) ════════ -->
-          <v-list-item
-            class="nav-item nav-section-head"
-            :aria-expanded="navOpen.gestion"
-            :active="rail && seccionActiva === 'gestion'"
-            @click="onSectionHeadClick('gestion')"
-          >
-            <template #prepend>
-              <v-icon size="18">mdi-briefcase-outline</v-icon>
-              <span class="nav-corto">Gestión</span>
-            </template>
-            <v-list-item-title>Gestión</v-list-item-title>
-            <template #append>
-              <v-icon
-                size="18"
-                class="nav-section-head__chev"
-                :class="{ 'is-open': navOpen.gestion }"
-              >mdi-chevron-down</v-icon>
-            </template>
-            <v-tooltip v-if="rail" activator="parent" location="right">Gestión</v-tooltip>
-          </v-list-item>
-
-          <v-expand-transition>
-            <div v-show="navOpen.gestion" class="nav-section">
+          <aside v-show="columnaVisible" class="menu-columna" :aria-label="seccionElegida ? `Pantallas de ${seccionElegida.titulo}` : undefined">
+            <div v-if="seccionElegida" class="columna-cab">
+              <div class="columna-textos">
+                <p class="columna-titulo">{{ seccionElegida.titulo }}</p>
+                <p class="columna-detalle">{{ seccionElegida.detalle }}</p>
+              </div>
+              <button type="button" class="columna-ocultar" aria-label="Ocultar la columna" title="Ocultar la columna" @click="toggleRail">
+                <v-icon size="24">mdi-chevron-left</v-icon>
+              </button>
+            </div>
+            <v-list nav density="compact" class="pos-nav-list columna-lista">
+            <div v-show="elegida === 'gestion'" class="nav-section">
               <v-list-item :to="{ name: 'products' }" class="nav-item">
                 <template #prepend>
                   <v-icon size="18">mdi-package-variant-closed</v-icon>
@@ -355,33 +317,7 @@
               </v-list-item>
 
             </div>
-          </v-expand-transition>
-
-          <!-- ════════ CRM (colapsable) ════════ -->
-          <v-list-item
-            v-if="showCrmSection"
-            class="nav-item nav-section-head"
-            :aria-expanded="navOpen.crm"
-            :active="rail && seccionActiva === 'crm'"
-            @click="onSectionHeadClick('crm')"
-          >
-            <template #prepend>
-              <v-icon size="18">mdi-account-heart-outline</v-icon>
-              <span class="nav-corto">CRM</span>
-            </template>
-            <v-list-item-title>CRM</v-list-item-title>
-            <template #append>
-              <v-icon
-                size="18"
-                class="nav-section-head__chev"
-                :class="{ 'is-open': navOpen.crm }"
-              >mdi-chevron-down</v-icon>
-            </template>
-            <v-tooltip v-if="rail" activator="parent" location="right">CRM</v-tooltip>
-          </v-list-item>
-
-          <v-expand-transition>
-            <div v-show="navOpen.crm" class="nav-section">
+            <div v-show="elegida === 'crm'" class="nav-section">
               <v-list-item
                 v-if="hasRoute('adminCustomers')"
                 :to="{ name: 'adminCustomers' }"
@@ -413,33 +349,7 @@
                 <v-tooltip v-if="rail" activator="parent" location="right">Gestión de contenidos</v-tooltip>
               </v-list-item>
             </div>
-          </v-expand-transition>
-
-          <!-- ════════ SISTEMA (colapsable) ════════ -->
-          <v-list-item
-            v-if="showSistemaSection"
-            class="nav-item nav-section-head"
-            :aria-expanded="navOpen.sistema"
-            :active="rail && seccionActiva === 'sistema'"
-            @click="onSectionHeadClick('sistema')"
-          >
-            <template #prepend>
-              <v-icon size="18">mdi-cog-outline</v-icon>
-              <span class="nav-corto">Sistema</span>
-            </template>
-            <v-list-item-title>Sistema</v-list-item-title>
-            <template #append>
-              <v-icon
-                size="18"
-                class="nav-section-head__chev"
-                :class="{ 'is-open': navOpen.sistema }"
-              >mdi-chevron-down</v-icon>
-            </template>
-            <v-tooltip v-if="rail" activator="parent" location="right">Sistema</v-tooltip>
-          </v-list-item>
-
-          <v-expand-transition>
-            <div v-show="navOpen.sistema" class="nav-section">
+            <div v-show="elegida === 'sistema'" class="nav-section">
               <v-list-item v-if="isAdmin && hasRoute('users')" :to="{ name: 'users' }" class="nav-item">
                 <template #prepend>
                   <v-icon size="18">mdi-account-multiple-outline</v-icon>
@@ -488,33 +398,7 @@
                 <v-tooltip v-if="rail" activator="parent" location="right">Tienda</v-tooltip>
               </v-list-item>
             </div>
-          </v-expand-transition>
-
-          <!-- ════════ TIENDA (colapsable, mismo patrón que Gestión) ════════ -->
-          <v-list-item
-            v-if="isSuperAdmin && showShopMenu"
-            class="nav-item nav-section-head"
-            :aria-expanded="navOpen.tienda"
-            :active="rail && seccionActiva === 'tienda'"
-            @click="onSectionHeadClick('tienda')"
-          >
-            <template #prepend>
-              <v-icon size="18">mdi-storefront-outline</v-icon>
-              <span class="nav-corto">Tienda</span>
-            </template>
-            <v-list-item-title>Tienda</v-list-item-title>
-            <template #append>
-              <v-icon
-                size="18"
-                class="nav-section-head__chev"
-                :class="{ 'is-open': navOpen.tienda }"
-              >mdi-chevron-down</v-icon>
-            </template>
-            <v-tooltip v-if="rail" activator="parent" location="right">Tienda</v-tooltip>
-          </v-list-item>
-
-          <v-expand-transition>
-            <div v-show="navOpen.tienda" class="nav-section">
+            <div v-show="elegida === 'tienda'" class="nav-section">
               <v-list-item v-if="isSuperAdmin && hasRoute('shopBranding')" :to="{ name: 'shopBranding' }" exact class="nav-item">
                 <template #prepend>
                   <v-icon size="18">mdi-palette-outline</v-icon>
@@ -603,8 +487,9 @@
                 <v-tooltip v-if="rail" activator="parent" location="right">Galería multimedia</v-tooltip>
               </v-list-item>
             </div>
-          </v-expand-transition>
-        </v-list>
+            </v-list>
+          </aside>
+        </div>
       </v-navigation-drawer>
 
       <!-- ================= MAIN ================= -->
@@ -905,6 +790,29 @@ const seccionActiva = computed(() => {
   }
   return null;
 });
+
+// ── Menú con la forma de la plataforma de gestión de la Caja ──────────────
+// Riel + columna. La columna muestra la sección elegida (sigue a la pantalla
+// abierta); ocultarla es el mismo estado que el viejo rail.
+const seccionesRiel = computed(() => [
+  { key: "gestion", titulo: "Gestión", detalle: "Productos, compras, servicio técnico y cajas", icono: "mdi-briefcase-outline", ver: true },
+  { key: "crm", titulo: "CRM", detalle: "Clientes, promociones y contenidos", icono: "mdi-account-heart-outline", ver: showCrmSection.value },
+  { key: "sistema", titulo: "Sistema", detalle: "Usuarios, precios, cobros y fiscal", icono: "mdi-cog-outline", ver: showSistemaSection.value },
+  { key: "tienda", titulo: "Tienda", detalle: "Marca, banner, pedidos y pagos de la tienda", icono: "mdi-storefront-outline", ver: isSuperAdmin.value && showShopMenu.value },
+].filter((s) => s.ver));
+const elegida = ref(seccionActiva.value);
+watch(seccionActiva, (s) => { elegida.value = s; });
+const seccionElegida = computed(() => seccionesRiel.value.find((s) => s.key === elegida.value) || null);
+const columnaVisible = computed(() => !rail.value && !!seccionElegida.value);
+const anchoMenu = computed(() => (columnaVisible.value ? 88 + 288 : 88));
+function elegirSeccion(key) {
+  if (columnaVisible.value && elegida.value === key) {
+    toggleRail();
+    return;
+  }
+  elegida.value = key;
+  if (rail.value) toggleRail();
+}
 
 function onSectionHeadClick(name) {
   if (rail.value) {
@@ -2062,4 +1970,141 @@ function onLogout() {
 .v-theme--adminDark .pos-drawer :deep(.v-list-item:not(.v-list-item--active) .v-list-item__append .v-icon) {
   color: #e3e8f0 !important;
 }
+/* =========================
+   MENU CON LA FORMA DE LA PLATAFORMA DE GESTION DE LA CAJA (2026-12-10)
+   Calcado de cajaprev.whitetec.org/gestion (components/panel/Armazon.tsx):
+   riel de 88 px en el azul de la barra superior con iconos de 56 px (la
+   seccion actual en blanco), columna blanca de 288 px con titulo, detalle y
+   boton para ocultarla, filas de 52 px sin redondeo y la pantalla actual en
+   cuadro lleno del azul de accion del kit (#0f6fae) con letra blanca.
+========================= */
+.pos-drawer.menu-gestion {
+  background: #fff !important;
+  border-right: 1px solid #dbe3ec !important;
+}
+.pos-drawer.menu-gestion :deep(.v-navigation-drawer__content) {
+  background: #fff !important;
+  overflow: hidden !important;
+}
+.menu-caja { display: flex; height: 100%; }
+
+.menu-riel {
+  width: 88px;
+  flex: 0 0 88px;
+  background: #0b2a45;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.riel-btn {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.riel-btn .v-icon { color: inherit !important; }
+.riel-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.riel-btn.abierta { background: rgba(255, 255, 255, 0.15); color: #fff; }
+.riel-btn.activo { background: #fff; color: #0b2a45; }
+.riel-btn:focus-visible { outline: 3px solid #8cc4e8; outline-offset: 2px; }
+.riel-sep { width: 44px; height: 1px; margin: 6px 0; flex-shrink: 0; background: rgba(255, 255, 255, 0.25); }
+
+.menu-columna {
+  width: 288px;
+  flex: 0 0 288px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 24px 12px;
+  background: #fff;
+  scrollbar-width: thin;
+}
+.columna-cab { display: flex; align-items: flex-start; gap: 8px; padding: 0 4px 16px 12px; }
+.columna-textos { min-width: 0; flex: 1; }
+.columna-titulo { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; color: #0b2a45; }
+.columna-detalle { margin: 4px 0 0; font-size: 14.5px; line-height: 1.35; color: #5a6678; }
+.columna-ocultar {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #5a6678;
+  cursor: pointer;
+}
+.columna-ocultar:hover { background: #eef3f8; color: #0b2a45; }
+.columna-ocultar:focus-visible { outline: 3px solid #0f6fae; }
+.columna-lista { padding: 0 !important; background: transparent !important; }
+
+.pos-drawer .menu-columna :deep(.v-list-item),
+.pos-drawer .menu-columna :deep(.nav-section .v-list-item.nav-item) {
+  height: 52px !important;
+  min-height: 52px !important;
+  margin: 0 0 2px !important;
+  padding-inline: 14px !important;
+  border-radius: 0 !important;
+  color: #2b3646 !important;
+  box-shadow: none !important;
+}
+.pos-drawer .menu-columna :deep(.nav-section .v-list-item.nav-item .v-list-item__prepend) {
+  display: flex !important;
+  width: 22px !important;
+  min-width: 22px !important;
+  margin-inline-end: 14px !important;
+}
+.pos-drawer .menu-columna :deep(.v-list-item .v-list-item__prepend .v-icon) {
+  font-size: 22px !important;
+  width: 22px !important;
+  height: 22px !important;
+  color: #6b7686 !important;
+}
+.pos-drawer .menu-columna :deep(.v-list-item .v-list-item-title) {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #2b3646 !important;
+}
+.pos-drawer .menu-columna :deep(.v-list-item:hover) { background: #eef3f8 !important; }
+.pos-drawer .menu-columna :deep(.v-list-item.v-list-item--active),
+.pos-drawer .menu-columna :deep(.v-list-item.v-list-item--active:hover) {
+  background: #0f6fae !important;
+}
+.pos-drawer .menu-columna :deep(.v-list-item.v-list-item--active .v-list-item__prepend .v-icon),
+.pos-drawer .menu-columna :deep(.v-list-item.v-list-item--active .v-list-item-title) {
+  color: #fff !important;
+  font-weight: 800 !important;
+}
+
+/* Modo oscuro: el riel queda igual; la columna toma el fondo oscuro */
+.v-theme--dark .pos-drawer.menu-gestion,
+.v-theme--adminDark .pos-drawer.menu-gestion,
+.v-theme--dark .pos-drawer.menu-gestion :deep(.v-navigation-drawer__content),
+.v-theme--adminDark .pos-drawer.menu-gestion :deep(.v-navigation-drawer__content),
+.v-theme--dark .menu-columna,
+.v-theme--adminDark .menu-columna {
+  background: #10141b !important;
+  border-right-color: rgba(255, 255, 255, 0.10) !important;
+}
+.v-theme--dark .columna-titulo, .v-theme--adminDark .columna-titulo { color: #e3e8f0; }
+.v-theme--dark .columna-detalle, .v-theme--adminDark .columna-detalle { color: #9aa5b6; }
+.v-theme--dark .pos-drawer .menu-columna :deep(.v-list-item:not(.v-list-item--active) .v-list-item-title),
+.v-theme--adminDark .pos-drawer .menu-columna :deep(.v-list-item:not(.v-list-item--active) .v-list-item-title),
+.v-theme--dark .pos-drawer .menu-columna :deep(.v-list-item:not(.v-list-item--active) .v-icon),
+.v-theme--adminDark .pos-drawer .menu-columna :deep(.v-list-item:not(.v-list-item--active) .v-icon) {
+  color: #e3e8f0 !important;
+}
+.v-theme--dark .pos-drawer .menu-columna :deep(.v-list-item:hover),
+.v-theme--adminDark .pos-drawer .menu-columna :deep(.v-list-item:hover) { background: rgba(255, 255, 255, 0.07) !important; }
 </style>
