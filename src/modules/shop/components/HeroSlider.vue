@@ -78,7 +78,7 @@
         <v-icon size="28">mdi-chevron-right</v-icon>
       </button>
 
-      <!-- indicadores: barras, como el carrusel de la Caja -->
+      <!-- dots -->
       <div class="ml-dots" v-if="slidesSafe.length > 1">
         <button
           v-for="(_, i) in slidesSafe"
@@ -91,8 +91,6 @@
         />
       </div>
     </div>
-    <!-- Franja de color al pie, como el carrusel de la Caja -->
-    <div class="ml-franja" aria-hidden="true" />
   </section>
 </template>
 
@@ -355,12 +353,13 @@ function prev() {
   idx.value = (idx.value - 1 + n) % n;
 }
 
-/* autoplay, como el carrusel de la Caja (cajaprev.whitetec.org): se frena
-   mientras el puntero o el foco están en el banner y vuelve a andar al salir.
-   Tocar una flecha o una barra cambia el banner y reinicia la cuenta: no lo
-   deja quieto. Con "reducir movimiento" no pasa solo. */
+/* autoplay
+   Escala de PSJ: se frena mientras el puntero o el foco están en el banner y
+   para del todo cuando la persona toca una flecha o un punto (eligió qué ver).
+   Con "reducir movimiento" no pasa solo. */
 let t = null;
 let pausado = false;
+let detenido = false;
 const quieto =
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -371,8 +370,9 @@ function pausar(si) {
 }
 
 function manual(accion) {
+  detenido = true;
+  stopAuto();
   accion();
-  startAuto();
 }
 
 // Cuánto queda cada slide (pedido del usuario: duraban poco). El navideño,
@@ -385,11 +385,11 @@ function duracion(slide) {
 
 function startAuto() {
   stopAuto();
-  if (pausado || quieto) return;
+  if (pausado || detenido || quieto) return;
   if (!props.autoplay || slidesSafe.value.length <= 1) return;
   t = window.setTimeout(() => {
     t = null;
-    if (pausado) return;
+    if (pausado || detenido) return;
     next();
     startAuto();
   }, duracion(slidesSafe.value[idx.value]));
@@ -732,105 +732,6 @@ watch(
   .ml-dot.active::before {
     width: 28px;
     background: rgb(var(--v-theme-primary));
-  }
-}
-
-/* =========================
-   ESTILO CAJA (2026-12-10, pedido del usuario): barras en lugar de puntos,
-   flechas cuadradas siempre a la vista y franja de dos colores al pie.
-   Colores de San Juan Tecnología: rojo #D6052E y azul #005095.
-   ========================= */
-.ml-hero {
-  --sjt-rojo: #d6052e;
-  --sjt-azul: #005095;
-}
-.ml-window {
-  border-radius: 0;
-}
-.ml-franja {
-  height: 6px;
-  background: linear-gradient(90deg, var(--sjt-rojo) 0 50%, var(--sjt-azul) 50%);
-}
-
-.ml-mlarrow,
-.ml-hero-inner:hover .ml-mlarrow,
-.ml-hero-inner:focus-within .ml-mlarrow,
-.ml-window:hover .ml-mlarrow {
-  width: 48px;
-  height: 48px;
-  border-radius: 0;
-  background: var(--sjt-azul);
-  color: #fff;
-  box-shadow: none;
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition: background 0.15s ease;
-}
-.ml-mlarrow.left,
-.ml-mlarrow.right,
-.ml-hero-inner:hover .ml-mlarrow.left,
-.ml-hero-inner:hover .ml-mlarrow.right,
-.ml-mlarrow.left:hover,
-.ml-mlarrow.right:hover,
-.ml-mlarrow.left:active,
-.ml-mlarrow.right:active {
-  transform: translateY(-50%);
-}
-.ml-mlarrow.left { left: 0; }
-.ml-mlarrow.right { right: 0; }
-.ml-mlarrow:hover {
-  background: var(--sjt-rojo);
-  box-shadow: none;
-}
-.ml-mlarrow :deep(.v-icon) {
-  font-size: 28px !important;
-  width: 28px;
-  height: 28px;
-}
-
-.ml-dots {
-  bottom: 10px;
-  gap: 8px;
-}
-.ml-dot {
-  width: 34px;
-  height: 24px;
-  border-radius: 0;
-}
-.ml-dot::before,
-.ml-dot.active::before {
-  width: 34px;
-  height: 5px;
-  border-radius: 0;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
-  transition: background 0.15s ease;
-}
-.ml-dot::before {
-  background: rgba(255, 255, 255, 0.7);
-}
-.ml-dot:hover::before {
-  background: #fff;
-}
-.ml-dot.active::before {
-  background: var(--sjt-rojo);
-}
-
-@media (max-width: 600px) {
-  .ml-dots {
-    padding: 8px 0 4px;
-  }
-  .ml-dot,
-  .ml-dot::before,
-  .ml-dot.active::before {
-    width: 28px;
-  }
-  .ml-dot::before {
-    background: rgba(0, 80, 149, 0.25);
-    box-shadow: none;
-  }
-  .ml-dot.active::before {
-    background: var(--sjt-rojo);
   }
 }
 </style>
