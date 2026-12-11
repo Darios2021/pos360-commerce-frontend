@@ -32,7 +32,7 @@
               variant="flat"
               rounded="lg"
               size="large"
-              href="https://wa.me/5492646000000"
+              href="https://wa.me/5492644392150"
               target="_blank"
             >
               <v-icon start>mdi-whatsapp</v-icon>
@@ -101,7 +101,7 @@
             color="primary"
             rounded="lg"
             size="x-small"
-            href="https://wa.me/5492646000000"
+            href="https://wa.me/5492644392150"
             target="_blank"
           >
             Consultar
@@ -147,7 +147,7 @@
               Traelo a nuestro local o contactanos para un diagnóstico gratuito.
             </div>
           </div>
-          <v-btn color="white" variant="flat" rounded="lg" size="large" href="https://wa.me/5492646000000" target="_blank">
+          <v-btn color="white" variant="flat" rounded="lg" size="large" href="https://wa.me/5492644392150" target="_blank">
             <v-icon start>mdi-whatsapp</v-icon>
             Hablar ahora
           </v-btn>

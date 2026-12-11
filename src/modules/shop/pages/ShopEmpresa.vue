@@ -29,13 +29,9 @@
               completa en línea.
             </p>
             <div class="d-flex ga-2 flex-wrap mt-4">
-              <v-chip color="white" variant="flat" size="small" label>
-                <v-icon start size="14" color="success">mdi-check-circle</v-icon>
-                Instalación incluida
-              </v-chip>
               <v-chip v-if="abono" color="white" variant="flat" size="small" label>
                 <v-icon start size="14" color="success">mdi-check-circle</v-icon>
-                Monitoreo 24 horas
+                Abono con equipo e instalación
               </v-chip>
               <v-chip color="white" variant="flat" size="small" label>
                 <v-icon start size="14" color="success">mdi-check-circle</v-icon>
@@ -89,9 +85,9 @@
       <template v-if="kits.length">
         <div class="sec-head">
           <div>
-            <div class="text-h6 font-weight-black">Kits de seguridad con abono</div>
+            <div class="text-h6 font-weight-black">Kits de seguridad</div>
             <div class="text-body-2 text-medium-emphasis">
-              El equipo se paga una vez. El monitoreo, mes a mes.
+              Equipos completos, listos para instalar.
             </div>
           </div>
           <router-link class="ver-todo" :to="{ name: 'shopLandingSeguridad' }">
@@ -100,7 +96,7 @@
         </div>
 
         <div class="product-grid mb-10">
-          <ProductCard v-for="k in kits" :key="k.product_id" :p="k" :abono="abonoTexto" />
+          <ProductCard v-for="k in kits" :key="k.product_id" :p="k" />
         </div>
       </template>
 
@@ -108,11 +104,10 @@
       <v-card v-if="abono" class="abono-card mb-10" variant="flat" rounded="lg">
         <div class="abono-inner">
           <div class="abono-left">
-            <div class="abono-kicker">Abono de monitoreo</div>
-            <div class="abono-title">EL OJO. Monitoreo y vigilancia 24/7</div>
+            <div class="abono-kicker">Abono EL OJO</div>
+            <div class="abono-title">Alarma con monitoreo, sin comprar el equipo</div>
             <div class="abono-desc">
-              Conexión ininterrumpida del sistema de alarma con la central técnica,
-              para la detección temprana de incidentes.
+              Incluye el equipo, la instalación y el monitoreo.
             </div>
             <div class="abono-price-row">
               <span class="abono-price">$ {{ fmtMoney(abono.monto) }}</span>
@@ -207,7 +202,7 @@
 import { ref, computed, onMounted } from "vue";
 import { getCatalog } from "@/modules/shop/service/shop.public.api";
 import { getPublicParentCategories } from "@/modules/shop/service/shop.taxonomy.api";
-import { getAbonoMonitoreo, lineaAbono, precioVigente } from "@/modules/shop/service/abono.api";
+import { getAbonoMonitoreo, precioVigente } from "@/modules/shop/service/abono.api";
 import ProductCard from "@/modules/shop/components/ProductCard.vue";
 import ShopFooter from "@/modules/shop/components/ShopFooter.vue";
 
@@ -229,7 +224,6 @@ const categoriasDestacadas = ref([]);
 const totalProductos = ref(0);
 const totalCategorias = ref(0);
 
-const abonoTexto = computed(() => lineaAbono(abono.value, fmtMoney));
 
 const tiendaResumen = computed(() => {
   if (!totalProductos.value) return "Electro hogar, audio, telefonía e informática.";

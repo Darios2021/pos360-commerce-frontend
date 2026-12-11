@@ -33,7 +33,7 @@
                 variant="flat"
                 rounded="lg"
                 size="large"
-                href="https://wa.me/5492646000000"
+                href="https://wa.me/5492644392150"
                 target="_blank"
               >
                 <v-icon start>mdi-whatsapp</v-icon>
@@ -120,7 +120,7 @@
             rounded="lg"
             size="small"
             class="mt-3"
-            href="https://wa.me/5492646000000"
+            href="https://wa.me/5492644392150"
             target="_blank"
           >
             Consultar precio
@@ -162,7 +162,7 @@
             Contanos tu idea y te ayudamos a hacerla realidad. Primera consulta sin cargo.
           </div>
           <div class="d-flex ga-3 justify-center flex-wrap">
-            <v-btn color="white" variant="flat" rounded="lg" size="large" href="https://wa.me/5492646000000" target="_blank">
+            <v-btn color="white" variant="flat" rounded="lg" size="large" href="https://wa.me/5492644392150" target="_blank">
               <v-icon start>mdi-whatsapp</v-icon>
               Iniciar proyecto
             </v-btn>
