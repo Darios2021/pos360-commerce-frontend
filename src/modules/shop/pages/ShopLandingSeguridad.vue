@@ -159,7 +159,7 @@
         </div>
 
         <!-- RESUMEN -->
-        <aside class="pieza resumen" aria-label="Tu sistema">
+        <aside id="tu-sistema" class="pieza resumen" aria-label="Tu sistema">
           <h2>Tu sistema</h2>
           <template v-if="lineas.length">
             <div v-for="l in lineas" :key="l.p.product_id" class="linea">
@@ -176,6 +176,12 @@
           <p v-else class="vacio">Elegí los equipos para ver el total.</p>
           <a class="resumen-link" :href="WHATSAPP" target="_blank" rel="noopener">Consultar por WhatsApp</a>
         </aside>
+      </div>
+
+      <!-- En el celular el resumen queda al final: esta barra lleva el total a la vista. -->
+      <div v-if="lineas.length" class="barra-movil">
+        <span class="barra-total">$ {{ fmt(total) }}</span>
+        <a href="#tu-sistema" class="barra-ver" @click.prevent="irAlResumen">Ver tu sistema</a>
       </div>
 
       <!-- CATALOGO -->
@@ -222,7 +228,7 @@ const TIPOS = [
     nota: "Las cámaras analógicas (Turbo HD o híbridas) van con un DVR y las IP con un NVR. Las cámaras WiFi de uso individual no necesitan grabador.",
     grupos: [
       { id: "camara", label: "Cámaras", ayuda: "Elegí el modelo y cuántas.", varios: true,
-        incluye: /CAMARA|\bDOMO\b/, excluye: /JAULA|SOPORTE|MICROFONO|SOLAR PANEL/ },
+        incluye: /CAMARA|\bDOMO\b/, excluye: /JAULA|SOPORTE|MICROFONO|SOLAR PANEL|SPLITTER|PULPO|BALUN|FUENTE|CABLE/ },
       { id: "grabador", label: "Grabador", ayuda: "Graba lo que ven las cámaras.",
         incluye: /\b(DVR|NVR)\b/ },
       { id: "disco", label: "Disco rígido", ayuda: "Donde se guardan las grabaciones.",
@@ -425,6 +431,10 @@ function vaciar() {
 function contratarAbono() {
   if (!abono.value?.producto) return;
   cart.add(abono.value.producto, 1);
+}
+
+function irAlResumen() {
+  document.getElementById("tu-sistema")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function irAlAbono() {
@@ -651,7 +661,21 @@ onMounted(async () => {
 }
 .chip:hover { background: var(--m-accion-hover); }
 
+.barra-movil { display: none; }
+
 @media (max-width: 900px) {
+  .barra-movil {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: fixed; left: 12px; right: 76px; z-index: 20;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    background: var(--m-pieza); border: 1px solid var(--m-linea); border-radius: 12px;
+    padding: 8px 8px 8px 16px; box-shadow: 0 6px 20px rgba(16, 24, 40, .18);
+  }
+  .barra-total { font-size: 18px; font-weight: 700; }
+  .barra-ver {
+    display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 10px;
+    background: var(--m-accion); color: #fff !important; font-weight: 600; font-size: 14px; text-decoration: none;
+  }
   .abono { grid-template-columns: 1fr; gap: 20px; padding: 22px; }
   .abono h2 { font-size: 22px; }
   .resumen { position: static; }
