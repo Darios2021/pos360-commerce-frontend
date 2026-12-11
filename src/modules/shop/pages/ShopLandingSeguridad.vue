@@ -1406,11 +1406,13 @@ onMounted(async () => {
 
 @media (max-width: 900px) {
   .resumen { display: none; }
-  .wiz { padding-bottom: 96px; }
+  .wiz { padding-bottom: 100px; }
   .wiz-pie {
-    position: fixed; left: 10px; right: 10px; bottom: calc(68px + env(safe-area-inset-bottom)); z-index: 30;
+    position: fixed; left: 10px; right: 10px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 30;
     box-shadow: 0 6px 24px rgba(16, 24, 40, .22);
   }
+  /* El botón flotante de WhatsApp sube por encima del pie del asistente. */
+  :global(body:has(#armador) .ml-wa-fab) { bottom: calc(180px + env(safe-area-inset-bottom)) !important; }
   .wiz-cabeza { padding: 10px; }
 }
 @media (max-width: 600px) {
